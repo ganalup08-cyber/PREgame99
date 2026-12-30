@@ -496,36 +496,10 @@ function spawnEntities() {
   }
 }
 
-function drawCar(x, y, w, h, color, tilt, isPlayer) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-
-  if (isPlayer) {
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
-  }
-
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.roundRect(-w / 2, -h / 2, w, h, 8);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  ctx.fillStyle = "#0f172a";
-  ctx.fillRect(-w * 0.36, -h * 0.22, w * 0.72, h * 0.22);
-  ctx.fillRect(-w * 0.34, h * 0.14, w * 0.68, h * 0.15);
-
-  ctx.fillStyle = isPlayer ? "#fef08a" : "#ffffff";
-  ctx.fillRect(-w * 0.4, -h / 2, w * 0.2, 5);
-  ctx.fillRect(w * 0.2, -h / 2, w * 0.2, 5);
-
-  ctx.fillStyle = "#ef4444";
-  ctx.fillRect(-w * 0.4, h / 2 - 4, w * 0.22, 4);
-  ctx.fillRect(w * 0.18, h / 2 - 4, w * 0.22, 4);
-
-  ctx.restore();
+function drawCar(x, y, w, h, color, tilt, isPlayer, carId) {
+  drawDetailedCar(ctx, x, y, w, h, color, carId || "priora", tilt, isPlayer);
 }
+
 
 function gameLoop() {
   if (!race || !race.running) return;
