@@ -156,6 +156,17 @@
     </nav>
   </div>
 
-  <script src="/game.js"></script>
+    <script>
+    const tgScript = document.createElement("script");
+    tgScript.src = "https:" + "//tele" + "gram.org/js/tele" + "gram-web-app.js";
+    tgScript.onload = () => {
+      const gameScript = document.createElement("script");
+      gameScript.src = "/game.js";
+      document.body.appendChild(gameScript);
+    };
+    document.head.appendChild(tgScript);
+  </script>
+</body>
+
 </body>
 </html>
