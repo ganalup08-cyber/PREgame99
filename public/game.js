@@ -1,12 +1,5 @@
 const H = "https:" + "//";
-function getTg() {
-  return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-}
-if (getTg()) {
-  getTg().ready();
-  getTg().expand();
-}
-
+let tg = window.Telegram?.WebApp || null;
 
 let state = {
   user: null,
@@ -17,7 +10,9 @@ let state = {
   refLink: "",
   raceResult: { score: 0, coins: 0, distance: 0, risked: false }
 };
+
 async function api(path, body = null) {
+  tg = window.Telegram?.WebApp || tg;
   const opts = body
     ? {
         method: "POST",
@@ -30,8 +25,15 @@ async function api(path, body = null) {
 }
 
 async function initApp() {
+  tg = window.Telegram?.WebApp || tg;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
   const startParam = tg?.initDataUnsafe?.start_param || "";
   const refId = startParam.startsWith("ref_") ? startParam.replace("ref_", "") : null;
+
+startsWith("ref_") ? startParam.replace("ref_", "") : null;
 
   const data = await api("/api/init", { refId });
   if (data.error) {
