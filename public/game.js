@@ -141,7 +141,8 @@ window.handleCarAction = async function (carId, action) {
 
 window.shareInvite = function () {
   const text = "🏎 Залетай в ночной трафик PRE×app×game! Обгоняй поток, открывай тачки и забирай призы в топе недели:";
-  const shareUrl = `https://t.me{encodeURIComponent(state.refLink)}&text=${encodeURIComponent(text)}`;
+  const link = state.refLink || (H + "t.me/PREbibbot");
+  const shareUrl = H + "t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
   if (tg?.openTelegramLink) {
     tg.openTelegramLink(shareUrl);
   } else {
@@ -187,12 +188,25 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
   });
 });
 
-document.getElementById("btn-check-sub").addEventListener("click", () => initApp());
+document.getElementById("btn-check-sub").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-check-sub");
+  btn.textContent = "Проверяю...";
+  btn.disabled = true;
+  await initApp();
+  btn.textContent = "Проверить подписку";
+  btn.disabled = false;
+  if (!state.subscription.allSubscribed) {
+    const bad = state.subscription.channels.filter((c) => !c.subscribed).map((c) => c.username).join(", ");
+    const msg = "Не найдена подписка на: " + (bad || "оба канала") + ". Подпишись и нажми снова!";
+    tg?.showAlert ? tg.showAlert(msg) : alert(msg);
+  }
+});
 document.getElementById("btn-invite").addEventListener("click", () => window.shareInvite());
 document.getElementById("btn-casino-bonus").addEventListener("click", () => {
-  const url = "https://t.me";
+  const url = H + "t.me/Lar_O4kabot";
   tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
 });
+
 // === ДВИЖОК ИГРЫ: НОЧНОЙ ДРИФТ / ТРАФИК ===
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
