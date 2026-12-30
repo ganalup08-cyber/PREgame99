@@ -589,7 +589,7 @@ function gameLoop() {
 
   for (const t of race.traffic) {
     t.y += race.speed - t.speed;
-    drawCar(t.x, t.y, t.w, t.h, t.color, 0, false);
+        drawCar(t.x, t.y, t.w, t.h, t.color, 0, false, "priora");
 
     const dx = Math.abs(t.x - race.player.x);
     const dy = Math.abs(t.y - race.player.y);
@@ -611,7 +611,7 @@ function gameLoop() {
   }
   race.traffic = race.traffic.filter((t) => t.y < canvas.height + 120);
 
-  drawCar(race.player.x, race.player.y, race.player.w, race.player.h, race.car.color, race.player.tilt, true);
+    drawCar(race.player.x, race.player.y, race.player.w, race.player.h, race.car.color, race.player.tilt, true, race.car.id);
 
   race.distance += race.speed * 0.35;
   race.score += Math.round(race.speed * 0.25 * race.combo * race.car.multiplier);
