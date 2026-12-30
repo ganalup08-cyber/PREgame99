@@ -1,3 +1,4 @@
+const H = "https:" + "//";
 const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
@@ -9,11 +10,10 @@ let state = {
   ownedCars: [],
   carsCatalog: [],
   subscription: { allSubscribed: false, channels: [] },
-  casinoUrl: "https://t.me",
+  casinoUrl: H + "t.me/Lar_O4kabot",
   refLink: "",
   raceResult: { score: 0, coins: 0, distance: 0, risked: false }
 };
-
 async function api(path, body = null) {
   const opts = body
     ? {
