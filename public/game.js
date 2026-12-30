@@ -87,6 +87,153 @@ window.openChannel = function (url) {
   }
 };
 
+// === ДЕТАЛИЗИРОВАННАЯ ОТРИСОВКА РЕАЛЬНЫХ АВТО ===
+function drawDetailedCar(c, x, y, w, h, color, carId, tilt, isPlayer) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(tilt || 0);
+
+  if (isPlayer) {
+    const beam = c.createLinearGradient(0, -h * 0.45, 0, -h * 2.3);
+    beam.addColorStop(0, "rgba(254, 249, 195, 0.34)");
+    beam.addColorStop(1, "rgba(254, 249, 195, 0)");
+    c.fillStyle = beam;
+    c.beginPath();
+    c.moveTo(-w * 0.36, -h * 0.45);
+    c.lineTo(-w * 0.95, -h * 2.3);
+    c.lineTo(w * 0.95, -h * 2.3);
+    c.lineTo(w * 0.36, -h * 0.45);
+    c.closePath();
+    c.fill();
+
+    c.shadowColor = color;
+    c.shadowBlur = 16;
+  }
+
+  c.fillStyle = "rgba(0, 0, 0, 0.55)";
+  c.beginPath();
+  c.roundRect(-w * 0.52, -h * 0.48, w * 1.04, h * 0.98, w * 0.25);
+  c.fill();
+  c.shadowBlur = 0;
+
+  c.fillStyle = "#090d16";
+  const wheelW = w * 0.14;
+  const wheelH = h * 0.21;
+  c.fillRect(-w * 0.53, -h * 0.34, wheelW, wheelH);
+  c.fillRect(w * 0.39, -h * 0.34, wheelW, wheelH);
+  c.fillRect(-w * 0.53, h * 0.14, wheelW, wheelH);
+  c.fillRect(w * 0.39, h * 0.14, wheelW, wheelH);
+
+  c.fillStyle = color;
+  c.beginPath();
+  c.ellipse(-w * 0.53, -h * 0.13, w * 0.08, h * 0.03, -0.3, 0, Math.PI * 2);
+  c.ellipse(w * 0.53, -h * 0.13, w * 0.08, h * 0.03, 0.3, 0, Math.PI * 2);
+  c.fill();
+
+  const bodyGrad = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+  bodyGrad.addColorStop(0, shadeColor(color, -35));
+  bodyGrad.addColorStop(0.35, color);
+  bodyGrad.addColorStop(0.5, shadeColor(color, 25));
+  bodyGrad.addColorStop(0.65, color);
+  bodyGrad.addColorStop(1, shadeColor(color, -35));
+  c.fillStyle = bodyGrad;
+
+  const isHyper = ["gt3rs", "svj", "chiron"].includes(carId);
+
+  c.beginPath();
+  if (isHyper) {
+    c.moveTo(0, -h * 0.51);
+    c.quadraticCurveTo(w * 0.46, -h * 0.45, w * 0.49, -h * 0.15);
+    c.lineTo(w * 0.51, h * 0.35);
+    c.quadraticCurveTo(w * 0.45, h * 0.5, 0, h * 0.5);
+    c.quadraticCurveTo(-w * 0.45, h * 0.5, -w * 0.51, h * 0.35);
+    c.lineTo(-w * 0.49, -h * 0.15);
+    c.quadraticCurveTo(-w * 0.46, -h * 0.45, 0, -h * 0.51);
+  } else {
+    c.roundRect(-w * 0.47, -h * 0.5, w * 0.94, h, [w * 0.26, w * 0.26, w * 0.18, w * 0.18]);
+  }
+  c.fill();
+
+  c.strokeStyle = "rgba(0, 0, 0, 0.35)";
+  c.lineWidth = 1.3;
+  c.beginPath();
+  c.moveTo(-w * 0.24, -h * 0.42);
+  c.lineTo(-w * 0.18, -h * 0.18);
+  c.moveTo(w * 0.24, -h * 0.42);
+  c.lineTo(w * 0.18, -h * 0.18);
+  c.stroke();
+
+  if (carId === "chiron") {
+    c.strokeStyle = "rgba(255,255,255,0.45)";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(0, -h * 0.48);
+    c.lineTo(0, h * 0.48);
+    c.stroke();
+  }
+
+  const glassGrad = c.createLinearGradient(0, -h * 0.25, 0, h * 0.25);
+  glassGrad.addColorStop(0, "#090d16");
+  glassGrad.addColorStop(0.5, "#1e293b");
+  glassGrad.addColorStop(1, "#090d16");
+  c.fillStyle = glassGrad;
+
+  c.beginPath();
+  c.moveTo(-w * 0.36, -h * 0.22);
+  c.lineTo(w * 0.36, -h * 0.22);
+  c.lineTo(w * 0.31, -h * 0.04);
+  c.lineTo(-w * 0.31, -h * 0.04);
+  c.closePath();
+  c.fill();
+
+  if (isHyper) {
+    c.fillStyle = "#0f172a";
+    c.fillRect(-w * 0.24, h * 0.04, w * 0.48, h * 0.28);
+    c.strokeStyle = "rgba(255,255,255,0.18)";
+    c.strokeRect(-w * 0.24, h * 0.04, w * 0.48, h * 0.28);
+  } else {
+    c.beginPath();
+    c.moveTo(-w * 0.3, h * 0.16);
+    c.lineTo(w * 0.3, h * 0.16);
+    c.lineTo(w * 0.35, h * 0.31);
+    c.lineTo(-w * 0.35, h * 0.31);
+    c.closePath();
+    c.fill();
+  }
+
+  if (["supra", "gtr35", "gt3rs", "svj"].includes(carId)) {
+    c.fillStyle = "#090d16";
+    c.fillRect(-w * 0.48, h * 0.41, w * 0.96, h * 0.06);
+    c.fillStyle = color;
+    c.fillRect(-w * 0.5, h * 0.4, w * 0.05, h * 0.08);
+    c.fillRect(w * 0.45, h * 0.4, w * 0.05, h * 0.08);
+  }
+
+  c.fillStyle = isPlayer ? "#fef9c3" : "#e2e8f0";
+  c.beginPath();
+  c.ellipse(-w * 0.31, -h * 0.45, w * 0.11, h * 0.028, -0.25, 0, Math.PI * 2);
+  c.ellipse(w * 0.31, -h * 0.45, w * 0.11, h * 0.028, 0.25, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = "#ef4444";
+  c.shadowColor = "#ef4444";
+  c.shadowBlur = 8;
+  c.fillRect(-w * 0.38, h * 0.46, w * 0.26, h * 0.03);
+  c.fillRect(w * 0.12, h * 0.46, w * 0.26, h * 0.03);
+  c.shadowBlur = 0;
+
+  c.restore();
+}
+
+function shadeColor(hex, percent) {
+  const num = parseInt(hex.replace("#", ""), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00ff) + amt));
+  const B = Math.max(0, Math.min(255, (num & 0x0000ff) + amt));
+  return "#" + ((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1);
+}
+
 function renderGarage() {
   const container = document.getElementById("cars-list");
   const { user, ownedCars, carsCatalog } = state;
@@ -117,6 +264,9 @@ function renderGarage() {
             <span class="car-title" style="color:${car.color}">${car.name}</span>
             <span class="car-class">${car.class}</span>
           </div>
+          <div class="car-preview-box">
+            <canvas id="preview-${car.id}" class="car-preview-canvas" width="220" height="130"></canvas>
+          </div>
           <div class="car-stats">
             <div>⚡ Скорость<br><b>${car.speed}</b></div>
             <div>🎯 Рулёжка<br><b>${car.handling}</b></div>
@@ -126,7 +276,17 @@ function renderGarage() {
         </div>`;
     })
     .join("");
+
+  carsCatalog.forEach((car) => {
+    const pCanvas = document.getElementById("preview-" + car.id);
+    if (pCanvas) {
+      const pCtx = pCanvas.getContext("2d");
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      drawDetailedCar(pCtx, pCanvas.width / 2, pCanvas.height / 2 + 4, 52, 98, car.color, car.id, -0.35, false);
+    }
+  });
 }
+
 window.handleCarAction = async function (carId, action) {
   const res = await api("/api/car/action", { carId, action });
   if (res.error) {
