@@ -63,21 +63,29 @@ function renderUI() {
   if (!subscription.allSubscribed) {
     subGate.classList.remove("hidden");
     const list = document.getElementById("channels-list");
-    list.innerHTML = subscription.channels
+        list.innerHTML = subscription.channels
       .map(
         (ch) => `
-        <a class="ch-item" href="${ch.url}" target="_blank">
+        <div class="ch-item" style="cursor:pointer" onclick="openChannel('${ch.url}')">
           <span>${ch.title}</span>
           <span>${ch.subscribed ? "✅ Подписан" : "➕ Подписаться"}</span>
-        </a>`
+        </div>`
       )
       .join("");
+
   } else {
     subGate.classList.add("hidden");
   }
 
   renderGarage();
 }
+window.openChannel = function (url) {
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, "_blank");
+  }
+};
 
 function renderGarage() {
   const container = document.getElementById("cars-list");
