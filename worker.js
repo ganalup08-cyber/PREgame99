@@ -1,9 +1,11 @@
+const H = "https:" + "//";
 const REQUIRED_CHANNELS = [
-  { username: "@PREgameapp", title: "PRE×app×game", url: "https://t.me" },
-  { username: "@LRT110", title: "P.R.E • Casino & Gift", url: "https://t.me" }
+  { username: "@PREgameapp", title: "PRE×app×game", url: H + "t.me/PREgameapp" },
+  { username: "@LRT110", title: "P.R.E • Casino & Gift", url: H + "t.me/LRT110" }
 ];
 
-const CASINO_BOT_URL = "https://t.me";
+const CASINO_BOT_URL = H + "t.me/Lar_O4kabot";
+
 
 const CARS_CATALOG = [
   { id: "priora", name: "Lada Priora Black", class: "Сток", speed: 62, handling: 68, multiplier: 1.0, unlockType: "free", price: 0, color: "#38bdf8" },
@@ -29,7 +31,7 @@ function jsonResponse(data, status = 200) {
 }
 
 async function tgApi(token, method, body) {
-  const res = await fetch("https://telegram.org" + token + "/" + method, {
+    const res = await fetch(H + "api.telegram.org/bot" + token + "/" + method, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
