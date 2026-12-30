@@ -1,9 +1,12 @@
 const H = "https:" + "//";
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
+function getTg() {
+  return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 }
+if (getTg()) {
+  getTg().ready();
+  getTg().expand();
+}
+
 
 let state = {
   user: null,
