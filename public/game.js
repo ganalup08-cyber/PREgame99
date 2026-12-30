@@ -33,8 +33,6 @@ async function initApp() {
   const startParam = tg?.initDataUnsafe?.start_param || "";
   const refId = startParam.startsWith("ref_") ? startParam.replace("ref_", "") : null;
 
-startsWith("ref_") ? startParam.replace("ref_", "") : null;
-
   const data = await api("/api/init", { refId });
   if (data.error) {
     document.getElementById("user-name").textContent = "Открой в Telegram";
