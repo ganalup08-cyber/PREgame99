@@ -224,7 +224,8 @@ export default {
         carsCatalog: CARS_CATALOG,
         subscription: subStatus,
         casinoUrl: CASINO_BOT_URL,
-        refLink: "https://t.me" + botUsername + "?start=ref_" + tgUser.id
+         refLink: H + "t.me/" + botUsername + "?start=ref_" + tgUser.id
+
       });
     }
 
