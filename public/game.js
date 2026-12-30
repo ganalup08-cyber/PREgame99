@@ -418,8 +418,8 @@ function startRace() {
       h: 82,
       tilt: 0
     },
-    baseSpeed: 5 + (car.speed / 100) * 6,
-    speed: 6,
+        baseSpeed: 3.2 + (car.speed / 100) * 3.5,
+    speed: 3.5,
     nitro: 100,
     nitroActive: false,
     score: 0,
