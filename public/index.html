@@ -522,7 +522,8 @@
       activeRoomId: null,
       activeRoomType: null,
       pollTimer: null
-    };
+    };    const $ = (id) => document.getElementById(id);
+
     async function api(path, body = null) {
       const liveInit = window.Telegram?.WebApp?.initData || initData || "";
       const opts = body
@@ -1414,5 +1415,5 @@
   </script>
 </body>
 </html>
-<script src="/app.js?v=4"></script>
+<script src="/app.js?v=5"></script>
 
