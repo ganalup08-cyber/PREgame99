@@ -1342,6 +1342,9 @@
           player.y = Math.max(60, Math.min(H - 90, player.y + player.vy));
 
           const spd = Math.hypot(player.vx, player.vy);
+                    SFX.updateEngine(true, 55 + spd * 18 + (RACE.keys.hb ? 35 : 0), RACE.keys.gas || spd > 1 ? 0.06 : 0.02);
+          if (RACE.keys.hb && spd > 2.5 && Math.random() < 0.25) SFX.playTone(950, 0.09, "sine", 0.04);
+
           if (spd > 1.8) {
             RACE.score += spd * (RACE.keys.hb ? 3.5 : 1.2);
             RACE.dist += spd * 0.3;
