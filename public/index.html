@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PRE×app×game — Ночной Трафик + FR Дрифт</title>
+  <title>PRE×app×game — Ночной Трафик + FR Дрифт + Онлайн</title>
   <script>
     document.write('<script src="https:' + '//tele' + 'gram.org/js/tele' + 'gram-web-app.js"><\/script>');
   </script>
@@ -29,7 +29,7 @@
     .tab-content { display: none; padding: 16px; animation: fadeIn 0.2s ease; }
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .hero-card { background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+    .hero-card { background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
     .hero-tag { display: inline-block; font-size: 11px; font-weight: 800; color: #fb923c; background: rgba(249, 115, 22, 0.15); padding: 4px 10px; border-radius: 12px; margin-bottom: 8px; }
     .hero-card h1 { font-size: 22px; margin-bottom: 6px; }
     .hero-card p { color: var(--muted); font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
@@ -40,16 +40,16 @@
     .mode-btn .mode-icon { font-size: 22px; }
     .mode-btn small { font-size: 10px; font-weight: 500; opacity: 0.8; }
     .mode-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); color: #fff; box-shadow: 0 0 16px rgba(56, 189, 248, 0.25); }
-    .btn-play { width: 100%; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 20px rgba(37, 99, 235, 0.5); }
+    .btn-play { width: 100%; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 20px rgba(37, 99, 235, 0.5); margin-bottom: 10px; }
+    .btn-friends { width: 100%; padding: 15px; border: 1px solid rgba(244, 114, 182, 0.5); border-radius: 14px; background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 20px rgba(236, 72, 153, 0.45); display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .ref-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; margin-bottom: 20px; }
     .ref-banner h3 { font-size: 14px; margin-bottom: 4px; }
     .ref-banner p { font-size: 12px; color: var(--muted); }
     .btn-secondary { background: #334155; color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .section-title { font-size: 16px; margin-bottom: 12px; }
     .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .game-card { position: relative; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; text-align: center; }
-    .game-card.locked { opacity: 0.65; }
-    .game-badge { position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 800; background: #334155; padding: 2px 6px; border-radius: 6px; }
+    .game-card { position: relative; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; }
     .game-icon { font-size: 28px; margin-bottom: 6px; }
     .game-card h4 { font-size: 14px; margin-bottom: 4px; }
     .game-card p { font-size: 11px; color: var(--muted); }
@@ -80,11 +80,11 @@
     .lb-name { font-weight: 700; font-size: 14px; }
     .lb-car { font-size: 11px; color: var(--muted); }
     .lb-score { font-weight: 800; color: #fde047; font-size: 14px; }
-    .modal { position: fixed; inset: 0; z-index: 100; background: rgba(5, 8, 17, 0.9); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { width: 100%; max-width: 380px; background: #111827; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 22px; text-align: center; }
-    .modal-icon { font-size: 40px; margin-bottom: 8px; }
+    .modal { position: fixed; inset: 0; z-index: 100; background: rgba(5, 8, 17, 0.92); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .modal-card { width: 100%; max-width: 400px; background: #111827; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 20px; text-align: center; max-height: 90vh; overflow-y: auto; }
+    .modal-icon { font-size: 38px; margin-bottom: 8px; }
     .modal-card h2 { font-size: 20px; margin-bottom: 8px; }
-    .modal-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+    .modal-card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
     .channels-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
     .ch-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px; border-radius: 12px; text-decoration: none; color: #fff; font-weight: 700; font-size: 14px; }
     .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
@@ -92,13 +92,24 @@
     .risk-box { background: rgba(249, 115, 22, 0.12); border: 1px dashed #f97316; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
     .risk-box p { margin-bottom: 8px; color: #fdba74; font-size: 12px; }
     .btn-risk { background: #f97316; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+    .mp-modes-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mp-mode-chip { background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 10px 6px; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .mp-mode-chip.active { border-color: #ec4899; background: rgba(236, 72, 153, 0.15); color: #fff; }
+    .mp-bets-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .mp-bet-chip { background: #1e293b; border: 1px solid rgba(234, 179, 8, 0.25); border-radius: 10px; padding: 8px; color: #fde047; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .mp-bet-chip.active { background: rgba(234, 179, 8, 0.22); border-color: #eab308; }
+    .mp-rooms-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; text-align: left; }
+    .mp-room-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2); }
+    .mp-join-btn { background: #22c55e; color: #050811; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .mp-players-box { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+    .mp-player-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
     .race-screen { position: fixed; inset: 0; z-index: 50; background: #050811; display: flex; flex-direction: column; }
     .hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(8, 11, 20, 0.85); font-size: 12px; z-index: 55; }
     .hud-box { background: #1e293b; padding: 6px 10px; border-radius: 8px; }
     .hud-exit { background: #ef4444; color: #fff; border: none; width: 30px; height: 30px; border-radius: 8px; font-weight: 800; }
     .nitro-bar-wrap { height: 5px; background: #1e293b; width: 100%; }
     .nitro-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #ec4899); transition: width 0.1s linear; }
-    .mode-label { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; z-index: 54; letter-spacing: 1px; }
+    .mode-label { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; z-index: 54; letter-spacing: 1px; white-space: nowrap; }
     #game-canvas { flex: 1; width: 100%; display: block; }
     .touch-controls { position: absolute; bottom: 14px; left: 10px; right: 10px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; padding: 10px; background: rgba(8, 11, 20, 0.88); border-radius: 18px; z-index: 60; }
     .ctrl-btn { padding: 16px; border: none; border-radius: 14px; background: #1e293b; color: #fff; font-size: 18px; font-weight: 800; min-height: 54px; transition: transform 0.08s; }
@@ -150,7 +161,7 @@
       <div class="hero-card">
         <div class="hero-tag">🔥 ХИТ СЕЗОНА</div>
         <h1>Ночной Дрифт: Трафик</h1>
-        <p>Обгоняй поток впритирку, копи комбо и наваливай боком на открытой парковке с физикой <b>FR Legends</b>!</p>
+        <p>Обгоняй поток впритирку, наваливай боком или рубись с друзьями в онлайн-режимах!</p>
         <div class="selected-car-bar">
           <span>Твоя тачка: <b id="hub-car-name">Lada Priora Black</b></span>
           <span class="mult-badge" id="hub-car-mult">x1.0</span>
@@ -170,6 +181,10 @@
         </div>
 
         <button id="btn-start-race" class="btn-play">▶ ВЫЕХАТЬ НА ТРАССУ</button>
+        <button id="btn-open-mp" class="btn-friends">
+          <span class="live-dot"></span>
+          <span>👥 ИГРАТЬ С ДРУЗЬЯМИ (ONLINE)</span>
+        </button>
       </div>
 
       <div class="ref-banner">
@@ -180,19 +195,17 @@
         <button id="btn-invite" class="btn-secondary">Пригласить</button>
       </div>
 
-      <h3 class="section-title">Другие игры хаба</h3>
+      <h3 class="section-title">Онлайн-режимы для компании</h3>
       <div class="games-grid">
-        <div class="game-card locked">
-          <div class="game-badge">СКОРО</div>
-          <div class="game-icon">💣</div>
-          <h4>Взлом сейфов</h4>
-          <p>PvP-ограбления с риском</p>
+        <div class="game-card" onclick="openMultiplayerLobby('koth')">
+          <div class="game-icon">👑</div>
+          <h4>Царь горы</h4>
+          <p>Удержи зону захвата дольше всех</p>
         </div>
-        <div class="game-card locked">
-          <div class="game-badge">СКОРО</div>
-          <div class="game-icon">🃏</div>
-          <h4>Блеф-Аукцион</h4>
-          <p>Дуэли на нервах</p>
+        <div class="game-card" onclick="openMultiplayerLobby('sumo')">
+          <div class="game-icon">💥</div>
+          <h4>Толкучки / Сумо</h4>
+          <p>Выбей друзей с крыши на авто</p>
         </div>
       </div>
     </main>
@@ -200,7 +213,7 @@
     <main id="tab-garage" class="tab-content">
       <div class="section-header">
         <h2>Гараж</h2>
-        <span class="sub-hint">Реалистичные авто 1 в 1 и множители очков</span>
+        <span class="sub-hint">Детализированные авто и множители очков</span>
       </div>
       <div id="cars-list" class="cars-list"></div>
     </main>
@@ -224,12 +237,81 @@
         <div class="empty-state">Загрузка таблицы лидеров...</div>
       </div>
     </main>
+    <!-- МОДАЛКА ОНЛАЙН-ЛОББИ (СПИСОК ИГР + СОЗДАНИЕ КОМНАТЫ) -->
+    <div id="mp-lobby-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-icon">🌐</div>
+        <h2>Играть с друзьями</h2>
+        <p>Создай комнату и позови друзей или зайди в открытое лобби:</p>
 
+        <div class="mp-modes-grid">
+          <button class="mp-mode-chip active" data-mpmode="koth">
+            <span>👑</span>
+            <span>Царь горы</span>
+          </button>
+          <button class="mp-mode-chip" data-mpmode="sumo">
+            <span>💥</span>
+            <span>Толкучки</span>
+          </button>
+          <button class="mp-mode-chip" data-mpmode="race">
+            <span>🏁</span>
+            <span>Гонка 2.5км</span>
+          </button>
+        </div>
+
+        <div class="mp-bets-row">
+          <button class="mp-bet-chip active" data-bet="0">Бесплатно</button>
+          <button class="mp-bet-chip" data-bet="100">100 🪙</button>
+          <button class="mp-bet-chip" data-bet="500">500 🪙</button>
+        </div>
+
+        <button id="btn-create-room" class="btn-primary" style="margin-bottom: 14px;">➕ Создать комнату</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <b style="font-size:13px;">Открытые комнаты:</b>
+          <button id="btn-refresh-rooms" class="btn-secondary" style="padding:5px 10px;">🔄 Обновить</button>
+        </div>
+
+        <div id="mp-rooms-list" class="mp-rooms-list">
+          <div style="font-size:12px; color:#94a3b8; text-align:center; padding:10px;">Поиск активных комнат...</div>
+        </div>
+
+        <button id="btn-close-mp-lobby" class="btn-secondary" style="width:100%; margin-top:6px;">Закрыть</button>
+      </div>
+    </div>
+
+    <!-- КОМНАТА ОЖИДАНИЯ ДРУЗЕЙ -->
+    <div id="mp-room-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-icon">🏎</div>
+        <h2>Комната #<span id="mp-room-code">0000</span></h2>
+        <p id="mp-room-desc">Режим: Царь горы • Банк: 150 🪙</p>
+
+        <div id="mp-players-list" class="mp-players-box"></div>
+
+        <button id="btn-invite-room" class="btn-friends" style="margin-bottom:10px;">📩 Позвать друзей в Telegram</button>
+        <button id="btn-start-mp-match" class="btn-primary" style="margin-bottom:8px;">▶ НАЧАТЬ МАТЧ</button>
+        <button id="btn-leave-room" class="btn-secondary" style="width:100%;">Покинуть комнату</button>
+      </div>
+    </div>
+
+    <!-- ПОДИУМ ПОБЕДИТЕЛЕЙ ОНЛАЙН-МАТЧА -->
+    <div id="mp-podium-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-icon">🏆</div>
+        <h2>Матч завершён!</h2>
+        <p id="mp-winner-banner" style="color:#fde047; font-weight:800; font-size:15px;">Победитель: Игрок</p>
+        <div id="mp-podium-list" class="result-stats"></div>
+        <button id="btn-close-podium" class="btn-primary">В главное меню</button>
+      </div>
+    </div>
+
+    <!-- ИГРОВОЙ ЭКРАН -->
     <div id="race-screen" class="race-screen hidden">
       <div class="hud">
-        <div class="hud-box">ОЧКИ: <b id="hud-score">0</b></div>
-        <div class="hud-box">КОМБО: <b id="hud-combo">x1</b></div>
-        <div class="hud-box">🪙 <b id="hud-coins">0</b></div>
+        <div class="hud-box" id="hud-box-1">ОЧКИ: <b id="hud-score">0</b></div>
+        <div class="hud-box" id="hud-box-2">КОМБО: <b id="hud-combo">x1</b></div>
+        <div class="hud-box" id="hud-box-3">🪙 <b id="hud-coins">0</b></div>
         <button id="btn-exit-race" class="hud-exit">✕</button>
       </div>
       <div class="nitro-bar-wrap">
@@ -289,8 +371,7 @@
       </button>
     </nav>
   </div>
-  <script src="/game.js?v=8"></script>
+
+  <script src="/game.js?v=10"></script>
 </body>
 </html>
-
-/game.js?v=9
