@@ -983,6 +983,65 @@ export default {
         });
       }
     }
+    // === ВЫВОД ЗВЁЗД ПОДАРКАМИ TELEGRAM (БЕЗ ХОЛДА) ===
+    if (url.pathname === "/api/gifts/list" && request.method === "GET") {
+      const resp = await tgApi(env.BOT_TOKEN, "getAvailableGifts", {});
+      if (!resp.ok) return jsonResponse({ error: "Не удалось загрузить подарки" }, 500);
+
+      const gifts = (resp.result?.gifts || [])
+        .filter((g) => !g.total_count || g.remaining_count > 0)
+        .map((g) => ({
+          id: g.id,
+          emoji: g.sticker?.emoji || "🎁",
+          star_count: g.star_count,
+          remaining: g.remaining_count ?? null
+        }))
+        .sort((a, b) => a.star_count - b.star_count);
+
+      return jsonResponse({ ok: true, gifts });
+    }
+
+    if (url.pathname === "/api/gifts/withdraw" && request.method === "POST") {
+      await ensureSchema(env.DB);
+      const { initData, giftId, starCost } = await request.json();
+      const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+      if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+      const cost = Math.floor(Number(starCost) || 0);
+      if (!giftId || cost < 15) return jsonResponse({ error: "Неверный подарок" }, 400);
+
+      const user = await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id = ?").bind(tgUser.id).first();
+      if (!user || (user.stars_balance || 0) < cost) {
+        return jsonResponse({ error: "Недостаточно Stars ⭐ для вывода этого подарка" }, 400);
+      }
+
+      // 1. Списываем Stars с баланса игрока перед отправкой
+      await env.DB.prepare("UPDATE users SET stars_balance = stars_balance - ? WHERE user_id = ?")
+        .bind(cost, tgUser.id)
+        .run();
+
+      // 2. Отправляем подарок со счёта бота
+      const sendRes = await tgApi(env.BOT_TOKEN, "sendGift", {
+        user_id: tgUser.id,
+        gift_id: String(giftId),
+        text: "🎁 Вывод выигрыша из PRE×GAME!"
+      });
+
+      if (!sendRes.ok) {
+        // Если подарок раскупили или не хватило звёзд на балансе бота — возвращаем баланс игроку
+        await env.DB.prepare("UPDATE users SET stars_balance = stars_balance + ? WHERE user_id = ?")
+          .bind(cost, tgUser.id)
+          .run();
+        return jsonResponse({
+          error: "Подарок временно недоступен или пополняется резерв бота. Звёзды возвращены на баланс!"
+        }, 400);
+      }
+
+      return jsonResponse({
+        ok: true,
+        newStars: (user.stars_balance || 0) - cost
+      });
+    }
 
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
