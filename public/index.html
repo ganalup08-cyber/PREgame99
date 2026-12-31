@@ -497,6 +497,9 @@
     </nav>
   </div>
   <script>
+        window.onerror = function(msg, url, line) {
+      alert("Ошибка на строке " + line + ": " + msg);
+    };
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
     const initData = tg?.initData || "";
