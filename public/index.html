@@ -579,11 +579,14 @@
     }
 
     $("btnCheckSub").onclick = () => initApp();
+    
     $("btnInviteFriend").onclick = () => {
-      const shareUrl = `https://t.me{encodeURIComponent(STATE.refLink)}&text=${encodeURIComponent("Го в PRE×GAME! Гонки, Дурак, 21 и Покер на Stars ⭐")}`;
-      tg ? tg.openTelegramLink(shareUrl) : window.open(shareUrl, "_blank");
+      const domain = ["https:/", "t.me"].join("/");
+      const link = STATE.refLink || (domain + "/" + STATE.botUsername);
+      const shareUrl = domain + "/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Го в PRE×GAME! Гонки, Дурак, 21 и Покер на Stars ⭐");
+      const tgApp = window.Telegram?.WebApp;
+      tgApp ? tgApp.openTelegramLink(shareUrl) : window.open(shareUrl, "_blank");
     };
-
     // Нижняя навигация
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.onclick = () => {
