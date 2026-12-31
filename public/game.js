@@ -120,95 +120,114 @@ function drawWheel(c, wx, wy, ww, wh, steerAngle) {
 }
 
 function drawRealCar(c, x, y, w, h, color, carId, angle, opts = {}) {
-  const { isPlayer = false, wheelAngle = 0, braking = false, showLights = false } = opts;
+  const { isPlayer = false, wheelAngle = 0, braking = false, showLights = false, backfire = false } = opts;
   c.save();
   c.translate(x, y);
   c.rotate(angle || 0);
 
-  c.fillStyle = "rgba(0, 0, 0, 0.5)";
+  c.fillStyle = "rgba(0, 0, 0, 0.65)";
   c.beginPath();
-  c.roundRect(-w * 0.54, -h * 0.5, w * 1.08, h * 1.03, w * 0.24);
+  c.roundRect(-w * 0.56, -h * 0.52, w * 1.12, h * 1.06, w * 0.26);
   c.fill();
 
   if (showLights || isPlayer) {
-    const beam = c.createLinearGradient(0, -h * 0.45, 0, -h * 2.6);
-    beam.addColorStop(0, "rgba(254, 249, 195, 0.4)");
-    beam.addColorStop(1, "rgba(254, 249, 195, 0)");
+    const beam = c.createLinearGradient(0, -h * 0.45, 0, -h * 3.2);
+    beam.addColorStop(0, "rgba(255, 252, 220, 0.45)");
+    beam.addColorStop(0.4, "rgba(255, 252, 220, 0.14)");
+    beam.addColorStop(1, "rgba(255, 252, 220, 0)");
     c.fillStyle = beam;
     c.beginPath();
-    c.moveTo(-w * 0.32, -h * 0.44);
-    c.lineTo(-w * 1.2, -h * 2.6);
-    c.lineTo(w * 1.2, -h * 2.6);
-    c.lineTo(w * 0.32, -h * 0.44);
+    c.moveTo(-w * 0.34, -h * 0.45);
+    c.lineTo(-w * 1.4, -h * 3.2);
+    c.lineTo(w * 1.4, -h * 3.2);
+    c.lineTo(w * 0.34, -h * 0.45);
     c.closePath();
     c.fill();
   }
 
-  const ww = w * 0.17;
+  const ww = w * 0.16;
   const wh = h * 0.21;
-  drawWheel(c, -w * 0.48, -h * 0.28, ww, wh, wheelAngle);
-  drawWheel(c, w * 0.48, -h * 0.28, ww, wh, wheelAngle);
-  drawWheel(c, -w * 0.48, h * 0.28, ww, wh, 0);
-  drawWheel(c, w * 0.48, h * 0.28, ww, wh, 0);
+  drawWheel(c, -w * 0.49, -h * 0.28, ww, wh, wheelAngle);
+  drawWheel(c, w * 0.49, -h * 0.28, ww, wh, wheelAngle);
+  drawWheel(c, -w * 0.49, h * 0.28, ww, wh, 0);
+  drawWheel(c, w * 0.49, h * 0.28, ww, wh, 0);
 
   const sprite = carSprites[carId];
   if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-    c.drawImage(sprite, -w * 0.54, -h * 0.52, w * 1.08, h * 1.04);
+    c.drawImage(sprite, -w * 0.55, -h * 0.52, w * 1.1, h * 1.04);
   } else {
-    const bodyGrad = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-    bodyGrad.addColorStop(0, shadeColor(color, -38));
-    bodyGrad.addColorStop(0.35, shadeColor(color, 22));
-    bodyGrad.addColorStop(0.5, shadeColor(color, 36));
-    bodyGrad.addColorStop(0.7, shadeColor(color, 12));
-    bodyGrad.addColorStop(1, shadeColor(color, -42));
+    const bodyGrad = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+    bodyGrad.addColorStop(0, shadeColor(color, -48));
+    bodyGrad.addColorStop(0.16, shadeColor(color, -8));
+    bodyGrad.addColorStop(0.5, shadeColor(color, 32));
+    bodyGrad.addColorStop(0.84, shadeColor(color, -8));
+    bodyGrad.addColorStop(1, shadeColor(color, -48));
     c.fillStyle = bodyGrad;
     c.beginPath();
-    c.roundRect(-w * 0.46, -h * 0.49, w * 0.92, h * 0.98, [w * 0.24, w * 0.24, w * 0.16, w * 0.16]);
+    c.roundRect(-w * 0.47, -h * 0.5, w * 0.94, h, [w * 0.26, w * 0.26, w * 0.18, w * 0.18]);
     c.fill();
 
-    c.fillStyle = shadeColor(color, -15);
-    c.fillRect(-w * 0.56, -h * 0.16, w * 0.11, h * 0.05);
-    c.fillRect(w * 0.45, -h * 0.16, w * 0.11, h * 0.05);
-
-    const glass = c.createLinearGradient(-w * 0.3, -h * 0.25, w * 0.3, h * 0.15);
-    glass.addColorStop(0, "#020617");
-    glass.addColorStop(0.5, "#1e293b");
-    glass.addColorStop(1, "#020617");
-    c.fillStyle = glass;
+    c.strokeStyle = "rgba(0, 0, 0, 0.35)";
+    c.lineWidth = 1;
     c.beginPath();
-    c.moveTo(-w * 0.36, -h * 0.22);
-    c.lineTo(w * 0.36, -h * 0.22);
-    c.lineTo(w * 0.31, -h * 0.03);
-    c.lineTo(-w * 0.31, -h * 0.03);
+    c.moveTo(-w * 0.24, -h * 0.46);
+    c.lineTo(-w * 0.2, -h * 0.2);
+    c.moveTo(w * 0.24, -h * 0.46);
+    c.lineTo(w * 0.2, -h * 0.2);
+    c.stroke();
+
+    c.fillStyle = shadeColor(color, -20);
+    c.beginPath();
+    c.roundRect(-w * 0.58, -h * 0.17, w * 0.12, h * 0.05, 2);
+    c.roundRect(w * 0.46, -h * 0.17, w * 0.12, h * 0.05, 2);
+    c.fill();
+
+    c.fillStyle = "#090d16";
+    c.beginPath();
+    c.roundRect(-w * 0.37, -h * 0.23, w * 0.74, h * 0.55, [w * 0.14, w * 0.14, w * 0.1, w * 0.1]);
+    c.fill();
+
+    c.fillStyle = shadeColor(color, 12);
+    c.beginPath();
+    c.roundRect(-w * 0.31, -h * 0.04, w * 0.62, h * 0.2, 4);
+    c.fill();
+
+    c.fillStyle = "rgba(255, 255, 255, 0.14)";
+    c.beginPath();
+    c.moveTo(-w * 0.3, -h * 0.2);
+    c.lineTo(w * 0.1, -h * 0.2);
+    c.lineTo(-w * 0.05, -h * 0.07);
+    c.lineTo(-w * 0.32, -h * 0.07);
     c.closePath();
     c.fill();
 
-    c.beginPath();
-    c.moveTo(-w * 0.31, h * 0.14);
-    c.lineTo(w * 0.31, h * 0.14);
-    c.lineTo(w * 0.35, h * 0.31);
-    c.lineTo(-w * 0.35, h * 0.31);
-    c.closePath();
-    c.fill();
-
-    if (["supra", "gtr35", "gt3rs", "svj"].includes(carId)) {
+    if (["supra", "gtr35", "gt3rs", "svj", "m5f90", "e63s"].includes(carId)) {
       c.fillStyle = "#09090b";
-      c.fillRect(-w * 0.48, h * 0.41, w * 0.96, h * 0.06);
+      c.fillRect(-w * 0.44, -h * 0.51, w * 0.88, h * 0.025);
+      c.fillRect(-w * 0.49, h * 0.42, w * 0.98, h * 0.065);
     }
 
-    c.fillStyle = "#fef9c3";
-    c.fillRect(-w * 0.38, -h * 0.47, w * 0.22, h * 0.03);
-    c.fillRect(w * 0.16, -h * 0.47, w * 0.22, h * 0.03);
+    c.fillStyle = "#ffffff";
+    c.fillRect(-w * 0.39, -h * 0.48, w * 0.22, h * 0.03);
+    c.fillRect(w * 0.17, -h * 0.48, w * 0.22, h * 0.03);
   }
 
-  c.fillStyle = braking ? "#ff1e1e" : "#b91c1c";
+  c.fillStyle = braking ? "#ff1e1e" : "#991b1b";
   if (braking) {
     c.shadowColor = "#ff1e1e";
-    c.shadowBlur = 12;
+    c.shadowBlur = 14;
   }
-  c.fillRect(-w * 0.38, h * 0.46, w * 0.24, h * 0.035);
-  c.fillRect(w * 0.14, h * 0.46, w * 0.24, h * 0.035);
+  c.fillRect(-w * 0.39, h * 0.46, w * 0.25, h * 0.035);
+  c.fillRect(w * 0.14, h * 0.46, w * 0.25, h * 0.035);
   c.shadowBlur = 0;
+
+  if (backfire) {
+    c.fillStyle = "#38bdf8";
+    c.beginPath();
+    c.arc(-w * 0.25, h * 0.53, w * 0.08, 0, Math.PI * 2);
+    c.arc(w * 0.25, h * 0.53, w * 0.08, 0, Math.PI * 2);
+    c.fill();
+  }
 
   c.restore();
 }
@@ -581,10 +600,15 @@ function updateTraffic() {
 
 function initDriftRace(car) {
   const parkedCars = [];
+  const lights = [];
   const colors = ["#94a3b8", "#e2e8f0", "#f87171", "#60a5fa", "#fbbf24", "#a78bfa"];
 
+  // Большая парковка 4000x4000 с уменьшенными авто 22x46 и фонарными столбами
   for (let row = 0; row < 5; row++) {
     const py = 650 + row * 680;
+    lights.push({ x: 1950, y: py - 150 });
+    lights.push({ x: 1100, y: py - 150 });
+    lights.push({ x: 2800, y: py - 150 });
     for (let col = 0; col < 11; col++) {
       if (col === 5) continue;
       const px = 550 + col * 280;
@@ -601,12 +625,12 @@ function initDriftRace(car) {
   }
 
   const zones = [
-    { x: 1950, y: 1550, r: 90, active: false },
-    { x: 2450, y: 2000, r: 90, active: false },
-    { x: 1950, y: 2450, r: 90, active: false },
-    { x: 1450, y: 2000, r: 90, active: false },
-    { x: 1950, y: 1000, r: 90, active: false },
-    { x: 1950, y: 3000, r: 90, active: false }
+    { x: 1950, y: 1550, r: 95, active: false },
+    { x: 2450, y: 2000, r: 95, active: false },
+    { x: 1950, y: 2450, r: 95, active: false },
+    { x: 1450, y: 2000, r: 95, active: false },
+    { x: 1950, y: 1000, r: 95, active: false },
+    { x: 1950, y: 3000, r: 95, active: false }
   ];
 
   race = {
@@ -624,7 +648,9 @@ function initDriftRace(car) {
       vy: 0,
       angularVel: 0,
       wheelAngle: 0,
-      slipAngle: 0
+      slipAngle: 0,
+      wasGas: false,
+      backfireTimer: 0
     },
     nitro: 100,
     score: 0,
@@ -636,14 +662,15 @@ function initDriftRace(car) {
     skidMarks: [],
     smoke: [],
     parkedCars,
+    lights,
     zones
   };
 }
 function updateDrift() {
   const p = race.player;
   const handling = (race.car.handling || 60) / 100;
-  const power = 0.22 + ((race.car.speed || 60) / 100) * 0.14;
-  const maxSpeed = 9.0 + ((race.car.speed || 60) / 100) * 4.5;
+  const power = 0.085 + ((race.car.speed || 60) / 100) * 0.065;
+  const maxSpeed = 7.2 + ((race.car.speed || 60) / 100) * 3.8;
 
   const fx = Math.cos(p.angle);
   const fy = Math.sin(p.angle);
@@ -654,48 +681,60 @@ function updateDrift() {
   let lateralSpeed = p.vx * rx + p.vy * ry;
 
   const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  const maxWheel = 0.72;
+  const maxWheel = 0.65;
   if (steerInput !== 0) {
-    p.wheelAngle += (steerInput * maxWheel - p.wheelAngle) * 0.18;
+    p.wheelAngle += (steerInput * maxWheel - p.wheelAngle) * 0.12;
   } else {
-    p.wheelAngle *= 0.84;
+    p.wheelAngle *= 0.88;
   }
+
+  if (p.wasGas && !keys.gas && forwardSpeed > 3.5) {
+    p.backfireTimer = 6;
+  }
+  p.wasGas = keys.gas;
+  if (p.backfireTimer > 0) p.backfireTimer--;
 
   let braking = false;
   if (keys.gas) {
     forwardSpeed += power;
   } else if (keys.brake) {
-    if (forwardSpeed > 0.3) {
-      forwardSpeed -= 0.36;
+    if (forwardSpeed > 0.25) {
+      forwardSpeed -= 0.24;
       braking = true;
     } else {
-      forwardSpeed = Math.max(-3.2, forwardSpeed - 0.14);
+      forwardSpeed = Math.max(-2.6, forwardSpeed - 0.09);
       braking = true;
     }
   } else {
-    forwardSpeed *= 0.985;
+    forwardSpeed *= 0.99;
   }
 
   if (keys.handbrake) {
     braking = true;
-    forwardSpeed *= 0.975;
+    forwardSpeed *= 0.985;
   }
 
-  forwardSpeed = Math.max(-3.2, Math.min(maxSpeed, forwardSpeed));
+  forwardSpeed = Math.max(-2.6, Math.min(maxSpeed, forwardSpeed));
 
-  const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 3.2);
+  const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 3.8);
   const reverseSign = forwardSpeed >= -0.05 ? 1 : -1;
-  const targetTurn = p.wheelAngle * 0.068 * speedFactor * reverseSign;
+  const baseTurn = p.wheelAngle * 0.036 * speedFactor * reverseSign;
 
-  const driftBoost = (keys.handbrake || (keys.gas && Math.abs(lateralSpeed) > 1.2)) ? 1.32 : 1.0;
-  p.angularVel += (targetTurn * driftBoost - p.angularVel) * 0.22;
+  const isDriftingInput = keys.handbrake || (keys.gas && Math.abs(p.wheelAngle) > 0.2 && forwardSpeed > 2.8);
+  const turnMult = isDriftingInput ? 1.24 : 0.95;
+
+  p.angularVel += (baseTurn * turnMult - p.angularVel) * 0.11;
+  p.angularVel = Math.max(-0.048, Math.min(0.048, p.angularVel));
   p.angle += p.angularVel;
 
-  let grip = 0.91 + handling * 0.03;
-  if (keys.handbrake) grip = 0.965;
-  else if (keys.gas && Math.abs(p.wheelAngle) > 0.15 && forwardSpeed > 3.5) grip = 0.945;
+  let lateralRetention = 0.915 + handling * 0.02;
+  if (keys.handbrake && Math.abs(forwardSpeed) > 1.8) {
+    lateralRetention = 0.978;
+  } else if (keys.gas && Math.abs(p.wheelAngle) > 0.15 && forwardSpeed > 2.6) {
+    lateralRetention = 0.968;
+  }
 
-  lateralSpeed *= grip;
+  lateralSpeed *= lateralRetention;
 
   const newFx = Math.cos(p.angle);
   const newFy = Math.sin(p.angle);
@@ -709,23 +748,23 @@ function updateDrift() {
   p.y += p.vy;
 
   const totalSpeed = Math.hypot(p.vx, p.vy);
-  p.slipAngle = totalSpeed > 1.5 ? Math.atan2(lateralSpeed, Math.abs(forwardSpeed) + 0.1) : 0;
+  p.slipAngle = totalSpeed > 1.4 ? Math.atan2(lateralSpeed, Math.abs(forwardSpeed) + 0.2) : 0;
 
   const pad = 160;
-  if (p.x < pad) { p.x = pad; p.vx *= -0.35; }
-  if (p.x > race.mapSize - pad) { p.x = race.mapSize - pad; p.vx *= -0.35; }
-  if (p.y < pad) { p.y = pad; p.vy *= -0.35; }
-  if (p.y > race.mapSize - pad) { p.y = race.mapSize - pad; p.vy *= -0.35; }
+  if (p.x < pad) { p.x = pad; p.vx *= -0.3; }
+  if (p.x > race.mapSize - pad) { p.x = race.mapSize - pad; p.vx *= -0.3; }
+  if (p.y < pad) { p.y = pad; p.vy *= -0.3; }
+  if (p.y > race.mapSize - pad) { p.y = race.mapSize - pad; p.vy *= -0.3; }
 
   for (const pc of race.parkedCars) {
     const dx = p.x - pc.x;
     const dy = p.y - pc.y;
     const dist = Math.hypot(dx, dy);
-    if (dist < 30) {
+    if (dist < 29) {
       const nx = dx / (dist || 1);
       const ny = dy / (dist || 1);
-      p.x += nx * (30 - dist);
-      p.y += ny * (30 - dist);
+      p.x += nx * (29 - dist);
+      p.y += ny * (29 - dist);
       p.vx *= 0.45;
       p.vy *= 0.45;
       race.combo = 1;
@@ -733,21 +772,20 @@ function updateDrift() {
       tg?.HapticFeedback?.impactOccurred("medium");
     }
   }
-
   const slipAbs = Math.abs(p.slipAngle);
-  if (slipAbs > 0.22 && totalSpeed > 2.8) {
-    race.driftBuffer += slipAbs * totalSpeed * 0.55;
-    race.combo = Math.min(15, 1 + Math.floor(race.driftBuffer / 65));
-    race.comboTimer = 110;
-    race.score += Math.round(slipAbs * totalSpeed * 1.6 * race.combo * race.car.multiplier);
+  if (slipAbs > 0.2 && totalSpeed > 2.2) {
+    race.driftBuffer += slipAbs * totalSpeed * 0.6;
+    race.combo = Math.min(15, 1 + Math.floor(race.driftBuffer / 60));
+    race.comboTimer = 120;
+    race.score += Math.round(slipAbs * totalSpeed * 1.8 * race.combo * race.car.multiplier);
 
     const rearX = p.x - newFx * 15;
     const rearY = p.y - newFy * 15;
-    race.skidMarks.push({ x: rearX - newRx * 8, y: rearY - newRy * 8, alpha: 0.6 });
-    race.skidMarks.push({ x: rearX + newRx * 8, y: rearY + newRy * 8, alpha: 0.6 });
-    if (race.skidMarks.length > 420) race.skidMarks.splice(0, 2);
+    race.skidMarks.push({ x: rearX - newRx * 8, y: rearY - newRy * 8, alpha: 0.62 });
+    race.skidMarks.push({ x: rearX + newRx * 8, y: rearY + newRy * 8, alpha: 0.62 });
+    if (race.skidMarks.length > 500) race.skidMarks.splice(0, 2);
 
-    if (Math.random() < 0.75) {
+    if (Math.random() < 0.8) {
       race.smoke.push({
         x: rearX + (Math.random() - 0.5) * 12,
         y: rearY + (Math.random() - 0.5) * 12,
@@ -760,15 +798,15 @@ function updateDrift() {
   if (race.comboTimer > 0) race.comboTimer--;
   else {
     race.combo = 1;
-    race.driftBuffer *= 0.94;
+    race.driftBuffer *= 0.95;
   }
 
   race.zones.forEach((z) => {
     const d = Math.hypot(p.x - z.x, p.y - z.y);
-    if (d < z.r && slipAbs > 0.22) {
+    if (d < z.r && slipAbs > 0.2) {
       if (!z.active) {
         z.active = true;
-        race.score += Math.round(400 * race.combo * race.car.multiplier);
+        race.score += Math.round(450 * race.combo * race.car.multiplier);
         race.coins += Math.round(4 * race.car.multiplier);
         tg?.HapticFeedback?.impactOccurred("light");
       }
@@ -779,23 +817,34 @@ function updateDrift() {
 
   race.distance += totalSpeed * 0.25;
 
-  ctx.fillStyle = "#060911";
+  ctx.fillStyle = "#05070c";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
   ctx.translate(canvas.width / 2 - p.x, canvas.height / 2 - p.y);
 
-  ctx.fillStyle = "#131b2e";
+  ctx.fillStyle = "#111622";
   ctx.fillRect(120, 120, race.mapSize - 240, race.mapSize - 240);
 
-  ctx.strokeStyle = "rgba(226, 232, 240, 0.2)";
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+  ctx.lineWidth = 1;
+  for (let gx = 200; gx < race.mapSize - 200; gx += 160) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 120);
+    ctx.lineTo(gx, race.mapSize - 120);
+    ctx.stroke();
+  }
+
   for (let row = 0; row < 5; row++) {
     const py = 650 + row * 680;
     for (let col = 0; col < 11; col++) {
       if (col === 5) continue;
       const px = 550 + col * 280;
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.28)";
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(px - 22, py - 34, 44, 68);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(px - 14, py + 28, 28, 3);
     }
   }
 
@@ -804,7 +853,7 @@ function updateDrift() {
   ctx.strokeRect(120, 120, race.mapSize - 240, race.mapSize - 240);
 
   race.zones.forEach((z) => {
-    ctx.strokeStyle = z.active ? "#4ade80" : "rgba(249, 115, 22, 0.8)";
+    ctx.strokeStyle = z.active ? "#4ade80" : "rgba(249, 115, 22, 0.85)";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
@@ -812,11 +861,11 @@ function updateDrift() {
   });
 
   race.skidMarks.forEach((m) => {
-    ctx.fillStyle = `rgba(5, 7, 12, ${m.alpha})`;
+    ctx.fillStyle = `rgba(3, 5, 9, ${m.alpha})`;
     ctx.beginPath();
     ctx.arc(m.x, m.y, 2, 0, Math.PI * 2);
     ctx.fill();
-    m.alpha -= 0.001;
+    m.alpha -= 0.0008;
   });
   race.skidMarks = race.skidMarks.filter((m) => m.alpha > 0.02);
 
@@ -826,7 +875,7 @@ function updateDrift() {
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     ctx.fill();
     s.r += 0.35;
-    s.alpha -= 0.02;
+    s.alpha -= 0.018;
   });
   race.smoke = race.smoke.filter((s) => s.alpha > 0);
 
@@ -838,7 +887,23 @@ function updateDrift() {
     isPlayer: true,
     wheelAngle: p.wheelAngle,
     braking,
-    showLights: true
+    showLights: true,
+    backfire: p.backfireTimer > 0
+  });
+
+  race.lights.forEach((l) => {
+    const glow = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, 170);
+    glow.addColorStop(0, "rgba(254, 240, 138, 0.16)");
+    glow.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, 170, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, 4, 0, Math.PI * 2);
+    ctx.fill();
   });
 
   ctx.restore();
