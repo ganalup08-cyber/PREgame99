@@ -595,22 +595,31 @@ function resolveTrafficPush(t) {
     tg?.HapticFeedback?.impactOccurred("medium");
   }
 
-  return false;
+  
+    
+      return false;
 }
 
 function updateTraffic() {
-  const progress = Math.min(1, race.distance / 8000);
-  const targetSpeed = race.baseSpeed + progress * 7.5;
+  audioEngine.init();
+
+  const progress = Math.min(1, race.distance / 12000);
+  const targetSpeed = race.baseSpeed + progress * 11.5;
+
   if (keys.nitro && race.nitro > 0) {
-    race.speed = targetSpeed * 1.5;
-    race.nitro = Math.max(0, race.nitro - 0.75);
+    race.speed = targetSpeed * 1.45;
+    race.nitro = Math.max(0, race.nitro - 0.7);
   } else {
-    race.speed += (targetSpeed - race.speed) * 0.07;
+    race.speed += (targetSpeed - race.speed) * 0.06;
     race.nitro = Math.min(100, race.nitro + 0.16);
   }
 
+  const isNitroActive = keys.nitro && race.nitro > 0;
+  const steerSlip = Math.min(0.45, Math.abs(race.player.tilt) * 1.1);
+  audioEngine.update(race.speed * 0.65, isNitroActive || race.speed > 5, steerSlip);
+
   const targetX = race.roadX + race.laneW * (race.player.lane + 0.5);
-  const steerSpeed = 0.14 + (race.car.handling / 100) * 0.12;
+  const steerSpeed = 0.15 + (race.car.handling / 100) * 0.13;
   race.player.x += (targetX - race.player.x) * steerSpeed;
   race.player.tilt *= 0.82;
 
@@ -622,7 +631,7 @@ function updateTraffic() {
   ctx.fillRect(race.roadX - 4, 0, 4, canvas.height);
   ctx.fillRect(race.roadX + race.roadW, 0, 4, canvas.height);
 
-  race.roadOffset = (race.roadOffset + race.speed * 1.45) % 55;
+  race.roadOffset = (race.roadOffset + race.speed * 1.55) % 55;
   ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
   ctx.lineWidth = 2.5;
   ctx.setLineDash([28, 28]);
@@ -637,16 +646,19 @@ function updateTraffic() {
   ctx.setLineDash([]);
 
   race.spawnTimer += race.speed;
-  if (race.spawnTimer > 170 - progress * 40) {
+  const spawnThreshold = Math.max(105, 175 - progress * 68);
+  if (race.spawnTimer > spawnThreshold) {
     race.spawnTimer = 0;
     const lane = Math.floor(Math.random() * race.lanes);
     const colors = ["#64748b", "#94a3b8", "#facc15", "#e2e8f0", "#a78bfa", "#f472b6"];
+    const flowSpeed = 2.0 + progress * 6.5 + Math.random() * 1.6;
+
     race.traffic.push({
       x: race.roadX + race.laneW * (lane + 0.5),
       y: -110,
       w: race.laneW * 0.54,
       h: 82,
-      speed: 2.0 + Math.min(4.5, race.distance / 1800) + Math.random() * 1.5,
+      speed: flowSpeed,
       color: colors[Math.floor(Math.random() * colors.length)],
       carId: CAR_IDS[Math.floor(Math.random() * CAR_IDS.length)],
       vx: 0,
@@ -742,6 +754,7 @@ function initDriftRace(car) {
     { x: 1950, y: 1000, r: 95, active: false },
     { x: 1950, y: 3000, r: 95, active: false }
   ];
+
 
   race = {
     mode: "drift",
