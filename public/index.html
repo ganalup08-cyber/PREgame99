@@ -1206,6 +1206,7 @@
 
       function stopRace() {
         RACE.active = false;
+             SFX.updateEngine(false, 40, 0);
         cancelAnimationFrame(RACE.raf);
         clearInterval(STATE.pollTimer);
         $("raceScreen").classList.add("hidden");
@@ -1237,10 +1238,10 @@
         ctx.fillRect(0, 0, W, H);
 
         if (!isDrift) {
-          const roadW = Math.min(340, W * 0.88);
+                    const baseSpd = 7 + (car.speed / 14) + (RACE.keys.nitro ? 6.5 : 0);
+          SFX.updateEngine(true, RACE.keys.nitro ? 145 : 85 + (car.speed * 0.4), RACE.keys.nitro ? 0.08 : 0.045);
+
           const roadL = (W - roadW) / 2;
-          const baseSpd = (car.speed / 12) + (RACE.keys.nitro ? 6 : 0);
-          roadOffset = (roadOffset + baseSpd) % 60;
 
           ctx.fillStyle = "#1e293b";
           ctx.fillRect(roadL, 0, roadW, H);
