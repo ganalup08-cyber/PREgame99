@@ -1,0 +1,12 @@
+name = "prexgame-hub"
+main = "worker.js"
+compatibility_date = "2024-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prexgame_db"
+database_id = "4b98a7c4-d51c-4b45-9b15-efce2d92c951"
