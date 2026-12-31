@@ -13,6 +13,7 @@ let state = {
 };
 
 const CAR_IDS = ["priora", "m5f90", "e63s", "supra", "gtr35", "gt3rs", "svj", "chiron"];
+const TRAFFIC_TYPES = ["t_taxi", "t_sedan", "t_sedan", "t_suv", "t_van"];
 const carSprites = {};
 
 const audioEngine = {
@@ -197,111 +198,283 @@ function drawRealCar(c, x, y, w, h, color, carId, angle, opts = {}) {
   c.translate(x, y);
   c.rotate(angle || 0);
 
-  c.fillStyle = "rgba(0, 0, 0, 0.65)";
+  c.fillStyle = "rgba(0, 0, 0, 0.58)";
   c.beginPath();
-  c.roundRect(-w * 0.56, -h * 0.52, w * 1.12, h * 1.06, w * 0.26);
+  c.ellipse(0, h * 0.02, w * 0.54, h * 0.52, 0, 0, Math.PI * 2);
   c.fill();
 
   if (showLights || isPlayer) {
-    const beam = c.createLinearGradient(0, -h * 0.45, 0, -h * 3.2);
-    beam.addColorStop(0, "rgba(255, 252, 220, 0.45)");
-    beam.addColorStop(0.4, "rgba(255, 252, 220, 0.14)");
-    beam.addColorStop(1, "rgba(255, 252, 220, 0)");
+    const beam = c.createLinearGradient(0, -h * 0.44, 0, -h * 3.1);
+    beam.addColorStop(0, "rgba(255, 252, 225, 0.42)");
+    beam.addColorStop(0.45, "rgba(255, 252, 225, 0.12)");
+    beam.addColorStop(1, "rgba(255, 252, 225, 0)");
     c.fillStyle = beam;
     c.beginPath();
-    c.moveTo(-w * 0.34, -h * 0.45);
-    c.lineTo(-w * 1.4, -h * 3.2);
-    c.lineTo(w * 1.4, -h * 3.2);
-    c.lineTo(w * 0.34, -h * 0.45);
+    c.moveTo(-w * 0.34, -h * 0.44);
+    c.lineTo(-w * 1.35, -h * 3.1);
+    c.lineTo(w * 1.35, -h * 3.1);
+    c.lineTo(w * 0.34, -h * 0.44);
     c.closePath();
     c.fill();
   }
 
-  const ww = w * 0.16;
-  const wh = h * 0.21;
-  drawWheel(c, -w * 0.49, -h * 0.28, ww, wh, wheelAngle);
-  drawWheel(c, w * 0.49, -h * 0.28, ww, wh, wheelAngle);
-  drawWheel(c, -w * 0.49, h * 0.28, ww, wh, 0);
-  drawWheel(c, w * 0.49, h * 0.28, ww, wh, 0);
+  const ww = w * 0.15;
+  const wh = h * 0.2;
+  drawWheel(c, -w * 0.48, -h * 0.27, ww, wh, wheelAngle);
+  drawWheel(c, w * 0.48, -h * 0.27, ww, wh, wheelAngle);
+  drawWheel(c, -w * 0.48, h * 0.27, ww, wh, 0);
+  drawWheel(c, w * 0.48, h * 0.27, ww, wh, 0);
 
   const sprite = carSprites[carId];
   if (sprite && sprite.complete && sprite.naturalWidth > 0) {
     c.drawImage(sprite, -w * 0.55, -h * 0.52, w * 1.1, h * 1.04);
-  } else {
-    const bodyGrad = c.createLinearGradient(-w / 2, 0, w / 2, 0);
-    bodyGrad.addColorStop(0, shadeColor(color, -48));
-    bodyGrad.addColorStop(0.16, shadeColor(color, -8));
-    bodyGrad.addColorStop(0.5, shadeColor(color, 32));
-    bodyGrad.addColorStop(0.84, shadeColor(color, -8));
-    bodyGrad.addColorStop(1, shadeColor(color, -48));
-    c.fillStyle = bodyGrad;
-    c.beginPath();
-    c.roundRect(-w * 0.47, -h * 0.5, w * 0.94, h, [w * 0.26, w * 0.26, w * 0.18, w * 0.18]);
-    c.fill();
-
-    c.strokeStyle = "rgba(0, 0, 0, 0.35)";
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(-w * 0.24, -h * 0.46);
-    c.lineTo(-w * 0.2, -h * 0.2);
-    c.moveTo(w * 0.24, -h * 0.46);
-    c.lineTo(w * 0.2, -h * 0.2);
-    c.stroke();
-
-    c.fillStyle = shadeColor(color, -20);
-    c.beginPath();
-    c.roundRect(-w * 0.58, -h * 0.17, w * 0.12, h * 0.05, 2);
-    c.roundRect(w * 0.46, -h * 0.17, w * 0.12, h * 0.05, 2);
-    c.fill();
-
-    c.fillStyle = "#090d16";
-    c.beginPath();
-    c.roundRect(-w * 0.37, -h * 0.23, w * 0.74, h * 0.55, [w * 0.14, w * 0.14, w * 0.1, w * 0.1]);
-    c.fill();
-
-    c.fillStyle = shadeColor(color, 12);
-    c.beginPath();
-    c.roundRect(-w * 0.31, -h * 0.04, w * 0.62, h * 0.2, 4);
-    c.fill();
-
-    c.fillStyle = "rgba(255, 255, 255, 0.14)";
-    c.beginPath();
-    c.moveTo(-w * 0.3, -h * 0.2);
-    c.lineTo(w * 0.1, -h * 0.2);
-    c.lineTo(-w * 0.05, -h * 0.07);
-    c.lineTo(-w * 0.32, -h * 0.07);
-    c.closePath();
-    c.fill();
-
-    if (["supra", "gtr35", "gt3rs", "svj", "m5f90", "e63s"].includes(carId)) {
-      c.fillStyle = "#09090b";
-      c.fillRect(-w * 0.44, -h * 0.51, w * 0.88, h * 0.025);
-      c.fillRect(-w * 0.49, h * 0.42, w * 0.98, h * 0.065);
-    }
-
-    c.fillStyle = "#ffffff";
-    c.fillRect(-w * 0.39, -h * 0.48, w * 0.22, h * 0.03);
-    c.fillRect(w * 0.17, -h * 0.48, w * 0.22, h * 0.03);
+    c.restore();
+    return;
   }
 
-  c.fillStyle = braking ? "#ff1e1e" : "#991b1b";
+  if (carId && carId.startsWith("t_")) {
+    drawCityTrafficBody(c, w, h, color, carId, braking);
+    c.restore();
+    return;
+  }
+
+  const bodyGrad = c.createLinearGradient(-w * 0.52, 0, w * 0.52, 0);
+  bodyGrad.addColorStop(0, shadeColor(color, -55));
+  bodyGrad.addColorStop(0.14, shadeColor(color, -10));
+  bodyGrad.addColorStop(0.32, shadeColor(color, 26));
+  bodyGrad.addColorStop(0.5, shadeColor(color, 40));
+  bodyGrad.addColorStop(0.68, shadeColor(color, 26));
+  bodyGrad.addColorStop(0.86, shadeColor(color, -10));
+  bodyGrad.addColorStop(1, shadeColor(color, -55));
+  c.fillStyle = bodyGrad;
+
+  c.beginPath();
+  if (carId === "svj" || carId === "gt3rs" || carId === "chiron") {
+    c.moveTo(0, -h * 0.52);
+    c.bezierCurveTo(w * 0.34, -h * 0.51, w * 0.49, -h * 0.38, w * 0.5, -h * 0.22);
+    c.bezierCurveTo(w * 0.45, -h * 0.08, w * 0.45, h * 0.06, w * 0.52, h * 0.22);
+    c.bezierCurveTo(w * 0.53, h * 0.38, w * 0.44, h * 0.5, w * 0.28, h * 0.51);
+    c.lineTo(-w * 0.28, h * 0.51);
+    c.bezierCurveTo(-w * 0.44, h * 0.5, -w * 0.53, h * 0.38, -w * 0.52, h * 0.22);
+    c.bezierCurveTo(-w * 0.45, h * 0.06, -w * 0.45, -h * 0.08, -w * 0.5, -h * 0.22);
+    c.bezierCurveTo(-w * 0.49, -h * 0.38, -w * 0.34, -h * 0.51, 0, -h * 0.52);
+  } else {
+    c.moveTo(0, -h * 0.51);
+    c.bezierCurveTo(w * 0.32, -h * 0.5, w * 0.48, -h * 0.41, w * 0.49, -h * 0.24);
+    c.bezierCurveTo(w * 0.45, -h * 0.1, w * 0.45, h * 0.08, w * 0.49, h * 0.24);
+    c.bezierCurveTo(w * 0.48, h * 0.41, w * 0.36, h * 0.5, w * 0.22, h * 0.5);
+    c.lineTo(-w * 0.22, h * 0.5);
+    c.bezierCurveTo(-w * 0.36, h * 0.5, -w * 0.48, h * 0.41, -w * 0.49, h * 0.24);
+    c.bezierCurveTo(-w * 0.45, h * 0.08, -w * 0.45, -h * 0.1, -w * 0.49, -h * 0.24);
+    c.bezierCurveTo(-w * 0.48, -h * 0.41, -w * 0.32, -h * 0.5, 0, -h * 0.51);
+  }
+  c.closePath();
+  c.fill();
+
+  c.strokeStyle = "rgba(0, 0, 0, 0.32)";
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(-w * 0.24, -h * 0.44);
+  c.quadraticCurveTo(-w * 0.2, -h * 0.3, -w * 0.26, -h * 0.18);
+  c.moveTo(w * 0.24, -h * 0.44);
+  c.quadraticCurveTo(w * 0.2, -h * 0.3, w * 0.26, -h * 0.18);
+  c.stroke();
+
+  c.fillStyle = shadeColor(color, -20);
+  c.beginPath();
+  c.ellipse(-w * 0.53, -h * 0.15, w * 0.07, h * 0.022, -0.25, 0, Math.PI * 2);
+  c.ellipse(w * 0.53, -h * 0.15, w * 0.07, h * 0.022, 0.25, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = carId === "priora" ? "#04060a" : "#0b1220";
+  c.beginPath();
+  c.moveTo(-w * 0.32, -h * 0.22);
+  c.quadraticCurveTo(0, -h * 0.26, w * 0.32, -h * 0.22);
+  c.lineTo(w * 0.35, h * 0.28);
+  c.quadraticCurveTo(0, h * 0.33, -w * 0.35, h * 0.28);
+  c.closePath();
+  c.fill();
+
+  if (carId !== "priora") {
+    c.fillStyle = "rgba(30, 41, 59, 0.85)";
+    c.beginPath();
+    c.ellipse(-w * 0.14, -h * 0.09, w * 0.08, h * 0.055, 0, 0, Math.PI * 2);
+    c.ellipse(w * 0.14, -h * 0.09, w * 0.08, h * 0.055, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  if (["svj", "chiron"].includes(carId)) {
+    c.fillStyle = "#111827";
+    c.beginPath();
+    c.roundRect(-w * 0.24, h * 0.02, w * 0.48, h * 0.28, 6);
+    c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.2)";
+    c.lineWidth = 1;
+    c.stroke();
+  } else {
+    c.fillStyle = ["m5f90", "gt3rs"].includes(carId) ? "#18181b" : shadeColor(color, 14);
+    c.beginPath();
+    c.roundRect(-w * 0.28, -h * 0.04, w * 0.56, h * 0.21, 8);
+    c.fill();
+  }
+
+  c.fillStyle = "rgba(255, 255, 255, 0.18)";
+  c.beginPath();
+  c.moveTo(-w * 0.27, -h * 0.21);
+  c.lineTo(w * 0.08, -h * 0.22);
+  c.lineTo(-w * 0.06, -h * 0.07);
+  c.lineTo(-w * 0.29, -h * 0.07);
+  c.closePath();
+  c.fill();
+
+  if (carId === "priora") {
+    c.fillStyle = "#e2e8f0";
+    c.fillRect(-w * 0.16, -h * 0.495, w * 0.32, h * 0.015);
+  } else if (carId === "m5f90") {
+    c.fillStyle = "#09090b";
+    c.fillRect(-w * 0.17, -h * 0.5, w * 0.15, h * 0.024);
+    c.fillRect(w * 0.02, -h * 0.5, w * 0.15, h * 0.024);
+  } else if (carId === "e63s") {
+    c.fillStyle = "#09090b";
+    c.fillRect(-w * 0.2, -h * 0.5, w * 0.4, h * 0.024);
+  } else if (carId === "supra") {
+    c.fillStyle = "#09090b";
+    c.fillRect(-w * 0.15, -h * 0.35, w * 0.11, h * 0.07);
+    c.fillStyle = shadeColor(color, -10);
+    c.beginPath();
+    c.roundRect(-w * 0.47, h * 0.39, w * 0.94, h * 0.075, 8);
+    c.fill();
+  } else if (carId === "gtr35") {
+    c.fillStyle = "#09090b";
+    c.fillRect(-w * 0.21, -h * 0.35, w * 0.08, h * 0.06);
+    c.fillRect(w * 0.13, -h * 0.35, w * 0.08, h * 0.06);
+    c.fillRect(-w * 0.46, h * 0.41, w * 0.92, h * 0.055);
+  } else if (carId === "gt3rs") {
+    c.fillStyle = "#18181b";
+    c.fillRect(-w * 0.24, -h * 0.44, w * 0.48, h * 0.19);
+    c.fillStyle = "#09090b";
+    c.fillRect(-w * 0.5, h * 0.41, w * 1.0, h * 0.07);
+  } else if (carId === "svj") {
+    c.fillStyle = "#09090b";
+    c.fillRect(-w * 0.49, h * 0.41, w * 0.98, h * 0.065);
+  } else if (carId === "chiron") {
+    c.fillStyle = "#09090b";
+    c.beginPath();
+    c.roundRect(-w * 0.46, -h * 0.02, w * 0.92, h * 0.51, [0, 0, w * 0.24, w * 0.24]);
+    c.fill();
+    c.strokeStyle = "#38bdf8";
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(0, -h * 0.22);
+    c.lineTo(0, h * 0.48);
+    c.stroke();
+  }
+
+  c.fillStyle = "#ffffff";
+  c.beginPath();
+  c.ellipse(-w * 0.29, -h * 0.45, w * 0.09, h * 0.022, -0.3, 0, Math.PI * 2);
+  c.ellipse(w * 0.29, -h * 0.45, w * 0.09, h * 0.022, 0.3, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = braking ? "#ff1e1e" : "#b91c1c";
   if (braking) {
     c.shadowColor = "#ff1e1e";
     c.shadowBlur = 14;
   }
-  c.fillRect(-w * 0.39, h * 0.46, w * 0.25, h * 0.035);
-  c.fillRect(w * 0.14, h * 0.46, w * 0.25, h * 0.035);
+  if (carId === "gtr35") {
+    c.beginPath();
+    c.arc(-w * 0.3, h * 0.46, w * 0.06, 0, Math.PI * 2);
+    c.arc(-w * 0.16, h * 0.46, w * 0.045, 0, Math.PI * 2);
+    c.arc(w * 0.16, h * 0.46, w * 0.045, 0, Math.PI * 2);
+    c.arc(w * 0.3, h * 0.46, w * 0.06, 0, Math.PI * 2);
+    c.fill();
+  } else if (carId === "chiron") {
+    c.fillRect(-w * 0.35, h * 0.47, w * 0.7, h * 0.022);
+  } else {
+    c.beginPath();
+    c.ellipse(-w * 0.26, h * 0.46, w * 0.11, h * 0.02, 0.18, 0, Math.PI * 2);
+    c.ellipse(w * 0.26, h * 0.46, w * 0.11, h * 0.02, -0.18, 0, Math.PI * 2);
+    c.fill();
+  }
   c.shadowBlur = 0;
 
   if (backfire) {
     c.fillStyle = "#38bdf8";
     c.beginPath();
-    c.arc(-w * 0.25, h * 0.53, w * 0.08, 0, Math.PI * 2);
-    c.arc(w * 0.25, h * 0.53, w * 0.08, 0, Math.PI * 2);
+    c.arc(-w * 0.22, h * 0.53, w * 0.075, 0, Math.PI * 2);
+    c.arc(w * 0.22, h * 0.53, w * 0.075, 0, Math.PI * 2);
     c.fill();
   }
 
   c.restore();
+}
+
+function drawCityTrafficBody(c, w, h, color, type, braking) {
+  const isTaxi = type === "t_taxi";
+  const isSuv = type === "t_suv";
+  const isVan = type === "t_van";
+  const baseCol = isTaxi ? "#facc15" : color;
+
+  const grad = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+  grad.addColorStop(0, shadeColor(baseCol, -38));
+  grad.addColorStop(0.5, shadeColor(baseCol, 22));
+  grad.addColorStop(1, shadeColor(baseCol, -38));
+  c.fillStyle = grad;
+
+  c.beginPath();
+  c.moveTo(0, -h * 0.5);
+  c.bezierCurveTo(w * 0.36, -h * 0.49, w * 0.47, -h * 0.38, w * 0.47, -h * 0.2);
+  c.lineTo(w * 0.47, h * 0.32);
+  c.bezierCurveTo(w * 0.46, h * 0.46, w * 0.34, h * 0.5, 0, h * 0.5);
+  c.bezierCurveTo(-w * 0.34, h * 0.5, -w * 0.46, h * 0.46, -w * 0.47, h * 0.32);
+  c.lineTo(-w * 0.47, -h * 0.2);
+  c.bezierCurveTo(-w * 0.47, -h * 0.38, -w * 0.36, -h * 0.49, 0, -h * 0.5);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle = shadeColor(baseCol, -18);
+  c.beginPath();
+  c.ellipse(-w * 0.52, -h * 0.16, w * 0.06, h * 0.02, 0, 0, Math.PI * 2);
+  c.ellipse(w * 0.52, -h * 0.16, w * 0.06, h * 0.02, 0, 0, Math.PI * 2);
+  c.fill();
+
+  if (isVan) {
+    c.fillStyle = "#0f172a";
+    c.beginPath();
+    c.roundRect(-w * 0.36, -h * 0.38, w * 0.72, h * 0.17, 6);
+    c.fill();
+    c.strokeStyle = "rgba(0,0,0,0.28)";
+    c.lineWidth = 1.2;
+    c.strokeRect(-w * 0.36, -h * 0.15, w * 0.72, h * 0.56);
+  } else {
+    c.fillStyle = "#0f172a";
+    c.beginPath();
+    c.roundRect(-w * 0.34, -h * 0.22, w * 0.68, isSuv ? h * 0.62 : h * 0.54, 10);
+    c.fill();
+
+    c.fillStyle = shadeColor(baseCol, 10);
+    c.beginPath();
+    c.roundRect(-w * 0.28, -h * 0.04, w * 0.56, isSuv ? h * 0.34 : h * 0.2, 6);
+    c.fill();
+
+    if (isTaxi) {
+      c.fillStyle = "#09090b";
+      c.fillRect(-w * 0.17, h * 0.02, w * 0.34, h * 0.055);
+      c.fillStyle = "#f97316";
+      c.fillRect(-w * 0.13, h * 0.03, w * 0.26, h * 0.035);
+    }
+  }
+
+  c.fillStyle = "#fef9c3";
+  c.beginPath();
+  c.ellipse(-w * 0.28, -h * 0.45, w * 0.08, h * 0.02, -0.2, 0, Math.PI * 2);
+  c.ellipse(w * 0.28, -h * 0.45, w * 0.08, h * 0.02, 0.2, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = braking ? "#ff1e1e" : "#991b1b";
+  c.beginPath();
+  c.ellipse(-w * 0.26, h * 0.46, w * 0.09, h * 0.02, 0.15, 0, Math.PI * 2);
+  c.ellipse(w * 0.26, h * 0.46, w * 0.09, h * 0.02, -0.15, 0, Math.PI * 2);
+  c.fill();
 }
 function renderGarage() {
   const container = document.getElementById("cars-list");
@@ -401,6 +574,7 @@ async function loadLeaderboard() {
     })
     .join("");
 }
+
 document.querySelectorAll(".nav-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -595,9 +769,7 @@ function resolveTrafficPush(t) {
     tg?.HapticFeedback?.impactOccurred("medium");
   }
 
-  
-    
-      return false;
+  return false;
 }
 
 function updateTraffic() {
@@ -650,7 +822,7 @@ function updateTraffic() {
   if (race.spawnTimer > spawnThreshold) {
     race.spawnTimer = 0;
     const lane = Math.floor(Math.random() * race.lanes);
-    const colors = ["#64748b", "#94a3b8", "#facc15", "#e2e8f0", "#a78bfa", "#f472b6"];
+    const colors = ["#64748b", "#94a3b8", "#e2e8f0", "#475569", "#f87171", "#60a5fa"];
     const flowSpeed = 2.0 + progress * 6.5 + Math.random() * 1.6;
 
     race.traffic.push({
@@ -660,7 +832,7 @@ function updateTraffic() {
       h: 82,
       speed: flowSpeed,
       color: colors[Math.floor(Math.random() * colors.length)],
-      carId: CAR_IDS[Math.floor(Math.random() * CAR_IDS.length)],
+      carId: TRAFFIC_TYPES[Math.floor(Math.random() * TRAFFIC_TYPES.length)],
       vx: 0,
       pushed: false,
       passed: false
@@ -741,7 +913,7 @@ function initDriftRace(car) {
         h: 46,
         angle: col % 2 === 0 ? 0 : Math.PI,
         color: colors[(row + col) % colors.length],
-        carId: CAR_IDS[(row * 3 + col) % CAR_IDS.length]
+        carId: TRAFFIC_TYPES[(row * 3 + col) % TRAFFIC_TYPES.length]
       });
     }
   }
@@ -754,7 +926,6 @@ function initDriftRace(car) {
     { x: 1950, y: 1000, r: 95, active: false },
     { x: 1950, y: 3000, r: 95, active: false }
   ];
-
 
   race = {
     mode: "drift",
@@ -789,12 +960,12 @@ function initDriftRace(car) {
     zones
   };
 }
+
 function updateDrift() {
   audioEngine.init();
   const p = race.player;
   const handling = (race.car.handling || 60) / 100;
 
-  // Уменьшенная, комфортная скорость для точного контроля
   const enginePower = 0.095 + ((race.car.speed || 60) / 100) * 0.045;
   const maxSpeed = 5.6 + ((race.car.speed || 60) / 100) * 2.4;
 
