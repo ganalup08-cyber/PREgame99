@@ -15,6 +15,78 @@ let state = {
 const CAR_IDS = ["priora", "m5f90", "e63s", "supra", "gtr35", "gt3rs", "svj", "chiron"];
 const carSprites = {};
 
+const audioEngine = {
+  ctx: null,
+  rpmOsc: null,
+  rpmGain: null,
+  tireGain: null,
+  started: false,
+  init() {
+    if (this.started) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+
+    this.rpmOsc = this.ctx.createOscillator();
+    this.rpmOsc.type = "sawtooth";
+    this.rpmOsc.frequency.value = 55;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 260;
+
+    this.rpmGain = this.ctx.createGain();
+    this.rpmGain.gain.value = 0.04;
+
+    this.rpmOsc.connect(filter);
+    filter.connect(this.rpmGain);
+    this.rpmGain.connect(this.ctx.destination);
+    this.rpmOsc.start();
+
+    const bufferSize = this.ctx.sampleRate * 2;
+    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    noise.loop = true;
+
+    const bandpass = this.ctx.createBiquadFilter();
+    bandpass.type = "bandpass";
+    bandpass.frequency.value = 1450;
+    bandpass.Q.value = 4.5;
+
+    this.tireGain = this.ctx.createGain();
+    this.tireGain.gain.value = 0;
+
+    noise.connect(bandpass);
+    bandpass.connect(this.tireGain);
+    this.tireGain.connect(this.ctx.destination);
+    noise.start();
+
+    this.started = true;
+  },
+  update(speed, isGas, driftIntensity) {
+    if (!this.started || !this.ctx) return;
+    if (this.ctx.state === "suspended") this.ctx.resume();
+
+    const now = this.ctx.currentTime;
+    const targetFreq = 48 + speed * 14 + (isGas ? 24 : 0) + driftIntensity * 18;
+    this.rpmOsc.frequency.setTargetAtTime(Math.min(210, targetFreq), now, 0.06);
+    this.rpmGain.gain.setTargetAtTime(isGas ? 0.075 : 0.035, now, 0.08);
+
+    const tireVol = driftIntensity > 0.22 && speed > 1.8 ? Math.min(0.08, driftIntensity * 0.11) : 0;
+    this.tireGain.gain.setTargetAtTime(tireVol, now, 0.05);
+  },
+  stop() {
+    if (!this.started || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.rpmGain.gain.setTargetAtTime(0, now, 0.05);
+    this.tireGain.gain.setTargetAtTime(0, now, 0.05);
+  }
+};
+
 function preloadCarSprites() {
   CAR_IDS.forEach((id) => {
     const img = new Image();
@@ -231,7 +303,6 @@ function drawRealCar(c, x, y, w, h, color, carId, angle, opts = {}) {
 
   c.restore();
 }
-
 function renderGarage() {
   const container = document.getElementById("cars-list");
   const { user, ownedCars, carsCatalog } = state;
@@ -425,6 +496,7 @@ window.addEventListener("keyup", (e) => {
 document.getElementById("btn-start-race").addEventListener("click", startRace);
 document.getElementById("btn-exit-race").addEventListener("click", () => {
   if (race) race.running = false;
+  audioEngine.stop();
   document.getElementById("race-screen").classList.add("hidden");
 });
 
@@ -636,6 +708,7 @@ function updateTraffic() {
 
   updateHud();
 }
+
 function initDriftRace(car) {
   const parkedCars = [];
   const lights = [];
@@ -703,27 +776,27 @@ function initDriftRace(car) {
     zones
   };
 }
-
 function updateDrift() {
+  audioEngine.init();
   const p = race.player;
   const handling = (race.car.handling || 60) / 100;
-  const enginePower = 0.14 + ((race.car.speed || 60) / 100) * 0.08;
-  const maxSpeed = 8.2 + ((race.car.speed || 60) / 100) * 3.8;
+
+  // Уменьшенная, комфортная скорость для точного контроля
+  const enginePower = 0.095 + ((race.car.speed || 60) / 100) * 0.045;
+  const maxSpeed = 5.6 + ((race.car.speed || 60) / 100) * 2.4;
 
   const fx = Math.cos(p.angle);
   const fy = Math.sin(p.angle);
-  const rx = -fy;
-  const ry = fx;
 
   const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  const maxWheel = 0.72;
+  const maxWheel = 0.68;
   if (steerInput !== 0) {
-    p.wheelAngle += (steerInput * maxWheel - p.wheelAngle) * 0.14;
+    p.wheelAngle += (steerInput * maxWheel - p.wheelAngle) * 0.13;
   } else {
-    p.wheelAngle *= 0.85;
+    p.wheelAngle *= 0.88;
   }
 
-  if (p.wasGas && !keys.gas && Math.hypot(p.vx, p.vy) > 3.5) {
+  if (p.wasGas && !keys.gas && Math.hypot(p.vx, p.vy) > 2.6) {
     p.backfireTimer = 6;
   }
   p.wasGas = keys.gas;
@@ -737,24 +810,23 @@ function updateDrift() {
     p.vy += fy * enginePower;
   } else if (keys.brake) {
     braking = true;
-    if (forwardVel > 0.35) {
-      p.vx *= 0.92;
-      p.vy *= 0.92;
-    } else if (forwardVel > -2.6) {
-      p.vx -= fx * 0.09;
-      p.vy -= fy * 0.09;
+    if (forwardVel > 0.25) {
+      p.vx *= 0.93;
+      p.vy *= 0.93;
+    } else if (forwardVel > -2.0) {
+      p.vx -= fx * 0.07;
+      p.vy -= fy * 0.07;
     }
   }
 
   if (keys.handbrake) {
     braking = true;
-    p.vx *= 0.965;
-    p.vy *= 0.965;
+    p.vx *= 0.975;
+    p.vy *= 0.975;
   }
 
-  // Трение качения в мировых координатах (сохраняет инерцию!)
-  p.vx *= 0.988;
-  p.vy *= 0.988;
+  p.vx *= 0.991;
+  p.vy *= 0.991;
 
   const speed = Math.hypot(p.vx, p.vy);
   if (speed > maxSpeed) {
@@ -762,31 +834,34 @@ function updateDrift() {
     p.vy *= maxSpeed / speed;
   }
 
-  // Разворот корпуса: зависит от скорости и заноса, без эффекта спиннера
-  const speedRatio = Math.min(1, speed / 3.2);
+  const speedRatio = Math.min(1, speed / 2.6);
   const revSign = forwardVel >= -0.05 ? 1 : -1;
-  const baseTurn = p.wheelAngle * 0.044 * speedRatio * revSign;
+  const baseTurn = p.wheelAngle * 0.042 * speedRatio * revSign;
 
-  // Срыв в занос при газе в повороте или ручнике
-  const driftInitiate = keys.handbrake || (keys.gas && Math.abs(p.wheelAngle) > 0.22 && speed > 2.6);
-  const turnFactor = driftInitiate ? 1.38 : 0.92;
+  const driftInitiate = keys.handbrake || (keys.gas && Math.abs(p.wheelAngle) > 0.18 && speed > 2.0);
+  const turnFactor = driftInitiate ? 1.32 : 0.94;
 
-  p.angularVel += (baseTurn * turnFactor - p.angularVel) * 0.12;
-  p.angularVel = Math.max(-0.055, Math.min(0.055, p.angularVel));
+  p.angularVel += (baseTurn * turnFactor - p.angularVel) * 0.11;
+  p.angularVel = Math.max(-0.048, Math.min(0.048, p.angularVel));
   p.angle += p.angularVel;
 
-  // Боковое сцепление: низкое в заносе (машина летит боком по инерции!)
   const newFx = Math.cos(p.angle);
   const newFy = Math.sin(p.angle);
   const newRx = -newFy;
   const newRy = newFx;
 
   const latVel = p.vx * newRx + p.vy * newRy;
-  let sideGrip = 0.085 + handling * 0.025; // обычное сцепление
-  if (keys.handbrake && speed > 1.8) sideGrip = 0.015; // глубокий срыв ручником
-  else if (keys.gas && Math.abs(p.wheelAngle) > 0.18 && speed > 2.5) sideGrip = 0.024; // дрифт под газом
+  const isSlidingNow = Math.abs(latVel) > 0.85;
 
-  // Гасим только малую часть бокового скольжения — остальное тащит машину боком
+  let sideGrip = 0.055 + handling * 0.015;
+  if (keys.handbrake && speed > 1.5) {
+    sideGrip = 0.012;
+  } else if (keys.gas && (Math.abs(p.wheelAngle) > 0.12 || isSlidingNow) && speed > 1.8) {
+    sideGrip = 0.018;
+  } else if (isSlidingNow) {
+    sideGrip = 0.028;
+  }
+
   p.vx -= newRx * latVel * sideGrip;
   p.vy -= newRy * latVel * sideGrip;
 
@@ -796,8 +871,10 @@ function updateDrift() {
   const totalSpeed = Math.hypot(p.vx, p.vy);
   const fwdNow = p.vx * newFx + p.vy * newFy;
   const latNow = p.vx * newRx + p.vy * newRy;
-  p.slipAngle = totalSpeed > 1.5 ? Math.atan2(latNow, Math.abs(fwdNow) + 0.25) : 0;
+  p.slipAngle = totalSpeed > 1.2 ? Math.atan2(latNow, Math.abs(fwdNow) + 0.25) : 0;
 
+  const slipAbs = Math.abs(p.slipAngle);
+  audioEngine.update(totalSpeed, keys.gas, slipAbs);
   const pad = 160;
   if (p.x < pad) { p.x = pad; p.vx *= -0.35; }
   if (p.x > race.mapSize - pad) { p.x = race.mapSize - pad; p.vx *= -0.35; }
@@ -821,8 +898,7 @@ function updateDrift() {
     }
   }
 
-  const slipAbs = Math.abs(p.slipAngle);
-  if (slipAbs > 0.24 && totalSpeed > 2.2) {
+  if (slipAbs > 0.24 && totalSpeed > 1.8) {
     race.driftBuffer += slipAbs * totalSpeed * 0.65;
     race.combo = Math.min(15, 1 + Math.floor(race.driftBuffer / 60));
     race.comboTimer = 120;
@@ -975,6 +1051,7 @@ function gameLoop() {
 
 function endRace() {
   race.running = false;
+  audioEngine.stop();
   tg?.HapticFeedback?.notificationOccurred("error");
 
   const finalScore = Math.floor(race.score);
