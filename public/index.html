@@ -1295,11 +1295,20 @@
               RACE.combo = Math.min(10, RACE.combo + 1);
               RACE.score += 120 * RACE.combo;
             }
-            if (dx < 29 && dy < 54) {
-              stopRace();
-              finishSoloRun();
-              return;
-            }
+                        if (dx < 31 && dy < 56) {
+              if (dx > dy * 0.55) {
+                const pushDir = player.x > b.x ? -1 : 1;
+                b.x += pushDir * 28;
+                player.x -= pushDir * 8;
+                RACE.score += 150;
+                SFX.playTone(220, 0.18, "sawtooth", 0.14);
+              } else {
+                SFX.playTone(110, 0.45, "sawtooth", 0.22);
+                stopRace();
+                finishSoloRun();
+                return;
+              }
+                        }
             if (b.y > H + 80) bots.splice(i, 1);
           }
 
