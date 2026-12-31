@@ -1247,6 +1247,7 @@
         if (!isDrift) {
                     const baseSpd = 7 + (car.speed / 14) + (RACE.keys.nitro ? 6.5 : 0);
           SFX.updateEngine(true, RACE.keys.nitro ? 145 : 85 + (car.speed * 0.4), RACE.keys.nitro ? 0.08 : 0.045);
+       const roadW = Math.min(340, W * 0.88);
 
           const roadL = (W - roadW) / 2;
 
