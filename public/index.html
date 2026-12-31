@@ -496,9 +496,13 @@
       <button class="nav-item" data-tab="tabLeaderboard">🏆 Топ и Призы</button>
     </nav>
   </div>
-  <script>
-        window.onerror = function(msg, url, line) {
+    <script>
+    window.onerror = function(msg, url, line) {
       alert("Ошибка на строке " + line + ": " + msg);
+    };
+  </script>
+  <script>
+
     };
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
