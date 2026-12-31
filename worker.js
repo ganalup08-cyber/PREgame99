@@ -6,7 +6,6 @@ const REQUIRED_CHANNELS = [
 
 const CASINO_BOT_URL = H + "t.me/Lar_O4kabot";
 
-
 const CARS_CATALOG = [
   { id: "priora", name: "Lada Priora Black", class: "Сток", speed: 62, handling: 68, multiplier: 1.0, unlockType: "free", price: 0, color: "#38bdf8" },
   { id: "m5f90", name: "BMW M5 F90 Comp", class: "Спорт", speed: 74, handling: 76, multiplier: 1.2, unlockType: "sub", price: 0, color: "#3b82f6" },
@@ -31,14 +30,13 @@ function jsonResponse(data, status = 200) {
 }
 
 async function tgApi(token, method, body) {
-    const res = await fetch(H + "api.telegram.org/bot" + token + "/" + method, {
+  const res = await fetch(H + "api.telegram.org/bot" + token + "/" + method, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
   });
   return res.json();
 }
-
 async function verifyTelegramInitData(initData, botToken) {
   if (!initData) return null;
   const params = new URLSearchParams(initData);
@@ -82,6 +80,7 @@ async function checkUserSubscriptions(botToken, userId) {
   }
   return { allSubscribed, channels: results };
 }
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -137,7 +136,10 @@ export default {
 
         if (msg.text && msg.text.startsWith("/start")) {
           const parts = msg.text.split(" ");
-          const refParam = parts[1] && parts[1].startsWith("ref_") ? parseInt(parts[1].replace("ref_", ""), 10) : null;
+          const rawParam = parts[1] || "";
+          const refParam = rawParam.startsWith("ref_") ? parseInt(rawParam.replace("ref_", ""), 10) : null;
+          const roomParam = rawParam.startsWith("room_") ? rawParam.replace("room_", "") : null;
+
           const existing = await env.DB.prepare("SELECT user_id FROM users WHERE user_id = ?").bind(user.id).first();
 
           if (!existing) {
@@ -155,13 +157,17 @@ export default {
             }
           }
 
-          const webAppUrl = `${url.origin}/`;
+          const webAppUrl = roomParam ? `${url.origin}/?room=${encodeURIComponent(roomParam)}` : `${url.origin}/`;
+          const btnText = roomParam ? `🎮 Войти в комнату #${roomParam}` : "🎮 Запустить игру";
+
           await tgApi(env.BOT_TOKEN, "sendMessage", {
             chat_id: user.id,
-            text: `🏎 <b>Добро пожаловать в PRE×app×game!</b>\n\nГоняй в ночном трафике, делай опасные обгоны на скорости, открывай реальные тачки и забирай призы в топе недели!\n\n👇 Жми кнопку ниже, чтобы открыть гараж и выехать на трассу:`,
+            text: roomParam
+              ? `🔥 Тебя пригласили в онлайн-заезд <b>PRE×app×game</b> (Комната <b>#${roomParam}</b>)!\n\n👇 Жми кнопку ниже, чтобы зайти в лобби:`
+              : `🏎 <b>Добро пожаловать в PRE×app×game!</b>\n\nГоняй в ночном трафике, делай опасные обгоны, наваливай боком и соревнуйся с друзьями онлайн!\n\n👇 Жми кнопку ниже, чтобы открыть гараж и выехать на трассу:`,
             parse_mode: "HTML",
             reply_markup: {
-              inline_keyboard: [[{ text: "🎮 Запустить игру", web_app: { url: webAppUrl } }]]
+              inline_keyboard: [[{ text: btnText, web_app: { url: webAppUrl } }]]
             }
           });
         }
@@ -174,6 +180,7 @@ export default {
       const res = await tgApi(env.BOT_TOKEN, "setWebhook", { url: webhookUrl });
       return jsonResponse({ webhookUrl, telegramResponse: res });
     }
+
     if (url.pathname === "/api/init" && request.method === "POST") {
       const { initData, refId } = await request.json();
       const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
@@ -224,8 +231,8 @@ export default {
         carsCatalog: CARS_CATALOG,
         subscription: subStatus,
         casinoUrl: CASINO_BOT_URL,
-         refLink: H + "t.me/" + botUsername + "?start=ref_" + tgUser.id
-
+        botUsername,
+        refLink: H + "t.me/" + botUsername + "?start=ref_" + tgUser.id
       });
     }
 
@@ -319,6 +326,159 @@ export default {
         "SELECT user_id, username, first_name, car_name, score FROM leaderboard ORDER BY score DESC LIMIT 50"
       ).all();
       return jsonResponse({ leaderboard: rows.results || [] });
+    }
+    if (url.pathname.startsWith("/api/rooms")) {
+      await env.DB.batch([
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS mp_rooms (
+          id TEXT PRIMARY KEY,
+          host_id INTEGER,
+          host_name TEXT,
+          mode TEXT,
+          bet INTEGER DEFAULT 0,
+          status TEXT DEFAULT 'waiting',
+          created_at INTEGER,
+          started_at INTEGER DEFAULT 0,
+          winner_name TEXT DEFAULT ''
+        )`),
+        env.DB.prepare(`CREATE TABLE IF NOT EXISTS mp_players (
+          room_id TEXT,
+          user_id INTEGER,
+          name TEXT,
+          car_id TEXT,
+          car_color TEXT,
+          x REAL DEFAULT 0,
+          y REAL DEFAULT 0,
+          angle REAL DEFAULT 0,
+          score REAL DEFAULT 0,
+          alive INTEGER DEFAULT 1,
+          updated_at INTEGER,
+          PRIMARY KEY (room_id, user_id)
+        )`)
+      ]);
+
+      const now = Math.floor(Date.now() / 1000);
+      await env.DB.prepare("DELETE FROM mp_rooms WHERE created_at < ?").bind(now - 1800).run();
+      await env.DB.prepare("DELETE FROM mp_players WHERE updated_at < ?").bind(now - 1800).run();
+
+      if (url.pathname === "/api/rooms/list" && request.method === "GET") {
+        const rooms = await env.DB.prepare(
+          `SELECT r.*, (SELECT COUNT(*) FROM mp_players p WHERE p.room_id = r.id) as player_count
+           FROM mp_rooms r WHERE r.status = 'waiting' ORDER BY r.created_at DESC LIMIT 20`
+        ).all();
+        return jsonResponse({ rooms: rooms.results || [] });
+      }
+
+      if (url.pathname === "/api/rooms/create" && request.method === "POST") {
+        const { initData, mode, bet } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const safeBet = Math.max(0, Math.min(Number(bet) || 0, 5000));
+        const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (safeBet > 0 && (user.coins || 0) < safeBet) {
+          return jsonResponse({ error: "Недостаточно монет для ставки" }, 400);
+        }
+
+        if (safeBet > 0) {
+          await env.DB.prepare("UPDATE users SET coins = coins - ? WHERE user_id = ?").bind(safeBet, tgUser.id).run();
+        }
+
+        const car = CARS_CATALOG.find((c) => c.id === user.selected_car) || CARS_CATALOG[0];
+        const roomId = String(Math.floor(1000 + Math.random() * 9000));
+        const hostName = tgUser.first_name || tgUser.username || "Гонщик";
+
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO mp_rooms (id, host_id, host_name, mode, bet, status, created_at) VALUES (?, ?, ?, ?, ?, 'waiting', ?)")
+            .bind(roomId, tgUser.id, hostName, mode || "koth", safeBet, now),
+          env.DB.prepare("INSERT INTO mp_players (room_id, user_id, name, car_id, car_color, x, y, angle, score, alive, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, 1, ?)")
+            .bind(roomId, tgUser.id, hostName, car.id, car.color, now)
+        ]);
+
+        return jsonResponse({ ok: true, roomId });
+      }
+
+      if (url.pathname === "/api/rooms/join" && request.method === "POST") {
+        const { initData, roomId } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM mp_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room) return jsonResponse({ error: "Комната не найдена или уже закрыта" }, 404);
+
+        const existing = await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ? AND user_id = ?")
+          .bind(room.id, tgUser.id)
+          .first();
+
+        if (!existing) {
+          if (room.status !== "waiting") return jsonResponse({ error: "Матч уже начался" }, 400);
+          const countRow = await env.DB.prepare("SELECT COUNT(*) as cnt FROM mp_players WHERE room_id = ?").bind(room.id).first();
+          if ((countRow?.cnt || 0) >= 4) return jsonResponse({ error: "Комната заполнена (макс. 4 игрока)" }, 400);
+
+          const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+          if (room.bet > 0 && (user.coins || 0) < room.bet) {
+            return jsonResponse({ error: `Нужно ${room.bet} 🪙 для входа в эту комнату` }, 400);
+          }
+          if (room.bet > 0) {
+            await env.DB.prepare("UPDATE users SET coins = coins - ? WHERE user_id = ?").bind(room.bet, tgUser.id).run();
+          }
+
+          const car = CARS_CATALOG.find((c) => c.id === user.selected_car) || CARS_CATALOG[0];
+          const pName = tgUser.first_name || tgUser.username || "Гонщик";
+          await env.DB.prepare("INSERT INTO mp_players (room_id, user_id, name, car_id, car_color, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
+            .bind(room.id, tgUser.id, pName, car.id, car.color, now)
+            .run();
+        }
+
+        return jsonResponse({ ok: true, room });
+      }
+
+      if (url.pathname === "/api/rooms/start" && request.method === "POST") {
+        const { initData, roomId } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        await env.DB.prepare("UPDATE mp_rooms SET status = 'playing', started_at = ? WHERE id = ? AND host_id = ?")
+          .bind(now, String(roomId), tgUser.id)
+          .run();
+        return jsonResponse({ ok: true });
+      }
+
+      if (url.pathname === "/api/rooms/sync" && request.method === "POST") {
+        const { initData, roomId, x, y, angle, score, alive, finished } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM mp_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room) return jsonResponse({ error: "Room closed" }, 404);
+
+        await env.DB.prepare(
+          "UPDATE mp_players SET x = ?, y = ?, angle = ?, score = ?, alive = ?, updated_at = ? WHERE room_id = ? AND user_id = ?"
+        )
+          .bind(Number(x) || 0, Number(y) || 0, Number(angle) || 0, Number(score) || 0, alive ? 1 : 0, now, room.id, tgUser.id)
+          .run();
+
+        const playersRes = await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ?").bind(room.id).all();
+        const players = playersRes.results || [];
+
+        if (finished && room.status === "playing") {
+          const sorted = [...players].sort((a, b) => b.alive - a.alive || b.score - a.score);
+          const winner = sorted[0];
+          const bank = (room.bet || 0) * players.length + 150;
+
+          if (winner) {
+            await env.DB.batch([
+              env.DB.prepare("UPDATE mp_rooms SET status = 'finished', winner_name = ? WHERE id = ?")
+                .bind(winner.name, room.id),
+              env.DB.prepare("UPDATE users SET coins = coins + ?, best_score = MAX(best_score, ?) WHERE user_id = ?")
+                .bind(bank, Math.floor(winner.score), winner.user_id)
+            ]);
+            room.status = "finished";
+            room.winner_name = winner.name;
+          }
+        }
+
+        return jsonResponse({ room, players, myId: tgUser.id });
+      }
     }
 
     if (env.ASSETS) {
