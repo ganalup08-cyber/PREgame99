@@ -3,375 +3,330 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PRE×app×game — Ночной Трафик + FR Дрифт + Онлайн</title>
-  <script>
-    document.write('<script src="https:' + '//tele' + 'gram.org/js/tele' + 'gram-web-app.js"><\/script>');
-  </script>
-  <style>
-    :root {
-      --bg: #080b14;
-      --card: #111827;
-      --card-border: rgba(56, 189, 248, 0.18);
-      --primary: #38bdf8;
-      --accent: #f97316;
-      --gold: #eab308;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; padding-bottom: 84px; }
-    .hidden { display: none !important; }
-    .topbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(8, 11, 20, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--card-border); }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .logo-badge { background: linear-gradient(135deg, #38bdf8, #3b82f6); color: #050811; font-weight: 800; font-size: 12px; padding: 4px 8px; border-radius: 6px; }
-    .username { font-weight: 600; font-size: 14px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .balance-box { background: #1e293b; border: 1px solid rgba(234, 179, 8, 0.35); padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; color: #fde047; }
-    .tab-content { display: none; padding: 16px; animation: fadeIn 0.2s ease; }
-    .tab-content.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .hero-card { background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-    .hero-tag { display: inline-block; font-size: 11px; font-weight: 800; color: #fb923c; background: rgba(249, 115, 22, 0.15); padding: 4px 10px; border-radius: 12px; margin-bottom: 8px; }
-    .hero-card h1 { font-size: 22px; margin-bottom: 6px; }
-    .hero-card p { color: var(--muted); font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
-    .selected-car-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.8); padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 14px; }
-    .mult-badge { background: rgba(34, 197, 94, 0.2); color: #4ade80; font-weight: 800; padding: 3px 8px; border-radius: 8px; }
-    .mode-select { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .mode-btn { background: #1e293b; border: 2px solid transparent; border-radius: 14px; padding: 12px 8px; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.15s; }
-    .mode-btn .mode-icon { font-size: 22px; }
-    .mode-btn small { font-size: 10px; font-weight: 500; opacity: 0.8; }
-    .mode-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); color: #fff; box-shadow: 0 0 16px rgba(56, 189, 248, 0.25); }
-    .btn-play { width: 100%; padding: 15px; border: none; border-radius: 14px; background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 20px rgba(37, 99, 235, 0.5); margin-bottom: 10px; }
-    .btn-friends { width: 100%; padding: 15px; border: 1px solid rgba(244, 114, 182, 0.5); border-radius: 14px; background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 20px rgba(236, 72, 153, 0.45); display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-    .ref-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; margin-bottom: 20px; }
-    .ref-banner h3 { font-size: 14px; margin-bottom: 4px; }
-    .ref-banner p { font-size: 12px; color: var(--muted); }
-    .btn-secondary { background: #334155; color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; cursor: pointer; }
-    .section-title { font-size: 16px; margin-bottom: 12px; }
-    .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .game-card { position: relative; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; }
-    .game-icon { font-size: 28px; margin-bottom: 6px; }
-    .game-card h4 { font-size: 14px; margin-bottom: 4px; }
-    .game-card p { font-size: 11px; color: var(--muted); }
-    .section-header { margin-bottom: 14px; }
-    .section-header h2 { font-size: 20px; }
-    .sub-hint { font-size: 12px; color: var(--muted); }
-    .cars-list { display: flex; flex-direction: column; gap: 12px; }
-    .car-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px; }
-    .car-card.selected { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.22); }
-    .car-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .car-title { font-size: 16px; font-weight: 800; }
-    .car-class { font-size: 11px; padding: 3px 8px; border-radius: 8px; background: #1e293b; color: var(--primary); font-weight: 700; }
-    .car-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; background: rgba(15, 23, 42, 0.7); padding: 8px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; text-align: center; }
-    .car-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .car-btn.active { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .car-btn.select { background: #334155; color: #fff; }
-    .car-btn.buy-coins { background: linear-gradient(90deg, #f59e0b, #d97706); color: #080b14; }
-    .car-btn.buy-stars { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; }
-    .car-btn.locked { background: #1e293b; color: var(--muted); }
-    .prize-card { background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4); border-radius: 16px; padding: 16px; margin-bottom: 18px; }
-    .prize-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #f472b6; margin-bottom: 10px; }
-    .prize-places { display: flex; flex-direction: column; gap: 6px; font-size: 14px; margin-bottom: 14px; }
-    .btn-casino { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(90deg, #eab308, #f97316); color: #080b14; font-weight: 800; font-size: 13px; cursor: pointer; }
-    .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
-    .lb-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
-    .lb-left { display: flex; align-items: center; gap: 10px; }
-    .lb-rank { font-weight: 800; width: 26px; color: var(--primary); }
-    .lb-name { font-weight: 700; font-size: 14px; }
-    .lb-car { font-size: 11px; color: var(--muted); }
-    .lb-score { font-weight: 800; color: #fde047; font-size: 14px; }
-    .modal { position: fixed; inset: 0; z-index: 100; background: rgba(5, 8, 17, 0.92); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-    .modal-card { width: 100%; max-width: 400px; background: #111827; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 20px; text-align: center; max-height: 90vh; overflow-y: auto; }
-    .modal-icon { font-size: 38px; margin-bottom: 8px; }
-    .modal-card h2 { font-size: 20px; margin-bottom: 8px; }
-    .modal-card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
-    .channels-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-    .ch-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px; border-radius: 12px; text-decoration: none; color: #fff; font-weight: 700; font-size: 14px; }
-    .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .result-stats { background: #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-    .risk-box { background: rgba(249, 115, 22, 0.12); border: 1px dashed #f97316; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
-    .risk-box p { margin-bottom: 8px; color: #fdba74; font-size: 12px; }
-    .btn-risk { background: #f97316; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; }
-    .mp-modes-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .mp-mode-chip { background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 10px 6px; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .mp-mode-chip.active { border-color: #ec4899; background: rgba(236, 72, 153, 0.15); color: #fff; }
-    .mp-bets-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .mp-bet-chip { background: #1e293b; border: 1px solid rgba(234, 179, 8, 0.25); border-radius: 10px; padding: 8px; color: #fde047; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .mp-bet-chip.active { background: rgba(234, 179, 8, 0.22); border-color: #eab308; }
-    .mp-rooms-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; text-align: left; }
-    .mp-room-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2); }
-    .mp-join-btn { background: #22c55e; color: #050811; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
-    .mp-players-box { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
-    .mp-player-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
-    .race-screen { position: fixed; inset: 0; z-index: 50; background: #050811; display: flex; flex-direction: column; }
-    .hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(8, 11, 20, 0.85); font-size: 12px; z-index: 55; }
-    .hud-box { background: #1e293b; padding: 6px 10px; border-radius: 8px; }
-    .hud-exit { background: #ef4444; color: #fff; border: none; width: 30px; height: 30px; border-radius: 8px; font-weight: 800; }
-    .nitro-bar-wrap { height: 5px; background: #1e293b; width: 100%; }
-    .nitro-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #ec4899); transition: width 0.1s linear; }
-    .mode-label { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #38bdf8; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; z-index: 54; letter-spacing: 1px; white-space: nowrap; }
-    #game-canvas { flex: 1; width: 100%; display: block; }
-    .touch-controls { position: absolute; bottom: 14px; left: 10px; right: 10px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; padding: 10px; background: rgba(8, 11, 20, 0.88); border-radius: 18px; z-index: 60; }
-    .ctrl-btn { padding: 16px; border: none; border-radius: 14px; background: #1e293b; color: #fff; font-size: 18px; font-weight: 800; min-height: 54px; transition: transform 0.08s; }
-    .ctrl-btn:active, .ctrl-btn.pressed { transform: scale(0.95); filter: brightness(1.2); }
-    .ctrl-btn.nitro { background: linear-gradient(90deg, #f97316, #ec4899); font-size: 14px; }
-    .fr-drift-controls { position: absolute; bottom: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 60; }
-    .fr-steer-group { display: flex; gap: 10px; pointer-events: auto; }
-    .fr-arrow-btn { width: 68px; height: 68px; border-radius: 18px; background: rgba(15, 23, 42, 0.78); border: 2px solid rgba(56, 189, 248, 0.45); color: #fff; font-size: 26px; font-weight: 900; backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
-    .fr-arrow-btn:active, .fr-arrow-btn.pressed { background: rgba(56, 189, 248, 0.45); transform: scale(0.93); }
-    .fr-pedals-group { display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; }
-    .fr-pedal { border-radius: 12px 12px 6px 6px; border: 2px solid rgba(255, 255, 255, 0.25); font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); position: relative; overflow: hidden; }
-    .fr-pedal::before { content: ""; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 30px; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35) 4px, transparent 4px, transparent 9px); border-radius: 6px; }
-    .fr-pedal-handbrake { width: 48px; height: 78px; background: linear-gradient(180deg, #f97316, #9a3412); color: #fff; font-size: 9px; }
-    .fr-pedal-brake { width: 58px; height: 86px; background: linear-gradient(180deg, #ef4444, #991b1b); color: #fff; font-size: 10px; }
-    .fr-pedal-gas { width: 64px; height: 118px; background: linear-gradient(180deg, #334155, #0f172a); border-color: #38bdf8; color: #38bdf8; font-size: 11px; }
-    .fr-pedal:active, .fr-pedal.pressed { transform: perspective(200px) rotateX(18deg) scale(0.95); filter: brightness(1.25); }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr 1fr; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--card-border); padding: 8px 0 12px; }
-    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 18px; cursor: pointer; }
-    .nav-btn small { font-size: 11px; font-weight: 600; }
-    .nav-btn.active { color: var(--primary); }
-    .car-preview-box { width: 100%; height: 135px; background: radial-gradient(ellipse at 50% 65%, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.96) 72%); border-radius: 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; }
-    .car-preview-canvas { width: 240px; height: 130px; }
-  </style>
+  <title>PRE×GAME — Гонки и Карточный Клуб</title>
+  <script src="https://telegram.org"></script>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <div id="app">
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ БАЛАНСОВ -->
     <header class="topbar">
       <div class="brand">
-        <span class="logo-badge">PRE×GAME</span>
-        <span id="user-name" class="username">Загрузка...</span>
+        <span class="logo">PRE×GAME</span>
+        <span id="userGreeting" class="sub-greet">Загрузка...</span>
       </div>
-      <div class="balance-box">
-        <span class="coin-icon">🪙</span>
-        <span id="user-coins">0</span>
+      <div class="balances">
+        <div class="bal-pill coins-pill">🪙 <span id="coinsBalance">0</span></div>
+        <div class="bal-pill stars-pill">
+          ⭐ <span id="starsBalance">0</span>
+          <button id="btnOpenTopup" class="mini-plus" title="Пополнить Stars">+</button>
+        </div>
+        <button id="btnOpenWithdraw" class="btn-withdraw" title="Вывод подарками">🎁</button>
       </div>
     </header>
 
-    <section id="sub-gate" class="modal hidden">
-      <div class="modal-card">
-        <div class="modal-icon">🔒</div>
-        <h2>Доступ к трассе</h2>
-        <p>Подпишись на оба наших канала, чтобы открыть игры и бесплатно забрать <b>BMW M5 F90 Comp</b> в гараж!</p>
-        <div id="channels-list" class="channels-list"></div>
-        <button id="btn-check-sub" class="btn-primary">Проверить подписку</button>
-      </div>
+    <!-- ЭКРАН ПРОВЕРКИ ПОДПИСКИ -->
+    <section id="subGate" class="card-box hidden">
+      <div class="big-emoji">🔒</div>
+      <h2>Доступ к порталу</h2>
+      <p>Подпишись на оба наших канала, чтобы открыть все игры и бесплатно забрать <b>BMW M5 F90 Comp</b> в гараж!</p>
+      <div id="channelsList" class="channels-list"></div>
+      <button id="btnCheckSub" class="btn-primary">Проверить подписку</button>
     </section>
 
-    <main id="tab-games" class="tab-content active">
-      <div class="hero-card">
-        <div class="hero-tag">🔥 ХИТ СЕЗОНА</div>
-        <h1>Ночной Дрифт: Трафик</h1>
-        <p>Обгоняй поток впритирку, наваливай боком или рубись с друзьями в онлайн-режимах!</p>
-        <div class="selected-car-bar">
-          <span>Твоя тачка: <b id="hub-car-name">Lada Priora Black</b></span>
-          <span class="mult-badge" id="hub-car-mult">x1.0</span>
-        </div>
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <main id="mainContent" class="main-wrap">
+      <!-- ВКЛАДКА 1: ИГРОВОЙ ХАБ -->
+      <div id="tabGames" class="tab-view active">
+        <!-- ГЛАВНЫЙ ЭКРАН ВЫБОРА ИГР -->
+        <div id="hubScreen">
+          <div class="section-head">
+            <h2>🎮 Выбери игру</h2>
+            <span class="badge-live">ONLINE • STARS ⭐</span>
+          </div>
+          <div class="games-grid">
+            <div class="game-tile tile-race" data-open-game="race">
+              <div class="tile-top"><span class="tile-icon">🏎</span><span class="tile-tag">ХИТ</span></div>
+              <h3>Ночной Дрифт</h3>
+              <p>Трафик, FR Дрифт и Онлайн-битвы на тачках</p>
+            </div>
+            <div class="game-tile tile-durak" data-open-game="durak">
+              <div class="tile-top"><span class="tile-icon">🃏</span><span class="tile-tag">1 на 1</span></div>
+              <h3>Дурак</h3>
+              <p>Подкидной 36 карт • Бесплатно или на Stars ⭐</p>
+            </div>
+            <div class="game-tile tile-21" data-open-game="21">
+              <div class="tile-top"><span class="tile-icon">🂡</span><span class="tile-tag">БЫСТРО</span></div>
+              <h3>21 (Очко)</h3>
+              <p>Набери 21 без перебора • Ставки в 🪙 и ⭐</p>
+            </div>
+            <div class="game-tile tile-poker" data-open-game="poker">
+              <div class="tile-top"><span class="tile-icon">♠️</span><span class="tile-tag">VIP</span></div>
+              <h3>Покер Холдем</h3>
+              <p>Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐</p>
+            </div>
+          </div>
 
-        <div class="mode-select">
-          <button id="mode-traffic" class="mode-btn active" data-mode="traffic">
-            <span class="mode-icon">🚦</span>
-            <span>Шашки / Трафик</span>
-            <small>Обгоны + пуш</small>
-          </button>
-          <button id="mode-drift" class="mode-btn" data-mode="drift">
-            <span class="mode-icon">🌀</span>
-            <span>FR Дрифт</span>
-            <small>Педали + Парковка</small>
-          </button>
+          <div class="ref-banner">
+            <div>
+              <h4>🎁 Toyota Supra A80 бесплатно</h4>
+              <p>Пригласи 3 друзей (<span id="refCount">0</span>/3) + по 500 🪙 за каждого!</p>
+            </div>
+            <button id="btnInviteFriend" class="btn-secondary">Пригласить</button>
+          </div>
         </div>
+        <!-- ЭКРАН ГОНОК (ОТКРЫВАЕТСЯ ПО КЛИКУ НА КАРТОЧКУ "НОЧНОЙ ДРИФТ") -->
+        <div id="raceHubScreen" class="hidden">
+          <button id="btnBackToHub" class="btn-back">← Назад ко всем играм</button>
 
-        <button id="btn-start-race" class="btn-play">▶ ВЫЕХАТЬ НА ТРАССУ</button>
-        <button id="btn-open-mp" class="btn-friends">
-          <span class="live-dot"></span>
-          <span>👥 ИГРАТЬ С ДРУЗЬЯМИ (ONLINE)</span>
-        </button>
+          <div class="hero-card">
+            <span class="hero-badge">🔥 ХИТ СЕЗОНА</span>
+            <h1>Ночной Дрифт: Трафик</h1>
+            <p>Обгоняй поток впритирку, наваливай боком или рубись с друзьями в онлайн-режимах!</p>
+            <div class="current-car-info">
+              Твоя тачка: <b id="activeCarName">Lada Priora Black</b> <span id="activeCarMult" class="mult-tag">x1.0</span>
+            </div>
+
+            <div class="mode-switch">
+              <button class="mode-btn active" data-race-mode="traffic">🚦 Шашки / Трафик<span>Обгоны + пуш</span></button>
+              <button class="mode-btn" data-race-mode="drift">🌀 FR Дрифт<span>Педали + Парковка</span></button>
+            </div>
+
+            <button id="btnStartSoloRace" class="btn-primary full-w">▶ ВЫЕХАТЬ НА ТРАССУ</button>
+            <button id="btnOpenRaceLobby" class="btn-online full-w">👥 ИГРАТЬ С ДРУЗЬЯМИ (ONLINE)</button>
+          </div>
+
+          <h3 class="sub-title">Онлайн-режимы для компании</h3>
+          <div class="online-modes-row">
+            <div class="mini-mode-card" data-quick-mp="koth">
+              <div class="m-ico">👑</div>
+              <h4>Царь горы</h4>
+              <p>Удержи зону захвата дольше всех</p>
+            </div>
+            <div class="mini-mode-card" data-quick-mp="sumo">
+              <div class="m-ico">💥</div>
+              <h4>Толкучки / Сумо</h4>
+              <p>Выбей друзей с крыши на авто</p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="ref-banner">
-        <div>
-          <h3>🎁 Toyota Supra A80 бесплатно</h3>
-          <p>Пригласи 3 друзей (<span id="ref-count">0</span>/3) + по 500 🪙 за каждого!</p>
+      <!-- ВКЛАДКА 2: ГАРАЖ -->
+      <div id="tabGarage" class="tab-view">
+        <div class="section-head">
+          <h2>🏎 Гараж</h2>
+          <span class="sub-muted">Детализированные авто и множители очков</span>
         </div>
-        <button id="btn-invite" class="btn-secondary">Пригласить</button>
+        <div id="garageGrid" class="garage-grid"></div>
       </div>
 
-      <h3 class="section-title">Онлайн-режимы для компании</h3>
-      <div class="games-grid">
-        <div class="game-card" onclick="openMultiplayerLobby('koth')">
-          <div class="game-icon">👑</div>
-          <h4>Царь горы</h4>
-          <p>Удержи зону захвата дольше всех</p>
+      <!-- ВКЛАДКА 3: ТОП И ПРИЗЫ -->
+      <div id="tabLeaderboard" class="tab-view">
+        <div class="prizes-card">
+          <div class="prizes-top">
+            <span>🏆 ПРИЗЫ НЕДЕЛИ</span>
+            <span class="fund-pill">Фонд: 260 ⭐ + Кейсы</span>
+          </div>
+          <div class="prizes-list">
+            <div>🥇 1 место — <b>150 ⭐</b></div>
+            <div>🥈 2 место — <b>75 ⭐</b></div>
+            <div>🥉 3 место — <b>35 ⭐</b></div>
+          </div>
+          <a id="casinoLink" href="https://t.me" target="_blank" class="btn-casino">🎰 Забрать бесплатный сундук в P.R.E Casino</a>
         </div>
-        <div class="game-card" onclick="openMultiplayerLobby('sumo')">
-          <div class="game-icon">💥</div>
-          <h4>Толкучки / Сумо</h4>
-          <p>Выбей друзей с крыши на авто</p>
-        </div>
+
+        <h3 class="sub-title">Топ-50 гонщиков (Live)</h3>
+        <div id="leaderboardList" class="lb-list">Загрузка таблицы лидеров...</div>
       </div>
     </main>
-
-    <main id="tab-garage" class="tab-content">
-      <div class="section-header">
-        <h2>Гараж</h2>
-        <span class="sub-hint">Детализированные авто и множители очков</span>
-      </div>
-      <div id="cars-list" class="cars-list"></div>
-    </main>
-
-    <main id="tab-top" class="tab-content">
-      <div class="prize-card">
-        <div class="prize-head">
-          <span>🏆 ПРИЗЫ НЕДЕЛИ</span>
-          <span class="prize-pool">Фонд: 260 ⭐ + Кейсы</span>
-        </div>
-        <div class="prize-places">
-          <div>🥇 1 место — <b>150 ⭐</b></div>
-          <div>🥈 2 место — <b>75 ⭐</b></div>
-          <div>🥉 3 место — <b>35 ⭐</b></div>
-        </div>
-        <button id="btn-casino-bonus" class="btn-casino">🎰 Забрать бесплатный сундук в P.R.E Casino</button>
-      </div>
-
-      <h3 class="section-title">Топ-50 гонщиков (Live)</h3>
-      <div id="leaderboard-list" class="leaderboard-list">
-        <div class="empty-state">Загрузка таблицы лидеров...</div>
-      </div>
-    </main>
-    <!-- МОДАЛКА ОНЛАЙН-ЛОББИ (СПИСОК ИГР + СОЗДАНИЕ КОМНАТЫ) -->
-    <div id="mp-lobby-modal" class="modal hidden">
+    <!-- МОДАЛКА 1: ЛОББИ (СОЗДАТЬ КОМНАТУ ИЛИ ОТКРЫТЫЕ СЕРВЕРА) -->
+    <div id="lobbyModal" class="modal-overlay hidden">
       <div class="modal-card">
-        <div class="modal-icon">🌐</div>
-        <h2>Играть с друзьями</h2>
-        <p>Создай комнату и позови друзей или зайди в открытое лобби:</p>
+        <div class="modal-head">
+          <h2 id="lobbyTitle">🌐 Играть с друзьями</h2>
+          <button id="btnCloseLobby" class="close-x">✕</button>
+        </div>
+        <p class="modal-desc">Создай комнату и позови друга в Telegram или зайди в открытое лобби:</p>
 
-        <div class="mp-modes-grid">
-          <button class="mp-mode-chip active" data-mpmode="koth">
-            <span>👑</span>
-            <span>Царь горы</span>
-          </button>
-          <button class="mp-mode-chip" data-mpmode="sumo">
-            <span>💥</span>
-            <span>Толкучки</span>
-          </button>
-          <button class="mp-mode-chip" data-mpmode="race">
-            <span>🏁</span>
-            <span>Гонка 2.5км</span>
-          </button>
+        <!-- Выбор подрежима (показывается только для гонок) -->
+        <div id="raceSubModes" class="pill-group">
+          <button class="pill-btn active" data-mp-mode="koth">👑 Царь горы</button>
+          <button class="pill-btn" data-mp-mode="sumo">💥 Толкучки</button>
+          <button class="pill-btn" data-mp-mode="drag">🏁 Гонка 2.5км</button>
         </div>
 
-        <div class="mp-bets-row">
-          <button class="mp-bet-chip active" data-bet="0">Бесплатно</button>
-          <button class="mp-bet-chip" data-bet="100">100 🪙</button>
-          <button class="mp-bet-chip" data-bet="500">500 🪙</button>
+        <!-- Выбор валюты ставки -->
+        <div class="pill-group" id="currencyGroup">
+          <button class="pill-btn active" data-cur="free">🆓 Бесплатно</button>
+          <button class="pill-btn" data-cur="coins">🪙 Монеты</button>
+          <button class="pill-btn" data-cur="stars">⭐ Stars</button>
         </div>
 
-        <button id="btn-create-room" class="btn-primary" style="margin-bottom: 14px;">➕ Создать комнату</button>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <b style="font-size:13px;">Открытые комнаты:</b>
-          <button id="btn-refresh-rooms" class="btn-secondary" style="padding:5px 10px;">🔄 Обновить</button>
+        <!-- Выбор размера ставки (скрыт при "Бесплатно") -->
+        <div id="betAmountGroup" class="pill-group hidden">
+          <button class="pill-btn active" data-bet="25">25</button>
+          <button class="pill-btn" data-bet="50">50</button>
+          <button class="pill-btn" data-bet="100">100</button>
+          <button class="pill-btn" data-bet="250">250</button>
         </div>
+        <div id="feeNotice" class="fee-note hidden">Комиссия клуба 10% с банка Stars ⭐</div>
 
-        <div id="mp-rooms-list" class="mp-rooms-list">
-          <div style="font-size:12px; color:#94a3b8; text-align:center; padding:10px;">Поиск активных комнат...</div>
+        <button id="btnCreateRoom" class="btn-primary full-w">➕ Создать комнату</button>
+
+        <div class="servers-header">
+          <b>Открытые сервера:</b>
+          <button id="btnRefreshRooms" class="btn-mini">🔄 Обновить</button>
         </div>
-
-        <button id="btn-close-mp-lobby" class="btn-secondary" style="width:100%; margin-top:6px;">Закрыть</button>
+        <div id="openRoomsList" class="rooms-list">Поиск активных комнат...</div>
       </div>
     </div>
 
-    <!-- КОМНАТА ОЖИДАНИЯ ДРУЗЕЙ -->
-    <div id="mp-room-modal" class="modal hidden">
+    <!-- МОДАЛКА 2: КОМНАТА ОЖИДАНИЯ (ПЕРЕД СТАРТОМ МАТЧА) -->
+    <div id="waitingModal" class="modal-overlay hidden">
+      <div class="modal-card center-txt">
+        <div class="big-emoji" id="waitIcon">🏎</div>
+        <h2>Комната #<span id="waitRoomId">0000</span></h2>
+        <p id="waitRoomInfo" class="modal-desc">Режим: Дурак • Ставка: Бесплатно</p>
+        <div id="waitPlayersList" class="wait-players"></div>
+
+        <button id="btnShareRoomTg" class="btn-secondary full-w">📩 Позвать друга в Telegram</button>
+        <button id="btnStartMatchNow" class="btn-primary full-w hidden">▶ НАЧАТЬ МАТЧ</button>
+        <button id="btnLeaveRoom" class="btn-danger full-w">Покинуть комнату</button>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА 3: ПОПОЛНЕНИЕ STARS -->
+    <div id="topupModal" class="modal-overlay hidden">
       <div class="modal-card">
-        <div class="modal-icon">🏎</div>
-        <h2>Комната #<span id="mp-room-code">0000</span></h2>
-        <p id="mp-room-desc">Режим: Царь горы • Банк: 150 🪙</p>
-
-        <div id="mp-players-list" class="mp-players-box"></div>
-
-        <button id="btn-invite-room" class="btn-friends" style="margin-bottom:10px;">📩 Позвать друзей в Telegram</button>
-        <button id="btn-start-mp-match" class="btn-primary" style="margin-bottom:8px;">▶ НАЧАТЬ МАТЧ</button>
-        <button id="btn-leave-room" class="btn-secondary" style="width:100%;">Покинуть комнату</button>
+        <div class="modal-head">
+          <h2>⭐ Пополнить Stars</h2>
+          <button id="btnCloseTopup" class="close-x">✕</button>
+        </div>
+        <p class="modal-desc">Выбери пакет Telegram Stars для игры на ставки в гонках и картах:</p>
+        <div class="topup-grid">
+          <button class="topup-pack" data-topup="25">⭐ 25</button>
+          <button class="topup-pack" data-topup="50">⭐ 50</button>
+          <button class="topup-pack" data-topup="100">⭐ 100</button>
+          <button class="topup-pack" data-topup="250">⭐ 250</button>
+          <button class="topup-pack" data-topup="500">⭐ 500</button>
+          <button class="topup-pack" data-topup="1000">⭐ 1000</button>
+        </div>
       </div>
     </div>
 
-    <!-- ПОДИУМ ПОБЕДИТЕЛЕЙ ОНЛАЙН-МАТЧА -->
-    <div id="mp-podium-modal" class="modal hidden">
+    <!-- МОДАЛКА 4: ВЫВОД ЗВЁЗД ПОДАРКАМИ TELEGRAM -->
+    <div id="withdrawModal" class="modal-overlay hidden">
       <div class="modal-card">
-        <div class="modal-icon">🏆</div>
-        <h2>Матч завершён!</h2>
-        <p id="mp-winner-banner" style="color:#fde047; font-weight:800; font-size:15px;">Победитель: Игрок</p>
-        <div id="mp-podium-list" class="result-stats"></div>
-        <button id="btn-close-podium" class="btn-primary">В главное меню</button>
+        <div class="modal-head">
+          <h2>🎁 Вывод подарками</h2>
+          <button id="btnCloseWithdraw" class="close-x">✕</button>
+        </div>
+        <p class="modal-desc">Мгновенная отправка подарка Telegram без холда. Твой баланс: <b id="withdrawStarsBal">0</b> ⭐</p>
+        <div id="giftsGrid" class="gifts-grid">Загрузка доступных подарков...</div>
       </div>
     </div>
 
-    <!-- ИГРОВОЙ ЭКРАН -->
-    <div id="race-screen" class="race-screen hidden">
-      <div class="hud">
-        <div class="hud-box" id="hud-box-1">ОЧКИ: <b id="hud-score">0</b></div>
-        <div class="hud-box" id="hud-box-2">КОМБО: <b id="hud-combo">x1</b></div>
-        <div class="hud-box" id="hud-box-3">🪙 <b id="hud-coins">0</b></div>
-        <button id="btn-exit-race" class="hud-exit">✕</button>
-      </div>
-      <div class="nitro-bar-wrap">
-        <div id="nitro-fill" class="nitro-fill"></div>
-      </div>
-      <div id="mode-label" class="mode-label">ТРАФИК</div>
-      <canvas id="game-canvas"></canvas>
-
-      <div id="controls-traffic" class="touch-controls">
-        <button id="ctrl-left" class="ctrl-btn">◀</button>
-        <button id="ctrl-nitro" class="ctrl-btn nitro">🔥 НИТРО</button>
-        <button id="ctrl-right" class="ctrl-btn">▶</button>
+    <!-- ЭКРАН 5: КАРТОЧНЫЙ СТОЛ (ДУРАК / 21 / ПОКЕР) -->
+    <div id="cardTableScreen" class="fullscreen-game hidden">
+      <div class="table-topbar">
+        <span id="cardRoomTitle">🃏 Стол #0000</span>
+        <span id="cardPotBadge" class="pot-pill">Банк: 0 ⭐</span>
+        <button id="btnCardSurrender" class="btn-mini danger">🏳️ Сдаться</button>
       </div>
 
-      <div id="controls-drift" class="fr-drift-controls hidden">
-        <div class="fr-steer-group">
-          <button id="ctrl-steer-left" class="fr-arrow-btn">◀</button>
-          <button id="ctrl-steer-right" class="fr-arrow-btn">▶</button>
+      <!-- Зона соперника -->
+      <div class="opp-zone">
+        <div class="player-tag">
+          <span id="oppName">Соперник</span>
+          <span id="oppInfo" class="sub-muted">Карт: 6</span>
         </div>
-        <div class="fr-pedals-group">
-          <button id="ctrl-handbrake" class="fr-pedal fr-pedal-handbrake">РУЧНИК</button>
-          <button id="ctrl-brake" class="fr-pedal fr-pedal-brake">ТОРМОЗ</button>
-          <button id="ctrl-gas" class="fr-pedal fr-pedal-gas">ГАЗ</button>
+        <div id="oppHandCards" class="cards-row opp-cards"></div>
+      </div>
+
+      <!-- Центр стола (Козырь/колода, карты на столе, общие карты покера) -->
+      <div class="table-center">
+        <div id="deckInfoBox" class="deck-box">
+          <span id="trumpBadge">Козырь: ♠</span>
+          <span id="deckCountBadge">Колода: 24</span>
+        </div>
+        <div id="tableBoardCards" class="board-cards"></div>
+        <div id="cardStatusLog" class="table-log">Ожидание хода...</div>
+      </div>
+
+      <!-- Мои карты и кнопки действий -->
+      <div class="my-zone">
+        <div class="player-tag">
+          <span id="myName">Вы</span>
+          <span id="myScore21" class="score21-badge hidden">Очки: 0</span>
+        </div>
+        <div id="myHandCards" class="cards-row my-cards"></div>
+        <div id="cardActionBtns" class="card-controls"></div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 6: ИГРОВОЙ ЭКРАН ГОНОК (CANVAS + HUD + ПЕДАЛИ) -->
+    <div id="raceScreen" class="fullscreen-game hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="race-hud">
+        <div class="hud-stats">
+          <div>ОЧКИ: <b id="hudScore">0</b></div>
+          <div>КОМБО: <b id="hudCombo">x1</b></div>
+          <div>🪙 <b id="hudCoins">0</b></div>
+        </div>
+        <span id="hudModeLabel" class="hud-mode">ТРАФИК</span>
+        <button id="btnExitRace" class="close-x">✕</button>
+      </div>
+
+      <!-- Управление для режима Трафик / Онлайн -->
+      <div id="trafficControls" class="race-controls">
+        <button id="btnLeft" class="ctrl-btn">◀</button>
+        <button id="btnNitro" class="ctrl-btn nitro-btn">🔥 НИТРО</button>
+        <button id="btnRight" class="ctrl-btn">▶</button>
+      </div>
+
+      <!-- Управление для режима Дрифт (Педали) -->
+      <div id="driftControls" class="race-controls drift-pad hidden">
+        <div class="steer-group">
+          <button id="btnDriftLeft" class="ctrl-btn">◀</button>
+          <button id="btnDriftRight" class="ctrl-btn">▶</button>
+        </div>
+        <div class="pedals-group">
+          <button id="btnHandbrake" class="ctrl-btn pedal-hb">РУЧНИК</button>
+          <button id="btnBrake" class="ctrl-btn pedal-brk">ТОРМОЗ</button>
+          <button id="btnGas" class="ctrl-btn pedal-gas">ГАЗ</button>
         </div>
       </div>
     </div>
 
-    <div id="gameover-modal" class="modal hidden">
-      <div class="modal-card">
-        <div class="modal-icon">💥</div>
-        <h2>Заезд окончен!</h2>
-        <div class="result-stats">
-          <div>Очки заезда: <b id="res-score">0</b></div>
-          <div>Дистанция: <b id="res-dist">0 м</b></div>
-          <div>Собрано монет: <b id="res-coins">0</b> 🪙</div>
+    <!-- МОДАЛКА 5: ЗАЕЗД / МАТЧ ОКОНЧЕН -->
+    <div id="finishModal" class="modal-overlay hidden">
+      <div class="modal-card center-txt">
+        <div class="big-emoji" id="finishEmoji">🏆</div>
+        <h2 id="finishTitle">Матч завершён!</h2>
+        <p id="finishWinnerText" class="modal-desc">Победитель: Игрок</p>
+
+        <div id="soloStatsBox" class="solo-stats hidden">
+          <div>Очки заезда: <b id="finScore">0</b></div>
+          <div>Дистанция: <b id="finDist">0 м</b></div>
+          <div>Собрано монет: <b id="finCoins">0</b> 🪙</div>
+          <p class="risk-txt">Рискнёшь удвоить монеты заезда (50/50)?</p>
+          <button id="btnDoubleCoins" class="btn-secondary full-w">🎲 Удвоить x2</button>
         </div>
-        <div id="risk-box" class="risk-box">
-          <p>Рискнешь удвоить монеты заезда (50/50)?</p>
-          <button id="btn-risk-double" class="btn-risk">🎲 Удвоить x2</button>
-        </div>
-        <button id="btn-claim-race" class="btn-primary">Забрать награду</button>
+
+        <button id="btnFinishClaim" class="btn-primary full-w">В главное меню</button>
       </div>
     </div>
 
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="tab-games">
-        <span>🎮</span>
-        <small>Игры</small>
-      </button>
-      <button class="nav-btn" data-tab="tab-garage">
-        <span>🏎</span>
-        <small>Гараж</small>
-      </button>
-      <button class="nav-btn" data-tab="tab-top">
-        <span>🏆</span>
-        <small>Топ и Призы</small>
-      </button>
+      <button class="nav-item active" data-tab="tabGames">🎮 Игры</button>
+      <button class="nav-item" data-tab="tabGarage">🏎 Гараж</button>
+      <button class="nav-item" data-tab="tabLeaderboard">🏆 Топ и Призы</button>
     </nav>
   </div>
 
-  <script src="/game.js?v=10"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
