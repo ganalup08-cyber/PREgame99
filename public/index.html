@@ -1098,6 +1098,44 @@
         </div>
       `).join("") : "<p style='font-size:12px; color:#64748b;'>Пока нет рекордов. Будь первым!</p>";
     }
+    const SFX = {
+      ctx: null, osc: null, gain: null,
+      init() {
+        if (this.ctx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.osc = this.ctx.createOscillator();
+        this.gain = this.ctx.createGain();
+        this.osc.type = "sawtooth";
+        this.osc.frequency.value = 55;
+        this.gain.gain.value = 0.001;
+        this.osc.connect(this.gain);
+        this.gain.connect(this.ctx.destination);
+        this.osc.start();
+      },
+      updateEngine(active, pitch, vol) {
+        if (!this.ctx || !this.osc) return;
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        const t = this.ctx.currentTime;
+        this.osc.frequency.setTargetAtTime(active ? pitch : 40, t, 0.06);
+        this.gain.gain.setTargetAtTime(active ? vol : 0.0001, t, 0.06);
+      },
+      playTone(freq, dur, type = "triangle", vol = 0.12) {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + dur);
+        g.gain.setValueAtTime(vol, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(); o.stop(this.ctx.currentTime + dur);
+      }
+    };
+   
 
     // === ДВИЖОК ГОНОК (ТРАФИК, FR ДРИФТ И ОНЛАЙН) ===
     document.querySelectorAll(".mode-btn").forEach((btn) => {
@@ -1108,14 +1146,15 @@
       };
     });
 
-    $("btnStartSoloRace").onclick = () => startRaceGame(STATE.raceMode, null);
+        $("btnStartSoloRace").onclick = () => { SFX.init(); startRaceGame(STATE.raceMode, null); };
+
 
     let RACE = { active: false, raf: null, keys: {}, score: 0, coins: 0, dist: 0, combo: 1, lastRun: null };
 
     function bindHoldBtn(id, key) {
       const el = $(id);
-      if (!el) return;
-      el.onpointerdown = (e) => { e.preventDefault(); RACE.keys[key] = true; };
+            el.onpointerdown = (e) => { e.preventDefault(); SFX.init(); RACE.keys[key] = true; };
+
       el.onpointerup = el.onpointerleave = el.onpointercancel = () => { RACE.keys[key] = false; };
     }
     bindHoldBtn("btnLeft", "left");
