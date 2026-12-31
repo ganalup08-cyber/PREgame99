@@ -578,9 +578,8 @@ export default {
 
       function buildDeck(is36) {
         const suits = ["♠", "♥", "♦", "♣"];
-        const ranks = is36
-          ? [6, 7, 8, 9, 10, 11, 12, 13, 14]
-          :;
+                const ranks = [];
+        for (let r = (is36 ? 6 : 2); r <= 14; r++) ranks.push(r);
         const deck = [];
         for (const s of suits) for (const r of ranks) deck.push({ r, s });
         for (let i = deck.length - 1; i > 0; i--) {
