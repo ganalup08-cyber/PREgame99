@@ -9,8 +9,23 @@ let state = {
   casinoUrl: H + "t.me/Lar_O4kabot",
   refLink: "",
   raceResult: { score: 0, coins: 0, distance: 0, risked: false },
-  selectedMode: "traffic" // traffic | drift
+  selectedMode: "traffic"
 };
+
+const CAR_IDS = ["priora", "m5f90", "e63s", "supra", "gtr35", "gt3rs", "svj", "chiron"];
+const carSprites = {};
+
+function preloadCarSprites() {
+  CAR_IDS.forEach((id) => {
+    const img = new Image();
+    img.src = "/cars/" + id + ".png";
+    img.onload = () => {
+      carSprites[id] = img;
+      if (state.carsCatalog.length > 0) renderGarage();
+    };
+  });
+}
+preloadCarSprites();
 
 async function api(path, body = null) {
   tg = window.Telegram?.WebApp || tg;
@@ -46,7 +61,7 @@ async function initApp() {
 }
 
 function renderUI() {
-  const { user, ownedCars, carsCatalog, subscription } = state;
+  const { user, carsCatalog, subscription } = state;
   if (!user) return;
 
   document.getElementById("user-name").textContent = user.first_name || "Гонщик";
@@ -86,10 +101,9 @@ window.openChannel = function (url) {
     window.open(url, "_blank");
   }
 };
-
-// === УЛУЧШЕННАЯ 3D-ПОДОБНАЯ ОТРИСОВКА РЕАЛЬНЫХ АВТО ===
 function shadeColor(hex, percent) {
-  const num = parseInt(hex.replace("#", ""), 16);
+  const clean = (hex || "#38bdf8").replace("#", "");
+  const num = parseInt(clean, 16);
   const amt = Math.round(2.55 * percent);
   const R = Math.max(0, Math.min(255, (num >> 16) + amt));
   const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00ff) + amt));
@@ -97,196 +111,127 @@ function shadeColor(hex, percent) {
   return "#" + ((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1);
 }
 
-function drawDetailedCar(c, x, y, w, h, color, carId, tilt, isPlayer, angle = 0) {
+function drawWheel(c, wx, wy, ww, wh, steerAngle) {
   c.save();
-  c.translate(x, y);
-  if (angle) c.rotate(angle);
-  else c.rotate(tilt || 0);
-
-  // Тень под машиной
-  c.fillStyle = "rgba(0,0,0,0.45)";
+  c.translate(wx, wy);
+  if (steerAngle) c.rotate(steerAngle);
+  c.fillStyle = "#09090b";
   c.beginPath();
-  c.ellipse(0, h * 0.48, w * 0.55, h * 0.12, 0, 0, Math.PI * 2);
+  c.roundRect(-ww / 2, -wh / 2, ww, wh, 2);
   c.fill();
-
-  if (isPlayer) {
-    // Фары-луч
-    const beam = c.createLinearGradient(0, -h * 0.45, 0, -h * 2.1);
-    beam.addColorStop(0, "rgba(254, 249, 195, 0.38)");
-    beam.addColorStop(1, "rgba(254, 249, 195, 0)");
-    c.fillStyle = beam;
-    c.beginPath();
-    c.moveTo(-w * 0.32, -h * 0.42);
-    c.lineTo(-w * 0.9, -h * 2.1);
-    c.lineTo(w * 0.9, -h * 2.1);
-    c.lineTo(w * 0.32, -h * 0.42);
-    c.closePath();
-    c.fill();
-    c.shadowColor = color;
-    c.shadowBlur = 18;
-  }
-
-  // Колёса (чёрные с дисками)
-  const wheelW = w * 0.145;
-  const wheelH = h * 0.22;
-  c.fillStyle = "#0a0a0f";
-  c.fillRect(-w * 0.54, -h * 0.36, wheelW, wheelH);
-  c.fillRect(w * 0.395, -h * 0.36, wheelW, wheelH);
-  c.fillRect(-w * 0.54, h * 0.12, wheelW, wheelH);
-  c.fillRect(w * 0.395, h * 0.12, wheelW, wheelH);
-
-  // Диски
-  c.fillStyle = "#c0c0c8";
-  c.beginPath();
-  c.arc(-w * 0.47, -h * 0.25, w * 0.045, 0, Math.PI * 2);
-  c.arc(w * 0.47, -h * 0.25, w * 0.045, 0, Math.PI * 2);
-  c.arc(-w * 0.47, h * 0.23, w * 0.045, 0, Math.PI * 2);
-  c.arc(w * 0.47, h * 0.23, w * 0.045, 0, Math.PI * 2);
-  c.fill();
-
-  // Кузов с градиентом (объём)
-  const bodyGrad = c.createLinearGradient(-w / 2, 0, w / 2, 0);
-  bodyGrad.addColorStop(0, shadeColor(color, -42));
-  bodyGrad.addColorStop(0.22, shadeColor(color, -12));
-  bodyGrad.addColorStop(0.5, shadeColor(color, 28));
-  bodyGrad.addColorStop(0.78, shadeColor(color, -12));
-  bodyGrad.addColorStop(1, shadeColor(color, -42));
-  c.fillStyle = bodyGrad;
-
-  const isHyper = ["gt3rs", "svj", "chiron"].includes(carId);
-  const isSport = ["m5f90", "e63s", "gtr35", "supra"].includes(carId);
-
-  c.beginPath();
-  if (carId === "chiron") {
-    // Bugatti — низкий и широкий
-    c.moveTo(0, -h * 0.52);
-    c.quadraticCurveTo(w * 0.48, -h * 0.48, w * 0.52, -h * 0.12);
-    c.lineTo(w * 0.53, h * 0.32);
-    c.quadraticCurveTo(w * 0.46, h * 0.52, 0, h * 0.52);
-    c.quadraticCurveTo(-w * 0.46, h * 0.52, -w * 0.53, h * 0.32);
-    c.lineTo(-w * 0.52, -h * 0.12);
-    c.quadraticCurveTo(-w * 0.48, -h * 0.48, 0, -h * 0.52);
-  } else if (carId === "svj" || carId === "gt3rs") {
-    // Lamborghini / Porsche — агрессивный профиль
-    c.moveTo(0, -h * 0.53);
-    c.quadraticCurveTo(w * 0.44, -h * 0.46, w * 0.5, -h * 0.18);
-    c.lineTo(w * 0.52, h * 0.28);
-    c.quadraticCurveTo(w * 0.42, h * 0.52, 0, h * 0.5);
-    c.quadraticCurveTo(-w * 0.42, h * 0.52, -w * 0.52, h * 0.28);
-    c.lineTo(-w * 0.5, -h * 0.18);
-    c.quadraticCurveTo(-w * 0.44, -h * 0.46, 0, -h * 0.53);
-  } else if (carId === "gtr35") {
-    // GT-R — широкий, мускулистый
-    c.roundRect(-w * 0.5, -h * 0.48, w, h * 0.96, [w * 0.18, w * 0.18, w * 0.14, w * 0.14]);
-  } else if (carId === "supra") {
-    // Supra A80 — классический силуэт
-    c.moveTo(-w * 0.42, -h * 0.42);
-    c.quadraticCurveTo(0, -h * 0.55, w * 0.42, -h * 0.42);
-    c.lineTo(w * 0.5, -h * 0.1);
-    c.lineTo(w * 0.48, h * 0.4);
-    c.quadraticCurveTo(0, h * 0.52, -w * 0.48, h * 0.4);
-    c.lineTo(-w * 0.5, -h * 0.1);
-    c.closePath();
-  } else if (carId === "m5f90" || carId === "e63s") {
-    // BMW / Mercedes седаны
-    c.roundRect(-w * 0.48, -h * 0.48, w * 0.96, h * 0.96, [w * 0.22, w * 0.22, w * 0.16, w * 0.16]);
-  } else {
-    // Priora и остальные
-    c.roundRect(-w * 0.47, -h * 0.5, w * 0.94, h, [w * 0.26, w * 0.26, w * 0.18, w * 0.18]);
-  }
-  c.fill();
-  c.shadowBlur = 0;
-
-  // Контуры / разъёмы
-  c.strokeStyle = "rgba(0,0,0,0.4)";
-  c.lineWidth = 1.4;
-  c.beginPath();
-  c.moveTo(-w * 0.22, -h * 0.4);
-  c.lineTo(-w * 0.16, -h * 0.15);
-  c.moveTo(w * 0.22, -h * 0.4);
-  c.lineTo(w * 0.16, -h * 0.15);
-  c.stroke();
-
-  // Спец-детали
-  if (carId === "chiron") {
-    c.strokeStyle = "rgba(255,255,255,0.5)";
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(0, -h * 0.5);
-    c.lineTo(0, h * 0.48);
-    c.stroke();
-  }
-
-  if (["supra", "gtr35", "gt3rs", "svj"].includes(carId)) {
-    // Спойлер
-    c.fillStyle = "#0a0a12";
-    c.fillRect(-w * 0.46, h * 0.38, w * 0.92, h * 0.07);
-    c.fillStyle = color;
-    c.fillRect(-w * 0.5, h * 0.37, w * 0.06, h * 0.09);
-    c.fillRect(w * 0.44, h * 0.37, w * 0.06, h * 0.09);
-  }
-
-  // Стекло
-  const glassGrad = c.createLinearGradient(0, -h * 0.28, 0, h * 0.1);
-  glassGrad.addColorStop(0, "#0c1220");
-  glassGrad.addColorStop(0.45, "#1e293b");
-  glassGrad.addColorStop(1, "#0c1220");
-  c.fillStyle = glassGrad;
-
-  c.beginPath();
-  c.moveTo(-w * 0.34, -h * 0.24);
-  c.lineTo(w * 0.34, -h * 0.24);
-  c.lineTo(w * 0.29, -h * 0.02);
-  c.lineTo(-w * 0.29, -h * 0.02);
-  c.closePath();
-  c.fill();
-
-  // Заднее стекло / кабина
-  if (isHyper) {
-    c.fillStyle = "#0f172a";
-    c.fillRect(-w * 0.26, h * 0.02, w * 0.52, h * 0.26);
-    c.strokeStyle = "rgba(255,255,255,0.15)";
-    c.strokeRect(-w * 0.26, h * 0.02, w * 0.52, h * 0.26);
-  } else {
-    c.beginPath();
-    c.moveTo(-w * 0.28, h * 0.12);
-    c.lineTo(w * 0.28, h * 0.12);
-    c.lineTo(w * 0.33, h * 0.28);
-    c.lineTo(-w * 0.33, h * 0.28);
-    c.closePath();
-    c.fill();
-  }
-
-  // Фары
-  c.fillStyle = isPlayer ? "#fef9c3" : "#e2e8f0";
-  c.shadowColor = isPlayer ? "#fef9c3" : "#94a3b8";
-  c.shadowBlur = isPlayer ? 10 : 4;
-  c.beginPath();
-  c.ellipse(-w * 0.3, -h * 0.44, w * 0.12, h * 0.03, -0.28, 0, Math.PI * 2);
-  c.ellipse(w * 0.3, -h * 0.44, w * 0.12, h * 0.03, 0.28, 0, Math.PI * 2);
-  c.fill();
-  c.shadowBlur = 0;
-
-  // Задние фонари
-  c.fillStyle = "#ef4444";
-  c.shadowColor = "#ef4444";
-  c.shadowBlur = 10;
-  c.fillRect(-w * 0.36, h * 0.44, w * 0.24, h * 0.035);
-  c.fillRect(w * 0.12, h * 0.44, w * 0.24, h * 0.035);
-  c.shadowBlur = 0;
-
-  // Лёгкий блик сверху
-  c.fillStyle = "rgba(255,255,255,0.12)";
-  c.beginPath();
-  c.ellipse(0, -h * 0.28, w * 0.28, h * 0.08, 0, 0, Math.PI * 2);
-  c.fill();
-
+  c.strokeStyle = "#52525b";
+  c.lineWidth = 1;
+  c.strokeRect(-ww / 2 + 1, -wh / 2 + 1, ww - 2, wh - 2);
   c.restore();
 }
 
+function drawRealCar(c, x, y, w, h, color, carId, angle, opts = {}) {
+  const { isPlayer = false, wheelAngle = 0, braking = false, showLights = false } = opts;
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle || 0);
+
+  // Реалистичная тень под днищем
+  c.fillStyle = "rgba(0, 0, 0, 0.52)";
+  c.beginPath();
+  c.roundRect(-w * 0.54, -h * 0.51, w * 1.08, h * 1.04, w * 0.25);
+  c.fill();
+
+  // Дальний свет фар
+  if (showLights || isPlayer) {
+    const beam = c.createLinearGradient(0, -h * 0.45, 0, -h * 2.4);
+    beam.addColorStop(0, "rgba(254, 249, 195, 0.42)");
+    beam.addColorStop(1, "rgba(254, 249, 195, 0)");
+    c.fillStyle = beam;
+    c.beginPath();
+    c.moveTo(-w * 0.32, -h * 0.44);
+    c.lineTo(-w * 1.15, -h * 2.4);
+    c.lineTo(w * 1.15, -h * 2.4);
+    c.lineTo(w * 0.32, -h * 0.44);
+    c.closePath();
+    c.fill();
+  }
+
+  // Поворачивающиеся передние и задние колёса
+  const ww = w * 0.16;
+  const wh = h * 0.21;
+  drawWheel(c, -w * 0.48, -h * 0.28, ww, wh, wheelAngle);
+  drawWheel(c, w * 0.48, -h * 0.28, ww, wh, wheelAngle);
+  drawWheel(c, -w * 0.48, h * 0.28, ww, wh, 0);
+  drawWheel(c, w * 0.48, h * 0.28, ww, wh, 0);
+
+  // Если загружен реальный PNG-спрайт вид сверху — рисуем 1 в 1
+  const sprite = carSprites[carId];
+  if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+    c.drawImage(sprite, -w * 0.54, -h * 0.52, w * 1.08, h * 1.04);
+  } else {
+    // Детализированный металлик-кузов (резерв, пока не добавлены PNG)
+    const bodyGrad = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    bodyGrad.addColorStop(0, shadeColor(color, -38));
+    bodyGrad.addColorStop(0.3, shadeColor(color, 18));
+    bodyGrad.addColorStop(0.5, shadeColor(color, 34));
+    bodyGrad.addColorStop(0.7, shadeColor(color, 12));
+    bodyGrad.addColorStop(1, shadeColor(color, -42));
+    c.fillStyle = bodyGrad;
+    c.beginPath();
+    c.roundRect(-w * 0.46, -h * 0.49, w * 0.92, h * 0.98, [w * 0.24, w * 0.24, w * 0.16, w * 0.16]);
+    c.fill();
+
+    // Зеркала заднего вида
+    c.fillStyle = shadeColor(color, -15);
+    c.fillRect(-w * 0.56, -h * 0.16, w * 0.11, h * 0.05);
+    c.fillRect(w * 0.45, -h * 0.16, w * 0.11, h * 0.05);
+
+    // Лобовое и заднее стёкла с бликом
+    const glass = c.createLinearGradient(-w * 0.3, -h * 0.25, w * 0.3, h * 0.15);
+    glass.addColorStop(0, "#020617");
+    glass.addColorStop(0.5, "#1e293b");
+    glass.addColorStop(1, "#020617");
+    c.fillStyle = glass;
+    c.beginPath();
+    c.moveTo(-w * 0.36, -h * 0.22);
+    c.lineTo(w * 0.36, -h * 0.22);
+    c.lineTo(w * 0.31, -h * 0.03);
+    c.lineTo(-w * 0.31, -h * 0.03);
+    c.closePath();
+    c.fill();
+
+    c.beginPath();
+    c.moveTo(-w * 0.31, h * 0.14);
+    c.lineTo(w * 0.31, h * 0.14);
+    c.lineTo(w * 0.35, h * 0.31);
+    c.lineTo(-w * 0.35, h * 0.31);
+    c.closePath();
+    c.fill();
+
+    // Антикрыло для спорткаров
+    if (["supra", "gtr35", "gt3rs", "svj"].includes(carId)) {
+      c.fillStyle = "#09090b";
+      c.fillRect(-w * 0.48, h * 0.41, w * 0.96, h * 0.06);
+    }
+
+    // Передние LED-фары
+    c.fillStyle = "#fef9c3";
+    c.fillRect(-w * 0.38, -h * 0.47, w * 0.22, h * 0.03);
+    c.fillRect(w * 0.16, -h * 0.47, w * 0.22, h * 0.03);
+  }
+
+  // Яркие стоп-сигналы при нажатии на педаль тормоза / ручника
+  c.fillStyle = braking ? "#ff1e1e" : "#b91c1c";
+  if (braking) {
+    c.shadowColor = "#ff1e1e";
+    c.shadowBlur = 14;
+  }
+  c.fillRect(-w * 0.38, h * 0.46, w * 0.24, h * 0.035);
+  c.fillRect(w * 0.14, h * 0.46, w * 0.24, h * 0.035);
+  c.shadowBlur = 0;
+
+  c.restore();
+}
 function renderGarage() {
   const container = document.getElementById("cars-list");
   const { user, ownedCars, carsCatalog } = state;
+  if (!container) return;
 
   container.innerHTML = carsCatalog
     .map((car) => {
@@ -315,7 +260,7 @@ function renderGarage() {
             <span class="car-class">${car.class}</span>
           </div>
           <div class="car-preview-box">
-            <canvas id="preview-${car.id}" class="car-preview-canvas" width="240" height="140"></canvas>
+            <canvas id="preview-${car.id}" class="car-preview-canvas" width="240" height="130"></canvas>
           </div>
           <div class="car-stats">
             <div>⚡ Скорость<br><b>${car.speed}</b></div>
@@ -327,16 +272,15 @@ function renderGarage() {
     })
     .join("");
 
-  // Рисуем улучшенные превью (более "фото-подобные" ракурсы)
   carsCatalog.forEach((car) => {
     const pCanvas = document.getElementById("preview-" + car.id);
     if (pCanvas) {
       const pCtx = pCanvas.getContext("2d");
       pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-      // Лёгкий фон-отражение
-      pCtx.fillStyle = "rgba(255,255,255,0.03)";
-      pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
-      drawDetailedCar(pCtx, pCanvas.width / 2, pCanvas.height / 2 + 8, 58, 105, car.color, car.id, -0.42, false);
+      drawRealCar(pCtx, pCanvas.width / 2, pCanvas.height / 2 + 4, 54, 106, car.color, car.id, -0.45, {
+        showLights: true,
+        wheelAngle: 0.25
+      });
     }
   });
 }
@@ -351,9 +295,7 @@ window.handleCarAction = async function (carId, action) {
   if (res.invoiceUrl) {
     if (tg?.openInvoice) {
       tg.openInvoice(res.invoiceUrl, async (status) => {
-        if (status === "paid") {
-          await initApp();
-        }
+        if (status === "paid") await initApp();
       });
     } else {
       window.open(res.invoiceUrl, "_blank");
@@ -365,7 +307,7 @@ window.handleCarAction = async function (carId, action) {
 };
 
 window.shareInvite = function () {
-  const text = "🏎 Залетай в ночной трафик PRE×app×game! Обгоняй поток, открывай тачки и забирай призы в топе недели:";
+  const text = "🏎 Залетай в ночной трафик и FR-дрифт PRE×app×game! Обгоняй поток и наваливай боком:";
   const link = state.refLink || (H + "t.me/PREbibbot");
   const shareUrl = H + "t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
   if (tg?.openTelegramLink) {
@@ -393,7 +335,7 @@ async function loadLeaderboard() {
             <span class="lb-rank">${medal}</span>
             <div>
               <div class="lb-name">${name}</div>
-              <div class="lb-car">${row.car_name || "Lada Priora"}</div>
+              <div class="lb-car">${row.car_name || "Lada Priora Black"}</div>
             </div>
           </div>
           <div class="lb-score">${Number(row.score).toLocaleString("ru-RU")}</div>
@@ -401,8 +343,6 @@ async function loadLeaderboard() {
     })
     .join("");
 }
-
-// Навигация
 document.querySelectorAll(".nav-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -426,13 +366,10 @@ document.getElementById("btn-check-sub").addEventListener("click", async () => {
     tg?.showAlert ? tg.showAlert(msg) : alert(msg);
   }
 });
-document.getElementById("btn-invite").addEventListener("click", () => window.shareInvite());
-document.getElementById("btn-casino-bonus").addEventListener("click", () => {
-  const url = H + "t.me/Lar_O4kabot";
-  tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
-});
 
-// Выбор режима
+document.getElementById("btn-invite").addEventListener("click", () => window.shareInvite());
+document.getElementById("btn-casino-bonus").addEventListener("click", () => openChannel(state.casinoUrl));
+
 document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
@@ -441,12 +378,75 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
   });
 });
 
-// === ИГРОВОЙ ДВИЖОК ===
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
-
 let gameLoopId = null;
 let race = null;
+
+const keys = {
+  left: false,
+  right: false,
+  gas: false,
+  brake: false,
+  handbrake: false,
+  nitro: false
+};
+
+function bindHoldControl(id, keyName, onPress) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const down = (e) => {
+    e.preventDefault();
+    keys[keyName] = true;
+    el.classList.add("pressed");
+    if (onPress) onPress();
+  };
+  const up = (e) => {
+    if (e) e.preventDefault();
+    keys[keyName] = false;
+    el.classList.remove("pressed");
+  };
+  el.addEventListener("touchstart", down, { passive: false });
+  el.addEventListener("touchend", up);
+  el.addEventListener("touchcancel", up);
+  el.addEventListener("mousedown", down);
+  el.addEventListener("mouseup", up);
+  el.addEventListener("mouseleave", up);
+}
+
+bindHoldControl("ctrl-left", "left", () => moveLane(-1));
+bindHoldControl("ctrl-right", "right", () => moveLane(1));
+bindHoldControl("ctrl-nitro", "nitro");
+
+bindHoldControl("ctrl-steer-left", "left");
+bindHoldControl("ctrl-steer-right", "right");
+bindHoldControl("ctrl-gas", "gas");
+bindHoldControl("ctrl-brake", "brake");
+bindHoldControl("ctrl-handbrake", "handbrake");
+
+window.addEventListener("keydown", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") { keys.left = true; moveLane(-1); }
+  if (e.code === "ArrowRight" || e.code === "KeyD") { keys.right = true; moveLane(1); }
+  if (e.code === "ArrowUp" || e.code === "KeyW") keys.gas = true;
+  if (e.code === "ArrowDown" || e.code === "KeyS") keys.brake = true;
+  if (e.code === "Space") keys.handbrake = true;
+  if (e.code === "ShiftLeft") keys.nitro = true;
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+  if (e.code === "ArrowUp" || e.code === "KeyW") keys.gas = false;
+  if (e.code === "ArrowDown" || e.code === "KeyS") keys.brake = false;
+  if (e.code === "Space") keys.handbrake = false;
+  if (e.code === "ShiftLeft") keys.nitro = false;
+});
+
+document.getElementById("btn-start-race").addEventListener("click", startRace);
+document.getElementById("btn-exit-race").addEventListener("click", () => {
+  if (race) race.running = false;
+  document.getElementById("race-screen").classList.add("hidden");
+});
 
 function startRace() {
   if (!state.subscription.allSubscribed) {
@@ -461,18 +461,13 @@ function startRace() {
   canvas.width = canvas.offsetWidth;
   canvas.height = canvas.offsetHeight;
 
-  const mode = state.selectedMode || "traffic";
-  document.getElementById("mode-label").textContent = mode === "drift" ? "ДРИФТ" : "ТРАФИК / ШАШКИ";
+  const isDrift = state.selectedMode === "drift";
+  document.getElementById("mode-label").textContent = isDrift ? "FR ДРИФТ • ПАРКОВКА" : "ШАШКИ / ТРАФИК";
+  document.getElementById("controls-traffic").classList.toggle("hidden", isDrift);
+  document.getElementById("controls-drift").classList.toggle("hidden", !isDrift);
 
-  // Показать правильные контролы
-  document.getElementById("controls-traffic").classList.toggle("hidden", mode === "drift");
-  document.getElementById("controls-drift").classList.toggle("hidden", mode !== "drift");
-
-  if (mode === "drift") {
-    initDriftRace(car);
-  } else {
-    initTrafficRace(car);
-  }
+  if (isDrift) initDriftRace(car);
+  else initTrafficRace(car);
 
   if (gameLoopId) cancelAnimationFrame(gameLoopId);
   gameLoop();
@@ -492,20 +487,10 @@ function initTrafficRace(car) {
     roadX,
     roadW,
     laneW,
-    player: {
-      lane: 1,
-      x: roadX + laneW * 1.5,
-      y: canvas.height - 140,
-      w: laneW * 0.58,
-      h: 88,
-      tilt: 0,
-      vx: 0
-    },
+    player: { lane: 1, x: roadX + laneW * 1.5, y: canvas.height - 140, w: laneW * 0.56, h: 86, tilt: 0 },
     baseSpeed: 3.0 + (car.speed / 100) * 3.2,
     speed: 3.2,
-    trafficBaseSpeed: 1.8,
     nitro: 100,
-    nitroActive: false,
     score: 0,
     coins: 0,
     distance: 0,
@@ -514,259 +499,44 @@ function initTrafficRace(car) {
     roadOffset: 0,
     traffic: [],
     pickups: [],
-    sparks: [],
-    spawnTimer: 0,
-    time: 0
+    spawnTimer: 0
   };
 }
 
-function initDriftRace(car) {
-  race = {
-    mode: "drift",
-    running: true,
-    car,
-    player: {
-      x: canvas.width / 2,
-      y: canvas.height / 2 + 40,
-      w: 48,
-      h: 90,
-      angle: -Math.PI / 2, // смотрит вверх
-      vx: 0,
-      vy: 0,
-      angularVel: 0,
-      speed: 0
-    },
-    nitro: 100,
-    nitroActive: false,
-    gas: false,
-    brake: false,
-    steer: 0, // -1 left, 1 right
-    score: 0,
-    coins: 0,
-    distance: 0,
-    combo: 1,
-    comboTimer: 0,
-    driftScore: 0,
-    sparks: [],
-    smoke: [],
-    time: 0,
-    // Парковка
-    lotW: canvas.width * 0.92,
-    lotH: canvas.height * 0.75,
-    lotX: canvas.width * 0.04,
-    lotY: canvas.height * 0.08
-  };
-}
-
-// === TRAFFIC CONTROLS ===
 function moveLane(dir) {
   if (!race || !race.running || race.mode !== "traffic") return;
-  const nextLane = Math.max(0, Math.min(race.lanes - 1, race.player.lane + dir));
-  if (nextLane !== race.player.lane) {
-    race.player.lane = nextLane;
-    race.player.tilt = dir * 0.32;
+  const next = Math.max(0, Math.min(race.lanes - 1, race.player.lane + dir));
+  if (next !== race.player.lane) {
+    race.player.lane = next;
+    race.player.tilt = dir * 0.28;
     tg?.HapticFeedback?.impactOccurred("light");
   }
 }
 
-document.getElementById("btn-start-race").addEventListener("click", startRace);
-document.getElementById("ctrl-left").addEventListener("touchstart", (e) => { e.preventDefault(); moveLane(-1); });
-document.getElementById("ctrl-left").addEventListener("click", () => moveLane(-1));
-document.getElementById("ctrl-right").addEventListener("touchstart", (e) => { e.preventDefault(); moveLane(1); });
-document.getElementById("ctrl-right").addEventListener("click", () => moveLane(1));
-
-const nitroBtn = document.getElementById("ctrl-nitro");
-nitroBtn.addEventListener("touchstart", (e) => { e.preventDefault(); if (race) race.nitroActive = true; });
-nitroBtn.addEventListener("touchend", () => { if (race) race.nitroActive = false; });
-nitroBtn.addEventListener("mousedown", () => { if (race) race.nitroActive = true; });
-nitroBtn.addEventListener("mouseup", () => { if (race) race.nitroActive = false; });
-
-// === DRIFT CONTROLS ===
-function setSteer(dir) {
-  if (race && race.mode === "drift") race.steer = dir;
-}
-function setGas(on) {
-  if (race && race.mode === "drift") race.gas = on;
-}
-function setBrake(on) {
-  if (race && race.mode === "drift") race.brake = on;
-}
-
-const sLeft = document.getElementById("ctrl-steer-left");
-const sRight = document.getElementById("ctrl-steer-right");
-const gasBtn = document.getElementById("ctrl-gas");
-const brakeBtn = document.getElementById("ctrl-brake");
-const nitroDrift = document.getElementById("ctrl-nitro-drift");
-
-["touchstart", "mousedown"].forEach(ev => {
-  sLeft.addEventListener(ev, (e) => { e.preventDefault(); setSteer(-1); });
-  sRight.addEventListener(ev, (e) => { e.preventDefault(); setSteer(1); });
-  gasBtn.addEventListener(ev, (e) => { e.preventDefault(); setGas(true); });
-  brakeBtn.addEventListener(ev, (e) => { e.preventDefault(); setBrake(true); });
-  nitroDrift.addEventListener(ev, (e) => { e.preventDefault(); if (race) race.nitroActive = true; });
-});
-["touchend", "mouseup", "mouseleave"].forEach(ev => {
-  sLeft.addEventListener(ev, () => setSteer(0));
-  sRight.addEventListener(ev, () => setSteer(0));
-  gasBtn.addEventListener(ev, () => setGas(false));
-  brakeBtn.addEventListener(ev, () => setBrake(false));
-  nitroDrift.addEventListener(ev, () => { if (race) race.nitroActive = false; });
-});
-
-document.addEventListener("keydown", (e) => {
-  if (!race) return;
-  if (race.mode === "traffic") {
-    if (e.key === "ArrowLeft" || e.key === "a") moveLane(-1);
-    if (e.key === "ArrowRight" || e.key === "d") moveLane(1);
-    if (e.key === " ") race.nitroActive = true;
-  } else {
-    if (e.key === "ArrowLeft" || e.key === "a") setSteer(-1);
-    if (e.key === "ArrowRight" || e.key === "d") setSteer(1);
-    if (e.key === "ArrowUp" || e.key === "w") setGas(true);
-    if (e.key === "ArrowDown" || e.key === "s") setBrake(true);
-    if (e.key === " ") race.nitroActive = true;
-  }
-});
-document.addEventListener("keyup", (e) => {
-  if (!race) return;
-  if (race.mode === "traffic") {
-    if (e.key === " ") race.nitroActive = false;
-  } else {
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ArrowRight" || e.key === "d") setSteer(0);
-    if (e.key === "ArrowUp" || e.key === "w") setGas(false);
-    if (e.key === "ArrowDown" || e.key === "s") setBrake(false);
-    if (e.key === " ") race.nitroActive = false;
-  }
-});
-
-document.getElementById("btn-exit-race").addEventListener("click", () => {
-  if (race) race.running = false;
-  document.getElementById("race-screen").classList.add("hidden");
-});
-
-// === TRAFFIC LOGIC ===
-function spawnEntities() {
-  const lane = Math.floor(Math.random() * race.lanes);
-  const colors = ["#64748b", "#94a3b8", "#facc15", "#e2e8f0", "#475569", "#a78bfa", "#f472b6"];
-  // Постепенное ускорение трафика
-  const trafficSpeed = race.trafficBaseSpeed + Math.min(4.5, race.distance / 1800) + Math.random() * 1.8;
-
-  race.traffic.push({
-    lane,
-    x: race.roadX + race.laneW * (lane + 0.5),
-    y: -110,
-    w: race.laneW * 0.56,
-    h: 82,
-    speed: trafficSpeed,
-    color: colors[Math.floor(Math.random() * colors.length)],
-    passed: false,
-    vx: 0 // для пуша
-  });
-
-  if (Math.random() < 0.5) {
-    const coinLane = (lane + 1 + Math.floor(Math.random() * 2)) % race.lanes;
-    race.pickups.push({
-      x: race.roadX + race.laneW * (coinLane + 0.5),
-      y: -150,
-      r: 13
-    });
-  }
-}
-
-function resolveTrafficCollision(t) {
-  const dx = t.x - race.player.x;
-  const dy = t.y - race.player.y;
-  const absDx = Math.abs(dx);
-  const absDy = Math.abs(dy);
-
-  const overlapX = (t.w + race.player.w) * 0.42 - absDx;
-  const overlapY = (t.h + race.player.h) * 0.44 - absDy;
-
-  if (overlapX <= 0 || overlapY <= 0) return false;
-
-  // Глубина пересечения по X относительно ширины
-  const depthRatio = overlapX / ((t.w + race.player.w) * 0.42);
-
-  // Если пересечение сильное и почти по центру (глубина > 0.55) — краш
-  if (depthRatio > 0.55 && absDx < race.laneW * 0.35) {
-    return true; // game over
-  }
-
-  // Иначе — расталкиваем
-  const pushForce = 2.8 + race.speed * 0.15;
-  const side = dx > 0 ? 1 : -1;
-
-  // Игрок немного отталкивается
-  race.player.x -= side * pushForce * 0.35;
-  // Трафик улетает в сторону
-  t.vx = side * pushForce * 1.6;
-  t.x += t.vx;
-
-  // Искры
-  for (let i = 0; i < 4; i++) {
-    race.sparks.push({
-      x: (race.player.x + t.x) / 2 + (Math.random() - 0.5) * 20,
-      y: (race.player.y + t.y) / 2,
-      alpha: 0.9,
-      color: "#fbbf24"
-    });
-  }
-
-  // Бонус за удачный пуш
-  if (!t.pushed) {
-    t.pushed = true;
-    race.score += Math.round(30 * race.combo * race.car.multiplier);
-    race.nitro = Math.min(100, race.nitro + 8);
-    tg?.HapticFeedback?.impactOccurred("medium");
-  }
-
-  return false;
-}
-
 function updateTraffic() {
-  race.time++;
-
-  // Постепенное ускорение общей скорости + трафика
   const progress = Math.min(1, race.distance / 8000);
   const targetSpeed = race.baseSpeed + progress * 7.5;
-  if (race.nitroActive && race.nitro > 0) {
-    race.speed = targetSpeed * 1.55;
+  if (keys.nitro && race.nitro > 0) {
+    race.speed = targetSpeed * 1.5;
     race.nitro = Math.max(0, race.nitro - 0.75);
   } else {
     race.speed += (targetSpeed - race.speed) * 0.07;
     race.nitro = Math.min(100, race.nitro + 0.16);
   }
 
-  // Плавное перестроение
   const targetX = race.roadX + race.laneW * (race.player.lane + 0.5);
-  const steerSpeed = 0.13 + (race.car.handling / 100) * 0.13;
+  const steerSpeed = 0.14 + (race.car.handling / 100) * 0.12;
   race.player.x += (targetX - race.player.x) * steerSpeed;
   race.player.tilt *= 0.82;
 
-  // Искры от колёс
-  if (Math.abs(targetX - race.player.x) > 5 || race.nitroActive) {
-    race.sparks.push({
-      x: race.player.x + (Math.random() - 0.5) * 22,
-      y: race.player.y + 38,
-      alpha: 0.75,
-      color: race.nitroActive ? "#38bdf8" : "#94a3b8"
-    });
-  }
-
-  // Фон
   ctx.fillStyle = "#050811";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Дорога
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(race.roadX, 0, race.roadW, canvas.height);
-
-  // Бордюры
   ctx.fillStyle = "#38bdf8";
-  ctx.fillRect(race.roadX - 5, 0, 5, canvas.height);
-  ctx.fillRect(race.roadX + race.roadW, 0, 5, canvas.height);
+  ctx.fillRect(race.roadX - 4, 0, 4, canvas.height);
+  ctx.fillRect(race.roadX + race.roadW, 0, 4, canvas.height);
 
-  // Разметка
   race.roadOffset = (race.roadOffset + race.speed * 1.45) % 55;
   ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
   ctx.lineWidth = 2.5;
@@ -781,177 +551,241 @@ function updateTraffic() {
   }
   ctx.setLineDash([]);
 
-  // Искры
-  race.sparks.forEach((s) => {
-    ctx.fillStyle = s.color;
-    ctx.globalAlpha = s.alpha;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    s.y += race.speed * 0.55;
-    s.alpha -= 0.035;
-  });
-  ctx.globalAlpha = 1;
-  race.sparks = race.sparks.filter((s) => s.alpha > 0);
-
-  // Спавн
   race.spawnTimer += race.speed;
   if (race.spawnTimer > 170 - progress * 40) {
     race.spawnTimer = 0;
-    spawnEntities();
+    const lane = Math.floor(Math.random() * race.lanes);
+    const colors = ["#64748b", "#94a3b8", "#facc15", "#e2e8f0", "#a78bfa", "#f472b6"];
+    race.traffic.push({
+      x: race.roadX + race.laneW * (lane + 0.5),
+      y: -110,
+      w: race.laneW * 0.54,
+      h: 82,
+      speed: 2.0 + Math.min(4.5, race.distance / 1800) + Math.random() * 1.5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      carId: CAR_IDS[Math.floor(Math.random() * CAR_IDS.length)],
+      passed: false
+    });
+    if (Math.random() < 0.5) {
+      const coinLane = (lane + 1) % race.lanes;
+      race.pickups.push({ x: race.roadX + race.laneW * (coinLane + 0.5), y: -150, r: 13 });
+    }
   }
 
-  // Монеты
   race.pickups.forEach((p) => {
     p.y += race.speed;
     ctx.fillStyle = "#eab308";
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#fef08a";
-    ctx.font = "bold 12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("🪙", p.x, p.y + 4);
-
     if (Math.abs(p.x - race.player.x) < 34 && Math.abs(p.y - race.player.y) < 50) {
       p.collected = true;
       race.coins += Math.round(5 * race.car.multiplier);
-      tg?.HapticFeedback?.impactOccurred("soft");
     }
   });
   race.pickups = race.pickups.filter((p) => !p.collected && p.y < canvas.height + 60);
 
-  // Трафик
   for (const t of race.traffic) {
     t.y += race.speed - t.speed;
-    t.x += t.vx || 0;
-    t.vx *= 0.92; // затухание пуша
+    drawRealCar(ctx, t.x, t.y, t.w, t.h, t.color, t.carId, 0, { showLights: true });
 
-    // Ограничиваем по дороге
-    t.x = Math.max(race.roadX + t.w * 0.5, Math.min(race.roadX + race.roadW - t.w * 0.5, t.x));
-
-    drawDetailedCar(ctx, t.x, t.y, t.w, t.h, t.color, "priora", 0, false);
-
-    // Коллизия с пушем
-    if (resolveTrafficCollision(t)) {
+    if (Math.abs(t.x - race.player.x) < (t.w + race.player.w) * 0.36 && Math.abs(t.y - race.player.y) < (t.h + race.player.h) * 0.42) {
       endRace();
       return;
     }
 
     if (!t.passed && t.y > race.player.y + 45) {
       t.passed = true;
-      if (Math.abs(t.x - race.player.x) < race.laneW * 1.3) {
-        race.combo = Math.min(12, race.combo + 1);
-        race.comboTimer = 150;
-        race.score += Math.round(55 * race.combo * race.car.multiplier);
-        race.nitro = Math.min(100, race.nitro + 14);
-      }
+      race.combo = Math.min(12, race.combo + 1);
+      race.comboTimer = 150;
+      race.score += Math.round(55 * race.combo * race.car.multiplier);
+      race.nitro = Math.min(100, race.nitro + 14);
     }
   }
-  race.traffic = race.traffic.filter((t) => t.y < canvas.height + 130 && t.x > -50 && t.x < canvas.width + 50);
+  race.traffic = race.traffic.filter((t) => t.y < canvas.height + 130);
 
-  // Игрок
-  drawDetailedCar(ctx, race.player.x, race.player.y, race.player.w, race.player.h, race.car.color, race.car.id, race.player.tilt, true);
+  drawRealCar(ctx, race.player.x, race.player.y, race.player.w, race.player.h, race.car.color, race.car.id, race.player.tilt, {
+    isPlayer: true,
+    wheelAngle: race.player.tilt * 0.6,
+    showLights: true
+  });
 
   race.distance += race.speed * 0.38;
   race.score += Math.round(race.speed * 0.22 * race.combo * race.car.multiplier);
-
   if (race.comboTimer > 0) race.comboTimer--;
   else race.combo = 1;
 
-  document.getElementById("hud-score").textContent = Math.floor(race.score).toLocaleString("ru-RU");
-  document.getElementById("hud-combo").textContent = "x" + race.combo;
-  document.getElementById("hud-coins").textContent = race.coins;
-  document.getElementById("nitro-fill").style.width = race.nitro + "%";
+  updateHud();
+}
+function initDriftRace(car) {
+  const parkedCars = [];
+  const colors = ["#94a3b8", "#e2e8f0", "#f87171", "#60a5fa", "#fbbf24", "#a78bfa"];
+
+  // Ряды припаркованных авто на большой парковке (масштаб как в FR Legends)
+  for (let row = 0; row < 3; row++) {
+    const py = 580 + row * 620;
+    for (let col = 0; col < 7; col++) {
+      if (col === 3) continue; // проезд по центру
+      const px = 480 + col * 240;
+      parkedCars.push({
+        x: px,
+        y: py,
+        w: 34,
+        h: 70,
+        angle: col % 2 === 0 ? 0 : Math.PI,
+        color: colors[(row + col) % colors.length],
+        carId: CAR_IDS[(row * 3 + col) % CAR_IDS.length]
+      });
+    }
+  }
+
+  // Клиппинг-зоны для наваливания боком
+  const zones = [
+    { x: 1200, y: 890, r: 75, active: false },
+    { x: 1650, y: 1200, r: 75, active: false },
+    { x: 1200, y: 1510, r: 75, active: false },
+    { x: 750, y: 1200, r: 75, active: false }
+  ];
+
+  race = {
+    mode: "drift",
+    running: true,
+    car,
+    mapSize: 2400,
+    player: {
+      x: 1200,
+      y: 1200,
+      w: 34,
+      h: 70,
+      angle: -Math.PI / 2,
+      wheelAngle: 0,
+      driftAngle: 0,
+      speed: 0,
+      wheelBase: 46
+    },
+    nitro: 100,
+    score: 0,
+    coins: 0,
+    distance: 0,
+    combo: 1,
+    comboTimer: 0,
+    driftBuffer: 0,
+    skidMarks: [],
+    smoke: [],
+    parkedCars,
+    zones
+  };
 }
 
-// === DRIFT LOGIC (хорошая физика) ===
 function updateDrift() {
-  race.time++;
   const p = race.player;
-  const handling = race.car.handling / 100;
-  const maxSpeed = 7.5 + (race.car.speed / 100) * 5.5;
+  const handling = (race.car.handling || 60) / 100;
+  const maxSpeed = 8.5 + ((race.car.speed || 60) / 100) * 5.0;
+  const maxSteer = 0.62; // угол выворота для перекладок как в FR Legends
 
-  // Руление
-  const steerForce = 0.045 + handling * 0.04;
-  if (race.steer !== 0) {
-    p.angularVel += race.steer * steerForce * (0.4 + Math.min(1, Math.abs(p.speed) / 4));
-  }
-  p.angularVel *= 0.88; // демпфирование
-  p.angle += p.angularVel;
-
-  // Ускорение / торможение
-  let accel = 0;
-  if (race.gas) accel = 0.18 + handling * 0.08;
-  if (race.brake) accel = -0.28;
-
-  if (race.nitroActive && race.nitro > 0) {
-    accel *= 1.7;
-    race.nitro = Math.max(0, race.nitro - 0.9);
+  // 1. Выворот передних колёс (стрелки влево/вправо + самовозврат кастора)
+  const steerDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  if (steerDir !== 0) {
+    p.wheelAngle += (steerDir * maxSteer - p.wheelAngle) * (0.16 + handling * 0.08);
   } else {
-    race.nitro = Math.min(100, race.nitro + 0.12);
+    p.wheelAngle *= 0.82;
   }
 
-  // Направление движения
-  const forwardX = Math.cos(p.angle);
-  const forwardY = Math.sin(p.angle);
-
-  // Применяем ускорение в направлении носа
-  p.vx += forwardX * accel;
-  p.vy += forwardY * accel;
-
-  // Трение и дрифт (боковое скольжение)
-  const latX = -forwardY;
-  const latY = forwardX;
-  const latVel = p.vx * latX + p.vy * latY;
-  const longVel = p.vx * forwardX + p.vy * forwardY;
-
-  // Коэффициент сцепления зависит от handling (выше handling — меньше дрифт, но всё равно можно)
-  const grip = 0.92 - (1 - handling) * 0.25;
-  const driftFactor = 0.78 + handling * 0.15;
-
-  // Боковое трение (меньше = больше дрифт)
-  p.vx -= latX * latVel * (1 - grip) * 0.35;
-  p.vy -= latY * latVel * (1 - grip) * 0.35;
-
-  // Продольное трение
-  p.vx *= 0.985;
-  p.vy *= 0.985;
-
-  // Ограничение скорости
-  const speed = Math.hypot(p.vx, p.vy);
-  if (speed > maxSpeed) {
-    p.vx *= maxSpeed / speed;
-    p.vy *= maxSpeed / speed;
+  // 2. Педали Газ и Тормоз / Задний ход
+  let braking = false;
+  if (keys.gas) {
+    p.speed += 0.24 + handling * 0.06;
+    if (p.speed > maxSpeed) p.speed = maxSpeed;
+  } else if (keys.brake) {
+    if (p.speed > 0.35) {
+      p.speed -= 0.42;
+      braking = true;
+    } else {
+      // Задний ход при зажатом тормозе на месте
+      p.speed = Math.max(-3.6, p.speed - 0.16);
+      braking = true;
+    }
+  } else {
+    p.speed *= 0.975;
+    if (Math.abs(p.speed) < 0.04) p.speed = 0;
   }
-  p.speed = Math.hypot(p.vx, p.vy);
 
-  // Движение
-  p.x += p.vx;
-  p.y += p.vy;
+  if (keys.handbrake) {
+    braking = true;
+    p.speed *= 0.965;
+  }
 
-  // Границы парковки (отскок)
-  const margin = 30;
-  if (p.x < race.lotX + margin) { p.x = race.lotX + margin; p.vx *= -0.4; }
-  if (p.x > race.lotX + race.lotW - margin) { p.x = race.lotX + race.lotW - margin; p.vx *= -0.4; }
-  if (p.y < race.lotY + margin) { p.y = race.lotY + margin; p.vy *= -0.4; }
-  if (p.y > race.lotY + race.lotH - margin) { p.y = race.lotY + race.lotH - margin; p.vy *= -0.4; }
+  // 3. Кинематика Аккермана + занос (FR Legends)
+  if (Math.abs(p.speed) > 0.08) {
+    const angularVel = (p.speed / p.wheelBase) * Math.tan(p.wheelAngle);
+    p.angle += angularVel;
 
-  // Дрифт-очки: чем больше боковая скорость при движении — тем выше
-  const slip = Math.abs(latVel);
-  if (slip > 1.2 && p.speed > 2.5) {
-    race.driftScore += slip * 0.8;
-    race.combo = Math.min(15, Math.floor(1 + race.driftScore / 40));
-    race.comboTimer = 90;
-    race.score += Math.round(slip * 1.8 * race.car.multiplier);
+    const lateralForce = Math.abs(p.speed * p.wheelAngle);
+    const initiatingDrift = keys.handbrake || (keys.gas && lateralForce > 1.7);
 
-    // Дым от шин
-    if (Math.random() < 0.4) {
+    if (initiatingDrift && p.speed > 2.2 && Math.abs(p.wheelAngle) > 0.08) {
+      const targetSlip = p.wheelAngle * (keys.handbrake ? 1.35 : 0.95);
+      p.driftAngle += (targetSlip - p.driftAngle) * 0.14;
+      p.angle += p.driftAngle * 0.032;
+    } else {
+      // Плавный выход из заноса при отпускании газа / контррулении
+      p.driftAngle *= 0.88;
+    }
+  } else {
+    p.driftAngle = 0;
+  }
+
+  // 4. Вектор движения с учётом угла скольжения
+  const moveAngle = p.angle - p.driftAngle * 0.65;
+  p.x += Math.cos(moveAngle) * p.speed;
+  p.y += Math.sin(moveAngle) * p.speed;
+
+  // Границы большой парковки
+  const pad = 140;
+  if (p.x < pad) { p.x = pad; p.speed *= -0.3; }
+  if (p.x > race.mapSize - pad) { p.x = race.mapSize - pad; p.speed *= -0.3; }
+  if (p.y < pad) { p.y = pad; p.speed *= -0.3; }
+  if (p.y > race.mapSize - pad) { p.y = race.mapSize - pad; p.speed *= -0.3; }
+
+  // Столкновения с припаркованными авто (мягкий отскок без мгновенного геймовера)
+  for (const pc of race.parkedCars) {
+    const dx = p.x - pc.x;
+    const dy = p.y - pc.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 44) {
+      const nx = dx / (dist || 1);
+      const ny = dy / (dist || 1);
+      p.x += nx * (44 - dist);
+      p.y += ny * (44 - dist);
+      p.speed *= 0.55;
+      race.combo = 1;
+      race.driftBuffer = 0;
+      tg?.HapticFeedback?.impactOccurred("medium");
+    }
+  }
+
+  // 5. Начисление очков за угол дрифта и следы шин
+  const slipAbs = Math.abs(p.driftAngle);
+  if (slipAbs > 0.18 && p.speed > 3.0) {
+    race.driftBuffer += slipAbs * p.speed * 0.45;
+    race.combo = Math.min(15, 1 + Math.floor(race.driftBuffer / 65));
+    race.comboTimer = 110;
+    race.score += Math.round(slipAbs * p.speed * 1.4 * race.combo * race.car.multiplier);
+
+    const cosA = Math.cos(p.angle);
+    const sinA = Math.sin(p.angle);
+    const rx = p.x - cosA * 22;
+    const ry = p.y - sinA * 22;
+    race.skidMarks.push({ x: rx - sinA * 12, y: ry + cosA * 12, alpha: 0.55 });
+    race.skidMarks.push({ x: rx + sinA * 12, y: ry - cosA * 12, alpha: 0.55 });
+    if (race.skidMarks.length > 360) race.skidMarks.splice(0, 2);
+
+    if (Math.random() < 0.65) {
       race.smoke.push({
-        x: p.x - forwardX * 25 + (Math.random() - 0.5) * 15,
-        y: p.y - forwardY * 25 + (Math.random() - 0.5) * 15,
-        alpha: 0.5,
-        r: 6 + Math.random() * 8
+        x: rx + (Math.random() - 0.5) * 18,
+        y: ry + (Math.random() - 0.5) * 18,
+        r: 6 + Math.random() * 6,
+        alpha: 0.45
       });
     }
   }
@@ -959,70 +793,102 @@ function updateDrift() {
   if (race.comboTimer > 0) race.comboTimer--;
   else {
     race.combo = 1;
-    race.driftScore *= 0.95;
+    race.driftBuffer *= 0.94;
   }
 
-  // Дистанция
-  race.distance += p.speed * 0.25;
+  // Клиппинг-зоны
+  race.zones.forEach((z) => {
+    const d = Math.hypot(p.x - z.x, p.y - z.y);
+    if (d < z.r && slipAbs > 0.18) {
+      if (!z.active) {
+        z.active = true;
+        race.score += Math.round(350 * race.combo * race.car.multiplier);
+        race.coins += Math.round(3 * race.car.multiplier);
+        tg?.HapticFeedback?.impactOccurred("light");
+      }
+    } else if (d > z.r + 40) {
+      z.active = false;
+    }
+  });
 
-  // === РИСОВАНИЕ ===
-  ctx.fillStyle = "#0a0f1a";
+  race.distance += Math.abs(p.speed) * 0.25;
+
+  // === ОТРИСОВКА КАРТЫ ПАРКОВКИ И КАМЕРЫ ===
+  ctx.fillStyle = "#060911";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Парковка
-  ctx.fillStyle = "#1e293b";
-  ctx.fillRect(race.lotX, race.lotY, race.lotW, race.lotH);
+  ctx.save();
+  ctx.translate(canvas.width / 2 - p.x, canvas.height / 2 - p.y);
 
-  // Разметка парковки
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+  // Асфальт парковки
+  ctx.fillStyle = "#131b2e";
+  ctx.fillRect(100, 100, race.mapSize - 200, race.mapSize - 200);
+
+  // Разметка парковочных мест
+  ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
   ctx.lineWidth = 2;
-  const slotW = race.lotW / 6;
-  for (let i = 1; i < 6; i++) {
-    ctx.beginPath();
-    ctx.moveTo(race.lotX + slotW * i, race.lotY + 20);
-    ctx.lineTo(race.lotX + slotW * i, race.lotY + race.lotH - 20);
-    ctx.stroke();
-  }
-  // Горизонтальные линии
-  for (let j = 1; j < 4; j++) {
-    ctx.beginPath();
-    ctx.moveTo(race.lotX + 15, race.lotY + (race.lotH / 4) * j);
-    ctx.lineTo(race.lotX + race.lotW - 15, race.lotY + (race.lotH / 4) * j);
-    ctx.stroke();
+  for (let row = 0; row < 3; row++) {
+    const py = 580 + row * 620;
+    for (let col = 0; col < 7; col++) {
+      if (col === 3) continue;
+      const px = 480 + col * 240;
+      ctx.strokeRect(px - 34, py - 52, 68, 104);
+    }
   }
 
-  // Рамка
+  // Внешний бордюр парковки
   ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(race.lotX, race.lotY, race.lotW, race.lotH);
+  ctx.lineWidth = 5;
+  ctx.strokeRect(100, 100, race.mapSize - 200, race.mapSize - 200);
 
-  // Дым
+  // Клиппинг-зоны
+  race.zones.forEach((z) => {
+    ctx.strokeStyle = z.active ? "#4ade80" : "rgba(249, 115, 22, 0.75)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // Следы резины
+  race.skidMarks.forEach((m) => {
+    ctx.fillStyle = `rgba(5, 7, 12, ${m.alpha})`;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    m.alpha -= 0.0012;
+  });
+  race.skidMarks = race.skidMarks.filter((m) => m.alpha > 0.02);
+
+  // Дым от шин
   race.smoke.forEach((s) => {
-    ctx.fillStyle = `rgba(180,190,200,${s.alpha})`;
+    ctx.fillStyle = `rgba(203, 213, 225, ${s.alpha})`;
     ctx.beginPath();
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     ctx.fill();
-    s.alpha -= 0.025;
-    s.r += 0.4;
+    s.r += 0.45;
+    s.alpha -= 0.02;
   });
   race.smoke = race.smoke.filter((s) => s.alpha > 0);
 
-  // Искры
-  race.sparks.forEach((s) => {
-    ctx.fillStyle = s.color;
-    ctx.globalAlpha = s.alpha;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
-    ctx.fill();
-    s.alpha -= 0.04;
+  // Припаркованные автомобили
+  race.parkedCars.forEach((pc) => {
+    drawRealCar(ctx, pc.x, pc.y, pc.w, pc.h, pc.color, pc.carId, pc.angle, { showLights: false });
   });
-  ctx.globalAlpha = 1;
-  race.sparks = race.sparks.filter((s) => s.alpha > 0);
 
-  // Машина (с учётом угла)
-  drawDetailedCar(ctx, p.x, p.y, p.w, p.h, race.car.color, race.car.id, 0, true, p.angle + Math.PI / 2);
+  // Авто игрока (с выворотом передних колёс и стопами)
+  drawRealCar(ctx, p.x, p.y, p.w, p.h, race.car.color, race.car.id, p.angle + Math.PI / 2, {
+    isPlayer: true,
+    wheelAngle: p.wheelAngle,
+    braking,
+    showLights: true
+  });
 
-  // HUD
+  ctx.restore();
+  updateHud();
+}
+
+function updateHud() {
   document.getElementById("hud-score").textContent = Math.floor(race.score).toLocaleString("ru-RU");
   document.getElementById("hud-combo").textContent = "x" + race.combo;
   document.getElementById("hud-coins").textContent = race.coins;
@@ -1031,13 +897,8 @@ function updateDrift() {
 
 function gameLoop() {
   if (!race || !race.running) return;
-
-  if (race.mode === "drift") {
-    updateDrift();
-  } else {
-    updateTraffic();
-  }
-
+  if (race.mode === "drift") updateDrift();
+  else updateTraffic();
   gameLoopId = requestAnimationFrame(gameLoop);
 }
 
