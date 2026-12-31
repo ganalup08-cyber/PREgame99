@@ -1,3 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PRE×app×game — Ночной Трафик + Дрифт</title>
+  <script>
+    document.write('<script src="https:' + '//tele' + 'gram.org/js/tele' + 'gram-web-app.js"><\/script>');
+  </script>
+  <style>
 :root {
   --bg: #080b14;
   --card: #111827;
@@ -749,7 +759,7 @@ body {
   color: var(--primary);
 }
 
-/* Превью машин в гараже — более "фото" вид */
+/* Превью машин в гараже */
 .car-preview-box {
   width: 100%;
   height: 130px;
@@ -779,3 +789,192 @@ body {
   width: 200px;
   height: 120px;
 }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Шапка профиля -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-badge">PRE×GAME</span>
+        <span id="user-name" class="username">Загрузка...</span>
+      </div>
+      <div class="balance-box">
+        <span class="coin-icon">🪙</span>
+        <span id="user-coins">0</span>
+      </div>
+    </header>
+
+    <!-- Экран обязательной подписки -->
+    <section id="sub-gate" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-icon">🔒</div>
+        <h2>Доступ к трассе</h2>
+        <p>Подпишись на оба наших канала, чтобы открыть игры и бесплатно забрать <b>BMW M5 F90 Comp</b> в гараж!</p>
+        <div id="channels-list" class="channels-list"></div>
+        <button id="btn-check-sub" class="btn-primary">Проверить подписку</button>
+      </div>
+    </section>
+
+    <!-- Вкладка 1: Игровой хаб -->
+    <main id="tab-games" class="tab-content active">
+      <div class="hero-card">
+        <div class="hero-tag">🔥 ХИТ СЕЗОНА</div>
+        <h1>Ночной Дрифт: Трафик</h1>
+        <p>Обгоняй поток впритирку, копи комбо, уходи от преследования и забирай призы недели. Теперь с режимом <b>Дрифт</b>!</p>
+        <div class="selected-car-bar">
+          <span>Твоя тачка: <b id="hub-car-name">Lada Priora Black</b></span>
+          <span class="mult-badge" id="hub-car-mult">x1.0</span>
+        </div>
+
+        <!-- Выбор режима -->
+        <div class="mode-select">
+          <button id="mode-traffic" class="mode-btn active" data-mode="traffic">
+            <span class="mode-icon">🚦</span>
+            <span>Шашки / Трафик</span>
+            <small>Обгоны + пуш</small>
+          </button>
+          <button id="mode-drift" class="mode-btn" data-mode="drift">
+            <span class="mode-icon">🌀</span>
+            <span>Дрифт</span>
+            <small>Открытая парковка</small>
+          </button>
+        </div>
+
+        <button id="btn-start-race" class="btn-play">▶ ВЫЕХАТЬ НА ТРАССУ</button>
+      </div>
+
+      <div class="ref-banner">
+        <div>
+          <h3>🎁 Toyota Supra A80 бесплатно</h3>
+          <p>Пригласи 3 друзей (<span id="ref-count">0</span>/3) + по 500 🪙 за каждого!</p>
+        </div>
+        <button id="btn-invite" class="btn-secondary">Пригласить</button>
+      </div>
+
+      <h3 class="section-title">Другие игры хаба</h3>
+      <div class="games-grid">
+        <div class="game-card locked">
+          <div class="game-badge">СКОРО</div>
+          <div class="game-icon">💣</div>
+          <h4>Взлом сейфов</h4>
+          <p>PvP-ограбления с риском</p>
+        </div>
+        <div class="game-card locked">
+          <div class="game-badge">СКОРО</div>
+          <div class="game-icon">🃏</div>
+          <h4>Блеф-Аукцион</h4>
+          <p>Дуэли на нервах</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Вкладка 2: Гараж -->
+    <main id="tab-garage" class="tab-content">
+      <div class="section-header">
+        <h2>Гараж</h2>
+        <span class="sub-hint">Реальные авто и бонусы к очкам</span>
+      </div>
+      <div id="cars-list" class="cars-list"></div>
+    </main>
+
+    <!-- Вкладка 3: Топ -->
+    <main id="tab-top" class="tab-content">
+      <div class="prize-card">
+        <div class="prize-head">
+          <span>🏆 ПРИЗЫ НЕДЕЛИ</span>
+          <span class="prize-pool">Фонд: 260 ⭐ + Кейсы</span>
+        </div>
+        <div class="prize-places">
+          <div>🥇 1 место — <b>150 ⭐</b></div>
+          <div>🥈 2 место — <b>75 ⭐</b></div>
+          <div>🥉 3 место — <b>35 ⭐</b></div>
+        </div>
+        <button id="btn-casino-bonus" class="btn-casino">🎰 Забрать бесплатный сундук в P.R.E Casino</button>
+      </div>
+
+      <h3 class="section-title">Топ-50 гонщиков (Live)</h3>
+      <div id="leaderboard-list" class="leaderboard-list">
+        <div class="empty-state">Загрузка таблицы лидеров...</div>
+      </div>
+    </main>
+
+    <!-- Игровой экран (Canvas) -->
+    <div id="race-screen" class="race-screen hidden">
+      <div class="hud">
+        <div class="hud-box">ОЧКИ: <b id="hud-score">0</b></div>
+        <div class="hud-box">КОМБО: <b id="hud-combo">x1</b></div>
+        <div class="hud-box">🪙 <b id="hud-coins">0</b></div>
+        <button id="btn-exit-race" class="hud-exit">✕</button>
+      </div>
+      <div class="nitro-bar-wrap">
+        <div id="nitro-fill" class="nitro-fill"></div>
+      </div>
+      <div id="mode-label" class="mode-label">ТРАФИК</div>
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Управление -->
+      <div id="controls-traffic" class="touch-controls">
+        <button id="ctrl-left" class="ctrl-btn">◀</button>
+        <button id="ctrl-nitro" class="ctrl-btn nitro">🔥 НИТРО</button>
+        <button id="ctrl-right" class="ctrl-btn">▶</button>
+      </div>
+
+      <div id="controls-drift" class="touch-controls drift-controls hidden">
+        <button id="ctrl-steer-left" class="ctrl-btn steer">◀</button>
+        <div class="pedals">
+          <button id="ctrl-brake" class="ctrl-btn brake">тормоза</button>
+          <button id="ctrl-gas" class="ctrl-btn gas">газ</button>
+        </div>
+        <button id="ctrl-steer-right" class="ctrl-btn steer">▶</button>
+        <button id="ctrl-nitro-drift" class="ctrl-btn nitro full">🔥 НИТРО</button>
+      </div>
+    </div>
+
+    <!-- Окно финиша -->
+    <div id="gameover-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-icon">💥</div>
+        <h2>Заезд окончен!</h2>
+        <div class="result-stats">
+          <div>Очки заезда: <b id="res-score">0</b></div>
+          <div>Дистанция: <b id="res-dist">0 м</b></div>
+          <div>Собрано монет: <b id="res-coins">0</b> 🪙</div>
+        </div>
+        <div id="risk-box" class="risk-box">
+          <p>Рискнешь удвоить монеты заезда (50/50)?</p>
+          <button id="btn-risk-double" class="btn-risk">🎲 Удвоить x2</button>
+        </div>
+        <button id="btn-claim-race" class="btn-primary">Забрать награду</button>
+      </div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-games">
+        <span>🎮</span>
+        <small>Игры</small>
+      </button>
+      <button class="nav-btn" data-tab="tab-garage">
+        <span>🏎</span>
+        <small>Гараж</small>
+      </button>
+      <button class="nav-btn" data-tab="tab-top">
+        <span>🏆</span>
+        <small>Топ и Призы</small>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const tgScript = document.createElement("script");
+    tgScript.src = "https:" + "//tele" + "gram.org/js/tele" + "gram-web-app.js";
+    tgScript.onload = () => {
+      const gameScript = document.createElement("script");
+      gameScript.src = "/game.js";
+      document.body.appendChild(gameScript);
+    };
+    document.head.appendChild(tgScript);
+  </script>
+</body>
+</html>
