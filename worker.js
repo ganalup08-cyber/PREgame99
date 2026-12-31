@@ -704,3 +704,290 @@ export default {
 
         return jsonResponse({ ok: true, roomId });
       }
+      if (url.pathname === "/api/cards/join" && request.method === "POST") {
+        const { initData, roomId } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM card_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room) return jsonResponse({ error: "Стол не найден или закрыт" }, 404);
+
+        const st = JSON.parse(room.state_json || "{}");
+        const alreadyIn = (st.players || []).some((p) => Number(p.id) === Number(tgUser.id));
+
+        if (alreadyIn) {
+          return jsonResponse({
+            ok: true,
+            room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name },
+            state: sanitizeCardState(st, tgUser.id, room.status === "finished"),
+            myId: tgUser.id
+          });
+        }
+
+        if (room.status !== "waiting" || (st.players || []).length >= 2) {
+          return jsonResponse({ error: "За столом уже идёт игра" }, 400);
+        }
+
+        const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (room.bet > 0) {
+          const bal = room.currency === "stars" ? (user.stars_balance || 0) : (user.coins || 0);
+          if (bal < room.bet) {
+            return jsonResponse({ error: `Для входа нужно ${room.bet} ${room.currency === "stars" ? "⭐" : "🪙"}` }, 400);
+          }
+          const col = room.currency === "stars" ? "stars_balance" : "coins";
+          await env.DB.prepare(`UPDATE users SET ${col} = ${col} - ? WHERE user_id = ?`).bind(room.bet, tgUser.id).run();
+        }
+
+        const guestName = tgUser.first_name || tgUser.username || "Игрок 2";
+        const host = st.players[0];
+        const guest = { id: tgUser.id, name: guestName, hand: [] };
+        st.players = [host, guest];
+
+        if (room.game_type === "durak") {
+          const deck = buildDeck(true);
+          host.hand = deck.splice(0, 6);
+          guest.hand = deck.splice(0, 6);
+          const trumpCard = deck[deck.length - 1];
+          st.deck = deck;
+          st.trump = trumpCard;
+          st.table = [];
+          st.attackerId = host.id;
+          st.turnId = host.id;
+          st.log = `Козырь ${trumpCard.s}. Ходит ${host.name}`;
+        } else if (room.game_type === "21") {
+          const deck = buildDeck(false);
+          host.hand = deck.splice(0, 2);
+          guest.hand = deck.splice(0, 2);
+          host.stand = false;
+          guest.stand = false;
+          st.deck = deck;
+          st.turnId = host.id;
+          st.log = `Карты сданы! Ход игрока ${host.name}`;
+        } else if (room.game_type === "poker") {
+          const deck = buildDeck(false);
+          host.hand = deck.splice(0, 2);
+          guest.hand = deck.splice(0, 2);
+          host.checked = false;
+          guest.checked = false;
+          st.deck = deck;
+          st.community = deck.splice(0, 3);
+          st.stage = "flop";
+          st.turnId = host.id;
+          st.log = `Флоп на столе! Слово за ${host.name}`;
+        }
+
+        await env.DB.prepare("UPDATE card_rooms SET status = 'playing', state_json = ?, updated_at = ? WHERE id = ?")
+          .bind(JSON.stringify(st), now, room.id)
+          .run();
+
+        return jsonResponse({
+          ok: true,
+          room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: "playing", winner_name: "" },
+          state: sanitizeCardState(st, tgUser.id, false),
+          myId: tgUser.id
+        });
+      }
+      if (url.pathname === "/api/cards/state" && request.method === "POST") {
+        const { initData, roomId } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM card_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room) return jsonResponse({ error: "Стол закрыт" }, 404);
+
+        const st = JSON.parse(room.state_json || "{}");
+        return jsonResponse({
+          ok: true,
+          room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name },
+          state: sanitizeCardState(st, tgUser.id, room.status === "finished"),
+          myId: tgUser.id
+        });
+      }
+
+      if (url.pathname === "/api/cards/action" && request.method === "POST") {
+        const { initData, roomId, move, cardIndex } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM card_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room || room.status !== "playing") return jsonResponse({ error: "Игра не активна" }, 400);
+
+        const st = JSON.parse(room.state_json || "{}");
+        const me = st.players.find((p) => Number(p.id) === Number(tgUser.id));
+        const opp = st.players.find((p) => Number(p.id) !== Number(tgUser.id));
+        if (!me || !opp) return jsonResponse({ error: "Игрок не за столом" }, 403);
+
+        if (move === "surrender") {
+          st.log = `${me.name} сдался! Победил ${opp.name}`;
+          await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+          await payoutCardWinner(room, opp.id, opp.name);
+          return jsonResponse({
+            ok: true,
+            room: { ...room, status: "finished", winner_name: opp.name },
+            state: sanitizeCardState(st, tgUser.id, true),
+            myId: tgUser.id
+          });
+        }
+
+        if (Number(st.turnId) !== Number(me.id)) {
+          return jsonResponse({ error: "Сейчас ход соперника" }, 400);
+        }
+
+        // --- ИГРА 21 ---
+        if (room.game_type === "21") {
+          if (move === "hit") {
+            const card = st.deck.shift();
+            if (card) me.hand.push(card);
+            const myScore = card21Score(me.hand);
+            if (myScore > 21) {
+              st.log = `${me.name} перебрал (${myScore})! Победил ${opp.name}`;
+              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+              await payoutCardWinner(room, opp.id, opp.name);
+              return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: opp.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+            }
+            st.log = `${me.name} взял карту`;
+            if (!opp.stand) st.turnId = opp.id;
+          } else if (move === "stand") {
+            me.stand = true;
+            st.log = `${me.name} остановился`;
+            if (opp.stand) {
+              const s1 = card21Score(me.hand);
+              const s2 = card21Score(opp.hand);
+              const winner = s1 >= s2 ? me : opp;
+              st.log = `Вскрытие! ${me.name}: ${s1}, ${opp.name}: ${s2}. Победил ${winner.name}!`;
+              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+              await payoutCardWinner(room, winner.id, winner.name);
+              return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+            }
+            st.turnId = opp.id;
+          }
+        }
+
+        // --- ИГРА ПОКЕР ---
+        if (room.game_type === "poker") {
+          if (move === "check") {
+            me.checked = true;
+            if (opp.checked) {
+              me.checked = false;
+              opp.checked = false;
+              if (st.stage === "flop") {
+                st.community.push(st.deck.shift());
+                st.stage = "turn";
+                st.turnId = st.players[0].id;
+                st.log = "Открыт Тёрн! Ваш ход";
+              } else if (st.stage === "turn") {
+                st.community.push(st.deck.shift());
+                st.stage = "river";
+                st.turnId = st.players[0].id;
+                st.log = "Открыт Ривер! Финальный круг";
+              } else {
+                function best5(cards7) {
+                  let best = 0;
+                  for (let i = 0; i < cards7.length; i++) {
+                    for (let j = i + 1; j < cards7.length; j++) {
+                      const five = cards7.filter((_, idx) => idx !== i && idx !== j);
+                      best = Math.max(best, evalPoker5(five));
+                    }
+                  }
+                  return best;
+                }
+                const p1Score = best5([...me.hand, ...st.community]);
+                const p2Score = best5([...opp.hand, ...st.community]);
+                const winner = p1Score >= p2Score ? me : opp;
+                st.log = `Шоудаун! Победил ${winner.name}`;
+                await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+                await payoutCardWinner(room, winner.id, winner.name);
+                return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+              }
+            } else {
+              st.turnId = opp.id;
+              st.log = `${me.name} сказал Чек`;
+            }
+          }
+        }
+        // --- ИГРА ДУРАК ---
+        if (room.game_type === "durak") {
+          const trumpSuit = st.trump.s;
+          const isAttacker = Number(st.attackerId) === Number(me.id);
+
+          if (move === "play") {
+            const idx = Number(cardIndex);
+            const card = me.hand[idx];
+            if (!card) return jsonResponse({ error: "Неверная карта" }, 400);
+
+            if (isAttacker) {
+              if (st.table.length > 0) {
+                const tableRanks = new Set();
+                st.table.forEach((pair) => {
+                  tableRanks.add(pair.attack.r);
+                  if (pair.defense) tableRanks.add(pair.defense.r);
+                });
+                if (!tableRanks.has(card.r)) {
+                  return jsonResponse({ error: "Можно подкинуть только карту такого же номинала" }, 400);
+                }
+              }
+              me.hand.splice(idx, 1);
+              st.table.push({ attack: card, defense: null });
+              st.turnId = opp.id;
+              st.log = `${me.name} походил ${card.r}${card.s}`;
+            } else {
+              const openPair = st.table.find((p) => !p.defense);
+              if (!openPair) return jsonResponse({ error: "Нечего бить" }, 400);
+              const atk = openPair.attack;
+              const beatsSameSuit = card.s === atk.s && card.r > atk.r;
+              const beatsTrump = card.s === trumpSuit && atk.s !== trumpSuit;
+              if (!beatsSameSuit && !beatsTrump) {
+                return jsonResponse({ error: "Эта карта не бьёт карту соперника" }, 400);
+              }
+              me.hand.splice(idx, 1);
+              openPair.defense = card;
+              st.turnId = opp.id;
+              st.log = `${me.name} отбился ${card.r}${card.s}`;
+            }
+          } else if (move === "bito" && isAttacker && st.table.length > 0 && st.table.every((p) => p.defense)) {
+            st.table = [];
+            while (me.hand.length < 6 && st.deck.length > 0) me.hand.push(st.deck.shift());
+            while (opp.hand.length < 6 && st.deck.length > 0) opp.hand.push(st.deck.shift());
+            st.attackerId = opp.id;
+            st.turnId = opp.id;
+            st.log = `Бито! Теперь атакует ${opp.name}`;
+          } else if (move === "take" && !isAttacker && st.table.length > 0) {
+            st.table.forEach((p) => {
+              me.hand.push(p.attack);
+              if (p.defense) me.hand.push(p.defense);
+            });
+            st.table = [];
+            while (opp.hand.length < 6 && st.deck.length > 0) opp.hand.push(st.deck.shift());
+            st.turnId = opp.id;
+            st.log = `${me.name} забрал карты. Снова ходит ${opp.name}`;
+          }
+
+          if (st.deck.length === 0 && (me.hand.length === 0 || opp.hand.length === 0)) {
+            const winner = me.hand.length === 0 ? me : opp;
+            st.log = `Победа! ${winner.name} вышел из игры!`;
+            await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+            await payoutCardWinner(room, winner.id, winner.name);
+            return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+          }
+        }
+
+        await env.DB.prepare("UPDATE card_rooms SET state_json = ?, updated_at = ? WHERE id = ?")
+          .bind(JSON.stringify(st), now, room.id)
+          .run();
+
+        return jsonResponse({
+          ok: true,
+          room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: "" },
+          state: sanitizeCardState(st, tgUser.id, false),
+          myId: tgUser.id
+        });
+      }
+    }
+
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("Not Found", { status: 404 });
+  }
+};
