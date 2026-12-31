@@ -503,7 +503,6 @@
   </script>
   <script>
 
-    };
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
     const initData = tg?.initData || "";
@@ -533,7 +532,7 @@
       return res.json();
     }
 
-    }
+    
 
     function updateBalancesUI() {
       $("coinsBalance").textContent = STATE.user.coins || 0;
