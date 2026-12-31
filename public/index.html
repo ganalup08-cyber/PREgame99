@@ -812,12 +812,11 @@
 
     $("btnShareRoomTg").onclick = () => {
       const prefix = STATE.activeRoomType === "race" ? "room_" : "card_";
-      const inviteUrl = `https://t.me{STATE.botUsername}?start=${prefix}${STATE.activeRoomId}`;
-      const text = STATE.activeRoomType === "race"
-        ? `🏎 Вызываю тебя на онлайн-заезд в PRE×GAME! Комната #${STATE.activeRoomId}`
-        : `🃏 Заходи за карточный стол #${STATE.activeRoomId} в PRE×GAME!`;
-      const share = `https://t.me{encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(text)}`;
-      tg ? tg.openTelegramLink(share) : window.open(share, "_blank");
+        const domain = ["https:/", "t.me"].join("/");
+      const inviteUrl = domain + "/" + STATE.botUsername + "?start=" + prefix + STATE.activeRoomId;
+      const share = domain + "/share/url?url=" + encodeURIComponent(inviteUrl) + "&text=" + encodeURIComponent(text);
+      const tgApp = window.Telegram?.WebApp;
+      tgApp ? tgApp.openTelegramLink(share) : window.open(share, "_blank");
     };
 
     $("btnStartMatchNow").onclick = async () => {
