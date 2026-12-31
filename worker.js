@@ -87,6 +87,9 @@ async function ensureSchema(db) {
   try {
     await db.prepare("ALTER TABLE users ADD COLUMN stars_balance INTEGER DEFAULT 0").run();
   } catch (e) {}
+    try { await db.prepare("ALTER TABLE mp_rooms ADD COLUMN currency TEXT DEFAULT 'coins'").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE mp_rooms ADD COLUMN bet INTEGER DEFAULT 0").run(); } catch (e) {}
+
 }
 
 async function verifyTelegramInitData(initData, botToken) {
