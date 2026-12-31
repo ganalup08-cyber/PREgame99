@@ -493,6 +493,39 @@ function moveLane(dir) {
   }
 }
 
+function resolveTrafficPush(t) {
+  const dx = t.x - race.player.x;
+  const dy = t.y - race.player.y;
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+
+  const hitW = (t.w + race.player.w) * 0.44;
+  const hitH = (t.h + race.player.h) * 0.44;
+
+  if (absDx >= hitW || absDy >= hitH) return false;
+
+  const overlapRatioX = (hitW - absDx) / hitW;
+  if (overlapRatioX > 0.58 && absDy > hitH * 0.45 && absDx < race.laneW * 0.32) {
+    return true;
+  }
+
+  const side = dx >= 0 ? 1 : -1;
+  const pushPower = 4.2 + race.speed * 0.25;
+  race.player.x -= side * pushPower * 0.3;
+  race.player.tilt = -side * 0.22;
+  t.vx = side * pushPower * 1.8;
+  t.x += t.vx;
+
+  if (!t.pushed) {
+    t.pushed = true;
+    race.score += Math.round(45 * race.combo * race.car.multiplier);
+    race.nitro = Math.min(100, race.nitro + 10);
+    tg?.HapticFeedback?.impactOccurred("medium");
+  }
+
+  return false;
+}
+
 function updateTraffic() {
   const progress = Math.min(1, race.distance / 8000);
   const targetSpeed = race.baseSpeed + progress * 7.5;
@@ -544,6 +577,8 @@ function updateTraffic() {
       speed: 2.0 + Math.min(4.5, race.distance / 1800) + Math.random() * 1.5,
       color: colors[Math.floor(Math.random() * colors.length)],
       carId: CAR_IDS[Math.floor(Math.random() * CAR_IDS.length)],
+      vx: 0,
+      pushed: false,
       passed: false
     });
     if (Math.random() < 0.5) {
@@ -567,9 +602,13 @@ function updateTraffic() {
 
   for (const t of race.traffic) {
     t.y += race.speed - t.speed;
-    drawRealCar(ctx, t.x, t.y, t.w, t.h, t.color, t.carId, 0, { showLights: true });
+    t.x += t.vx || 0;
+    t.vx *= 0.9;
+    t.x = Math.max(race.roadX + t.w * 0.5, Math.min(race.roadX + race.roadW - t.w * 0.5, t.x));
 
-    if (Math.abs(t.x - race.player.x) < (t.w + race.player.w) * 0.36 && Math.abs(t.y - race.player.y) < (t.h + race.player.h) * 0.42) {
+    drawRealCar(ctx, t.x, t.y, t.w, t.h, t.color, t.carId, (t.vx || 0) * 0.04, { showLights: true });
+
+    if (resolveTrafficPush(t)) {
       endRace();
       return;
     }
@@ -597,13 +636,11 @@ function updateTraffic() {
 
   updateHud();
 }
-
 function initDriftRace(car) {
   const parkedCars = [];
   const lights = [];
   const colors = ["#94a3b8", "#e2e8f0", "#f87171", "#60a5fa", "#fbbf24", "#a78bfa"];
 
-  // Большая парковка 4000x4000 с уменьшенными авто 22x46 и фонарными столбами
   for (let row = 0; row < 5; row++) {
     const py = 650 + row * 680;
     lights.push({ x: 1950, y: py - 150 });
@@ -666,95 +703,106 @@ function initDriftRace(car) {
     zones
   };
 }
+
 function updateDrift() {
   const p = race.player;
   const handling = (race.car.handling || 60) / 100;
-  const power = 0.085 + ((race.car.speed || 60) / 100) * 0.065;
-  const maxSpeed = 7.2 + ((race.car.speed || 60) / 100) * 3.8;
+  const enginePower = 0.14 + ((race.car.speed || 60) / 100) * 0.08;
+  const maxSpeed = 8.2 + ((race.car.speed || 60) / 100) * 3.8;
 
   const fx = Math.cos(p.angle);
   const fy = Math.sin(p.angle);
   const rx = -fy;
   const ry = fx;
 
-  let forwardSpeed = p.vx * fx + p.vy * fy;
-  let lateralSpeed = p.vx * rx + p.vy * ry;
-
   const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  const maxWheel = 0.65;
+  const maxWheel = 0.72;
   if (steerInput !== 0) {
-    p.wheelAngle += (steerInput * maxWheel - p.wheelAngle) * 0.12;
+    p.wheelAngle += (steerInput * maxWheel - p.wheelAngle) * 0.14;
   } else {
-    p.wheelAngle *= 0.88;
+    p.wheelAngle *= 0.85;
   }
 
-  if (p.wasGas && !keys.gas && forwardSpeed > 3.5) {
+  if (p.wasGas && !keys.gas && Math.hypot(p.vx, p.vy) > 3.5) {
     p.backfireTimer = 6;
   }
   p.wasGas = keys.gas;
   if (p.backfireTimer > 0) p.backfireTimer--;
 
   let braking = false;
+  const forwardVel = p.vx * fx + p.vy * fy;
+
   if (keys.gas) {
-    forwardSpeed += power;
+    p.vx += fx * enginePower;
+    p.vy += fy * enginePower;
   } else if (keys.brake) {
-    if (forwardSpeed > 0.25) {
-      forwardSpeed -= 0.24;
-      braking = true;
-    } else {
-      forwardSpeed = Math.max(-2.6, forwardSpeed - 0.09);
-      braking = true;
+    braking = true;
+    if (forwardVel > 0.35) {
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+    } else if (forwardVel > -2.6) {
+      p.vx -= fx * 0.09;
+      p.vy -= fy * 0.09;
     }
-  } else {
-    forwardSpeed *= 0.99;
   }
 
   if (keys.handbrake) {
     braking = true;
-    forwardSpeed *= 0.985;
+    p.vx *= 0.965;
+    p.vy *= 0.965;
   }
 
-  forwardSpeed = Math.max(-2.6, Math.min(maxSpeed, forwardSpeed));
+  // Трение качения в мировых координатах (сохраняет инерцию!)
+  p.vx *= 0.988;
+  p.vy *= 0.988;
 
-  const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 3.8);
-  const reverseSign = forwardSpeed >= -0.05 ? 1 : -1;
-  const baseTurn = p.wheelAngle * 0.036 * speedFactor * reverseSign;
+  const speed = Math.hypot(p.vx, p.vy);
+  if (speed > maxSpeed) {
+    p.vx *= maxSpeed / speed;
+    p.vy *= maxSpeed / speed;
+  }
 
-  const isDriftingInput = keys.handbrake || (keys.gas && Math.abs(p.wheelAngle) > 0.2 && forwardSpeed > 2.8);
-  const turnMult = isDriftingInput ? 1.24 : 0.95;
+  // Разворот корпуса: зависит от скорости и заноса, без эффекта спиннера
+  const speedRatio = Math.min(1, speed / 3.2);
+  const revSign = forwardVel >= -0.05 ? 1 : -1;
+  const baseTurn = p.wheelAngle * 0.044 * speedRatio * revSign;
 
-  p.angularVel += (baseTurn * turnMult - p.angularVel) * 0.11;
-  p.angularVel = Math.max(-0.048, Math.min(0.048, p.angularVel));
+  // Срыв в занос при газе в повороте или ручнике
+  const driftInitiate = keys.handbrake || (keys.gas && Math.abs(p.wheelAngle) > 0.22 && speed > 2.6);
+  const turnFactor = driftInitiate ? 1.38 : 0.92;
+
+  p.angularVel += (baseTurn * turnFactor - p.angularVel) * 0.12;
+  p.angularVel = Math.max(-0.055, Math.min(0.055, p.angularVel));
   p.angle += p.angularVel;
 
-  let lateralRetention = 0.915 + handling * 0.02;
-  if (keys.handbrake && Math.abs(forwardSpeed) > 1.8) {
-    lateralRetention = 0.978;
-  } else if (keys.gas && Math.abs(p.wheelAngle) > 0.15 && forwardSpeed > 2.6) {
-    lateralRetention = 0.968;
-  }
-
-  lateralSpeed *= lateralRetention;
-
+  // Боковое сцепление: низкое в заносе (машина летит боком по инерции!)
   const newFx = Math.cos(p.angle);
   const newFy = Math.sin(p.angle);
   const newRx = -newFy;
   const newRy = newFx;
 
-  p.vx = newFx * forwardSpeed + newRx * lateralSpeed;
-  p.vy = newFy * forwardSpeed + newRy * lateralSpeed;
+  const latVel = p.vx * newRx + p.vy * newRy;
+  let sideGrip = 0.085 + handling * 0.025; // обычное сцепление
+  if (keys.handbrake && speed > 1.8) sideGrip = 0.015; // глубокий срыв ручником
+  else if (keys.gas && Math.abs(p.wheelAngle) > 0.18 && speed > 2.5) sideGrip = 0.024; // дрифт под газом
+
+  // Гасим только малую часть бокового скольжения — остальное тащит машину боком
+  p.vx -= newRx * latVel * sideGrip;
+  p.vy -= newRy * latVel * sideGrip;
 
   p.x += p.vx;
   p.y += p.vy;
 
   const totalSpeed = Math.hypot(p.vx, p.vy);
-  p.slipAngle = totalSpeed > 1.4 ? Math.atan2(lateralSpeed, Math.abs(forwardSpeed) + 0.2) : 0;
+  const fwdNow = p.vx * newFx + p.vy * newFy;
+  const latNow = p.vx * newRx + p.vy * newRy;
+  p.slipAngle = totalSpeed > 1.5 ? Math.atan2(latNow, Math.abs(fwdNow) + 0.25) : 0;
 
   const pad = 160;
-  if (p.x < pad) { p.x = pad; p.vx *= -0.3; }
-  if (p.x > race.mapSize - pad) { p.x = race.mapSize - pad; p.vx *= -0.3; }
-  if (p.y < pad) { p.y = pad; p.vy *= -0.3; }
-  if (p.y > race.mapSize - pad) { p.y = race.mapSize - pad; p.vy *= -0.3; }
+  if (p.x < pad) { p.x = pad; p.vx *= -0.35; }
+  if (p.x > race.mapSize - pad) { p.x = race.mapSize - pad; p.vx *= -0.35; }
+  if (p.y < pad) { p.y = pad; p.vy *= -0.35; }
+  if (p.y > race.mapSize - pad) { p.y = race.mapSize - pad; p.vy *= -0.35; }
 
   for (const pc of race.parkedCars) {
     const dx = p.x - pc.x;
@@ -772,17 +820,18 @@ function updateDrift() {
       tg?.HapticFeedback?.impactOccurred("medium");
     }
   }
+
   const slipAbs = Math.abs(p.slipAngle);
-  if (slipAbs > 0.2 && totalSpeed > 2.2) {
-    race.driftBuffer += slipAbs * totalSpeed * 0.6;
+  if (slipAbs > 0.24 && totalSpeed > 2.2) {
+    race.driftBuffer += slipAbs * totalSpeed * 0.65;
     race.combo = Math.min(15, 1 + Math.floor(race.driftBuffer / 60));
     race.comboTimer = 120;
     race.score += Math.round(slipAbs * totalSpeed * 1.8 * race.combo * race.car.multiplier);
 
     const rearX = p.x - newFx * 15;
     const rearY = p.y - newFy * 15;
-    race.skidMarks.push({ x: rearX - newRx * 8, y: rearY - newRy * 8, alpha: 0.62 });
-    race.skidMarks.push({ x: rearX + newRx * 8, y: rearY + newRy * 8, alpha: 0.62 });
+    race.skidMarks.push({ x: rearX - newRx * 8, y: rearY - newRy * 8, alpha: 0.65 });
+    race.skidMarks.push({ x: rearX + newRx * 8, y: rearY + newRy * 8, alpha: 0.65 });
     if (race.skidMarks.length > 500) race.skidMarks.splice(0, 2);
 
     if (Math.random() < 0.8) {
@@ -803,7 +852,7 @@ function updateDrift() {
 
   race.zones.forEach((z) => {
     const d = Math.hypot(p.x - z.x, p.y - z.y);
-    if (d < z.r && slipAbs > 0.2) {
+    if (d < z.r && slipAbs > 0.24) {
       if (!z.active) {
         z.active = true;
         race.score += Math.round(450 * race.combo * race.car.multiplier);
