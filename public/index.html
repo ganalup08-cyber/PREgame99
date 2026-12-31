@@ -4,57 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
-      <script>
+  <script>
     (function(){
       var s = document.createElement('script');
       s.src = 'https://telegram.org' + '/js/telegram-web-app.js';
       document.head.appendChild(s);
     })();
   </script>
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #090d16; color: #f8fafc; min-height: 100vh; padding-bottom: 78px;
-      user-select: none; overflow-x: hidden;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f8fafc; min-height: 100vh; padding-bottom: 78px; user-select: none; overflow-x: hidden; }
     .hidden { display: none !important; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between;
-      align-items: center; padding: 12px 14px; background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(10px); border-bottom: 1px solid rgba(56, 189, 248, 0.25);
-    }
-    .logo { font-weight: 900; font-size: 17px; letter-spacing: 0.5px; color: #38bdf8; display: block; }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); }
+    .logo { font-weight: 900; font-size: 17px; color: #38bdf8; display: block; }
     .sub-greet { font-size: 11px; color: #94a3b8; }
     .balances { display: flex; align-items: center; gap: 6px; }
-    .bal-pill {
-      background: #1e293b; border: 1px solid #334155; border-radius: 20px;
-      padding: 5px 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px;
-    }
+    .bal-pill { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 5px 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
     .stars-pill { border-color: rgba(234, 179, 8, 0.5); color: #fde047; }
-    .mini-plus {
-      background: #eab308; color: #090d16; border: none; border-radius: 50%;
-      width: 19px; height: 19px; font-weight: 900; font-size: 14px; cursor: pointer;
-    }
-    .btn-withdraw {
-      background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; border-radius: 18px;
-      padding: 6px 10px; font-size: 14px; cursor: pointer;
-    }
+    .mini-plus { background: #eab308; color: #090d16; border: none; border-radius: 50%; width: 19px; height: 19px; font-weight: 900; font-size: 14px; cursor: pointer; }
+    .btn-withdraw { background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; border-radius: 18px; padding: 6px 10px; font-size: 14px; cursor: pointer; }
     .main-wrap { padding: 14px; max-width: 520px; margin: 0 auto; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .section-head h2 { font-size: 19px; }
-    .badge-live {
-      background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 800;
-    }
+    .badge-live { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; }
     .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .game-tile {
-      background: linear-gradient(160deg, #1e293b, #0f172a); border: 1px solid #334155;
-      border-radius: 16px; padding: 14px; cursor: pointer; transition: transform 0.12s;
-    }
+    .game-tile { background: linear-gradient(160deg, #1e293b, #0f172a); border: 1px solid #334155; border-radius: 16px; padding: 14px; cursor: pointer; }
     .game-tile:active { transform: scale(0.97); }
     .tile-race { border-color: rgba(56, 189, 248, 0.55); }
     .tile-durak { border-color: rgba(239, 68, 68, 0.5); }
@@ -65,392 +40,183 @@
     .tile-tag { background: rgba(255,255,255,0.1); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
     .game-tile h3 { font-size: 15px; margin-bottom: 4px; }
     .game-tile p { font-size: 11px; color: #94a3b8; line-height: 1.3; }
-    .btn-primary, .btn-secondary, .btn-online, .btn-danger, .btn-casino {
-      border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px;
-      font-weight: 800; cursor: pointer; text-align: center; display: inline-block; text-decoration: none;
-    }
+    .btn-primary, .btn-secondary, .btn-online, .btn-danger, .btn-casino { border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; display: inline-block; text-decoration: none; }
     .btn-primary { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
     .btn-secondary { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
     .btn-online { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; margin-top: 8px; }
     .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); margin-top: 8px; }
     .btn-casino { background: linear-gradient(135deg, #eab308, #f97316); color: #090d16; width: 100%; margin-top: 10px; }
     .full-w { width: 100%; }
-    .btn-back {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px;
-      padding: 8px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; cursor: pointer;
-    }
-    .ref-banner, .hero-card, .prizes-card, .card-box {
-      background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 15px; margin-bottom: 14px;
-    }
+    .btn-back { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
+    .ref-banner, .hero-card, .prizes-card, .card-box { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 15px; margin-bottom: 14px; }
     .ref-banner { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .ref-banner h4 { font-size: 14px; margin-bottom: 3px; }
-    .ref-banner p { font-size: 12px; color: #94a3b8; }
-    .hero-badge {
-      display: inline-block; background: rgba(249, 115, 22, 0.2); color: #fb923c;
-      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-bottom: 6px;
-    }
-    .hero-card h1 { font-size: 22px; margin-bottom: 6px; }
-    .hero-card p { font-size: 13px; color: #94a3b8; margin-bottom: 10px; }
-    .current-car-info { background: #1e293b; padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
-    .mult-tag { background: #22c55e; color: #052e16; padding: 2px 6px; border-radius: 6px; font-weight: 800; font-size: 11px; }
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .mode-btn {
-      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px;
-      color: #cbd5e1; font-weight: 700; font-size: 13px; cursor: pointer; text-align: left;
-    }
-    .mode-btn span { display: block; font-size: 11px; color: #94a3b8; font-weight: 400; margin-top: 2px; }
+    .mode-switch, .online-modes-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mode-btn, .mini-mode-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px; color: #cbd5e1; font-size: 13px; cursor: pointer; text-align: left; }
     .mode-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); color: #fff; }
-    .sub-title { font-size: 15px; margin: 12px 0 8px; color: #e2e8f0; }
-    .online-modes-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .mini-mode-card {
-      background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 12px; cursor: pointer;
-    }
-    .m-ico { font-size: 24px; margin-bottom: 4px; }
-    .mini-mode-card h4 { font-size: 14px; margin-bottom: 2px; }
-    .mini-mode-card p { font-size: 11px; color: #94a3b8; }
-    .garage-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    .car-card {
-      background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .car-card.selected { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.2); }
-    .car-preview-canvas { background: #090d16; border-radius: 10px; border: 1px solid #1e293b; }
-    .lb-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px;
-    }
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.86);
-      display: flex; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(6px);
-    }
-    .modal-card {
-      background: #0f172a; border: 1px solid #334155; border-radius: 18px;
-      padding: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-    }
+    .car-card, .lb-row, .room-item { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .car-card.selected { border-color: #38bdf8; }
+    .modal-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.88); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { background: #0f172a; border: 1px solid #334155; border-radius: 18px; padding: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .close-x { background: #1e293b; border: 1px solid #334155; color: #f8fafc; border-radius: 10px; width: 32px; height: 32px; font-weight: 700; cursor: pointer; }
-    .modal-desc { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
     .pill-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .pill-btn {
-      flex: 1; min-width: 70px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .pill-btn { flex: 1; min-width: 70px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .pill-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #fff; }
-    .fee-note { font-size: 11px; color: #fde047; margin-bottom: 10px; text-align: center; }
-    .servers-header { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; font-size: 13px; }
     .btn-mini { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px; padding: 5px 9px; font-size: 11px; cursor: pointer; }
-    .btn-mini.danger { border-color: #ef4444; color: #fca5a5; }
-    .room-item {
-      display: flex; justify-content: space-between; align-items: center; background: #1e293b;
-      padding: 10px; border-radius: 10px; margin-bottom: 6px; font-size: 12px;
-    }
     .topup-grid, .gifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .topup-pack, .gift-item {
-      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 6px;
-      color: #fde047; font-weight: 800; font-size: 14px; text-align: center; cursor: pointer;
-    }
+    .topup-pack, .gift-item { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 6px; color: #fde047; font-weight: 800; font-size: 14px; text-align: center; cursor: pointer; }
     .gift-item span { display: block; font-size: 28px; margin-bottom: 4px; }
     .fullscreen-game { position: fixed; inset: 0; z-index: 40; background: #090d16; display: flex; flex-direction: column; }
-    .table-topbar, .race-hud {
-      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
-      background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid #1e293b; z-index: 5;
-    }
+    .table-topbar, .race-hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid #1e293b; z-index: 5; }
     .pot-pill { background: rgba(234, 179, 8, 0.2); color: #fde047; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; }
     .opp-zone, .my-zone { padding: 10px 14px; }
-    .table-center {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle, #064e3b 0%, #022c22 100%); margin: 6px 12px; border-radius: 20px; border: 2px solid #065f46; padding: 10px;
-    }
+    .table-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #064e3b 0%, #022c22 100%); margin: 6px 12px; border-radius: 20px; border: 2px solid #065f46; padding: 10px; }
     .cards-row { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; min-height: 76px; }
-    .playing-card {
-      min-width: 50px; height: 72px; background: #fff; color: #0f172a; border-radius: 8px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 16px; box-shadow: 0 3px 8px rgba(0,0,0,0.4); cursor: pointer;
-    }
+    .playing-card { min-width: 50px; height: 72px; background: #fff; color: #0f172a; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; cursor: pointer; }
     .playing-card.red { color: #dc2626; }
-    .playing-card.back { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: 2px solid #93c5fd; }
+    .playing-card.back { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
     .card-controls { display: flex; gap: 8px; margin-top: 8px; }
     #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .race-controls {
-      position: absolute; bottom: 22px; left: 14px; right: 14px; display: flex;
-      justify-content: space-between; align-items: center; gap: 10px; z-index: 5;
-    }
-    .ctrl-btn {
-      background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(148, 163, 184, 0.4); color: #fff;
-      border-radius: 16px; padding: 18px 22px; font-size: 18px; font-weight: 900; backdrop-filter: blur(4px);
-    }
-    .ctrl-btn:active { background: rgba(56, 189, 248, 0.5); }
-    .nitro-btn { background: rgba(249, 115, 22, 0.75); border-color: #fb923c; font-size: 14px; }
-    .drift-pad { align-items: flex-end; }
+    .race-controls { position: absolute; bottom: 22px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 5; }
+    .ctrl-btn { background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(148, 163, 184, 0.4); color: #fff; border-radius: 16px; padding: 18px 22px; font-size: 18px; font-weight: 900; }
+    .nitro-btn { background: rgba(249, 115, 22, 0.75); font-size: 14px; }
     .steer-group, .pedals-group { display: flex; gap: 8px; }
     .pedal-gas { background: rgba(34, 197, 94, 0.7); padding: 24px 18px; font-size: 13px; }
     .pedal-brk { background: rgba(239, 68, 68, 0.7); padding: 20px 14px; font-size: 12px; }
     .pedal-hb { background: rgba(234, 179, 8, 0.7); padding: 16px 12px; font-size: 11px; }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex;
-      background: #0f172a; border-top: 1px solid #1e293b; padding: 8px 6px;
-    }
-    .nav-item {
-      flex: 1; background: none; border: none; color: #64748b; font-size: 12px; font-weight: 700; padding: 6px; cursor: pointer;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; background: #0f172a; border-top: 1px solid #1e293b; padding: 8px 6px; }
+    .nav-item { flex: 1; background: none; border: none; color: #64748b; font-size: 12px; font-weight: 700; padding: 6px; cursor: pointer; }
     .nav-item.active { color: #38bdf8; }
   </style>
 </head>
 <body>
   <div id="app">
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ БАЛАНСОВ -->
     <header class="topbar">
-      <div class="brand">
-        <span class="logo">PRE×GAME</span>
-        <span id="userGreeting" class="sub-greet">Загрузка...</span>
-      </div>
+      <div><span class="logo">PRE×GAME</span><span id="userGreeting" class="sub-greet">Загрузка...</span></div>
       <div class="balances">
-        <div class="bal-pill coins-pill">🪙 <span id="coinsBalance">0</span></div>
-        <div class="bal-pill stars-pill">
-          ⭐ <span id="starsBalance">0</span>
-          <button id="btnOpenTopup" class="mini-plus" title="Пополнить Stars">+</button>
-        </div>
-        <button id="btnOpenWithdraw" class="btn-withdraw" title="Вывод подарками">🎁</button>
+        <div class="bal-pill">🪙 <span id="coinsBalance">0</span></div>
+        <div class="bal-pill stars-pill">⭐ <span id="starsBalance">0</span><button id="btnOpenTopup" class="mini-plus">+</button></div>
+        <button id="btnOpenWithdraw" class="btn-withdraw">🎁</button>
       </div>
     </header>
 
-    <!-- ЭКРАН ПРОВЕРКИ ПОДПИСКИ -->
-    <section id="subGate" class="card-box hidden" style="margin: 14px;">
-      <div style="font-size: 38px; text-align: center; margin-bottom: 8px;">🔒</div>
-      <h2 style="text-align: center; margin-bottom: 6px;">Доступ к порталу</h2>
-      <p style="font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 12px;">
-        Подпишись на оба наших канала, чтобы открыть все игры и бесплатно забрать <b>BMW M5 F90 Comp</b> в гараж!
-      </p>
-      <div id="channelsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
+    <section id="subGate" class="card-box hidden" style="margin:14px;text-align:center;">
+      <div style="font-size:38px;margin-bottom:8px;">🔒</div>
+      <h2>Доступ к порталу</h2>
+      <p style="font-size:13px;color:#94a3b8;margin:8px 0 12px;">Подпишись на каналы, чтобы открыть все игры и забрать <b>BMW M5 F90 Comp</b>!</p>
+      <div id="channelsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
       <button id="btnCheckSub" class="btn-primary full-w">Проверить подписку</button>
     </section>
 
-    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
     <main id="mainContent" class="main-wrap">
-      <!-- ВКЛАДКА 1: ИГРОВОЙ ХАБ -->
       <div id="tabGames" class="tab-view active">
         <div id="hubScreen">
-          <div class="section-head">
-            <h2>🎮 Выбери игру</h2>
-            <span class="badge-live">ONLINE • STARS ⭐</span>
-          </div>
+          <div class="section-head"><h2>🎮 Выбери игру</h2><span class="badge-live">ONLINE • STARS ⭐</span></div>
           <div class="games-grid">
-            <div class="game-tile tile-race" data-open-game="race">
-              <div class="tile-top"><span class="tile-icon">🏎</span><span class="tile-tag">ХИТ</span></div>
-              <h3>Ночной Дрифт</h3>
-              <p>Трафик, FR Дрифт и Онлайн-битвы на тачках</p>
-            </div>
-            <div class="game-tile tile-durak" data-open-game="durak">
-              <div class="tile-top"><span class="tile-icon">🃏</span><span class="tile-tag">1 на 1</span></div>
-              <h3>Дурак</h3>
-              <p>Подкидной 36 карт • Бесплатно или на Stars ⭐</p>
-            </div>
-            <div class="game-tile tile-21" data-open-game="21">
-              <div class="tile-top"><span class="tile-icon">🂡</span><span class="tile-tag">БЫСТРО</span></div>
-              <h3>21 (Очко)</h3>
-              <p>Набери 21 без перебора • Ставки в 🪙 и ⭐</p>
-            </div>
-            <div class="game-tile tile-poker" data-open-game="poker">
-              <div class="tile-top"><span class="tile-icon">♠️</span><span class="tile-tag">VIP</span></div>
-              <h3>Покер Холдем</h3>
-              <p>Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐</p>
-            </div>
+            <div class="game-tile tile-race" data-open-game="race"><div class="tile-top"><span class="tile-icon">🏎</span><span class="tile-tag">ХИТ</span></div><h3>Ночной Дрифт</h3><p>Шашки с толчками, FR Дрифт и Онлайн-битвы</p></div>
+            <div class="game-tile tile-durak" data-open-game="durak"><div class="tile-top"><span class="tile-icon">🃏</span><span class="tile-tag">1 на 1</span></div><h3>Дурак</h3><p>Подкидной 36 карт • Бесплатно или на Stars ⭐</p></div>
+            <div class="game-tile tile-21" data-open-game="21"><div class="tile-top"><span class="tile-icon">🂡</span><span class="tile-tag">БЫСТРО</span></div><h3>21 (Очко)</h3><p>Набери 21 без перебора • Ставки в 🪙 и ⭐</p></div>
+            <div class="game-tile tile-poker" data-open-game="poker"><div class="tile-top"><span class="tile-icon">♠️</span><span class="tile-tag">VIP</span></div><h3>Покер Холдем</h3><p>Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐</p></div>
           </div>
-
           <div class="ref-banner">
-            <div>
-              <h4>🎁 Toyota Supra A80 бесплатно</h4>
-              <p>Пригласи 3 друзей (<span id="refCount">0</span>/3) + по 500 🪙 за каждого!</p>
-            </div>
+            <div><h4>🎁 Toyota Supra A80</h4><p style="font-size:12px;color:#94a3b8;">Пригласи 3 друзей (<span id="refCount">0</span>/3) + по 500 🪙!</p></div>
             <button id="btnInviteFriend" class="btn-secondary">Пригласить</button>
           </div>
         </div>
-        <!-- ПОДКЛАДКА ГОНОК (ПОСЛЕ КЛИКА НА ПЛИТКУ НОЧНОЙ ДРИФТ) -->
+
         <div id="raceHubScreen" class="hidden">
           <button id="btnBackToHub" class="btn-back">← Назад ко всем играм</button>
-
           <div class="hero-card">
-            <span class="hero-badge">🔥 ХИТ СЕЗОНА</span>
-            <h1>Ночной Дрифт: Трафик</h1>
-            <p>Обгоняй поток впритирку, наваливай боком или рубись с друзьями в онлайн-режимах!</p>
-            <div class="current-car-info">
-              Твоя тачка: <b id="activeCarName">Lada Priora Black</b> <span id="activeCarMult" class="mult-tag">x1.0</span>
+            <span class="badge-live" style="margin-bottom:6px;display:inline-block;">🔥 ХИТ СЕЗОНА</span>
+            <h1 style="font-size:21px;margin-bottom:6px;">Ночной Дрифт: Трафик</h1>
+            <p style="font-size:13px;color:#94a3b8;margin-bottom:10px;">Толкай поток боком в шашках, наваливай на парковке или рубись с друзьями!</p>
+            <div style="background:#1e293b;padding:8px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;">
+              Тачка: <b id="activeCarName">Lada Priora Black</b> <span id="activeCarMult" class="badge-live">x1.0</span>
             </div>
-
             <div class="mode-switch">
-              <button class="mode-btn active" data-race-mode="traffic">🚦 Шашки / Трафик<span>Обгоны + пуш</span></button>
-              <button class="mode-btn" data-race-mode="drift">🌀 FR Дрифт<span>Педали + Парковка</span></button>
+              <button class="mode-btn active" data-race-mode="traffic"><b>🚦 Шашки / Трафик</b><br><span style="font-size:11px;color:#94a3b8;">Обгоны + толчки</span></button>
+              <button class="mode-btn" data-race-mode="drift"><b>🌀 FR Дрифт</b><br><span style="font-size:11px;color:#94a3b8;">Большая парковка</span></button>
             </div>
-
             <button id="btnStartSoloRace" class="btn-primary full-w">▶ ВЫЕХАТЬ НА ТРАССУ</button>
             <button id="btnOpenRaceLobby" class="btn-online full-w">👥 ИГРАТЬ С ДРУЗЬЯМИ (ONLINE)</button>
           </div>
-
-          <h3 class="sub-title">Онлайн-режимы для компании</h3>
           <div class="online-modes-row">
-            <div class="mini-mode-card" data-quick-mp="koth">
-              <div class="m-ico">👑</div>
-              <h4>Царь горы</h4>
-              <p>Удержи зону захвата дольше всех</p>
-            </div>
-            <div class="mini-mode-card" data-quick-mp="sumo">
-              <div class="m-ico">💥</div>
-              <h4>Толкучки / Сумо</h4>
-              <p>Выбей друзей с крыши на авто</p>
-            </div>
+            <div class="mini-mode-card" data-quick-mp="koth"><div style="font-size:22px;">👑</div><b>Царь горы</b><p style="font-size:11px;color:#94a3b8;">Удержи зону захвата</p></div>
+            <div class="mini-mode-card" data-quick-mp="sumo"><div style="font-size:22px;">💥</div><b>Толкучки</b><p style="font-size:11px;color:#94a3b8;">Выбей друзей с арены</p></div>
           </div>
         </div>
       </div>
 
-      <!-- ВКЛАДКА 2: ГАРАЖ -->
-      <div id="tabGarage" class="tab-view">
-        <div class="section-head">
-          <h2>🏎 Гараж</h2>
-          <span style="font-size:12px; color:#94a3b8;">Детализированные авто и множители</span>
-        </div>
-        <div id="garageGrid" class="garage-grid"></div>
-      </div>
+      <div id="tabGarage" class="tab-view"><div class="section-head"><h2>🏎 Гараж</h2></div><div id="garageGrid"></div></div>
 
-      <!-- ВКЛАДКА 3: ТОП И ПРИЗЫ -->
       <div id="tabLeaderboard" class="tab-view">
         <div class="prizes-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-weight:800; color:#fde047;">🏆 ПРИЗЫ НЕДЕЛИ</span>
-            <span class="badge-live">Фонд: 260 ⭐ + Кейсы</span>
-          </div>
-          <div style="font-size:13px; line-height:1.6;">
-            <div>🥇 1 место — <b>150 ⭐</b></div>
-            <div>🥈 2 место — <b>75 ⭐</b></div>
-            <div>🥉 3 место — <b>35 ⭐</b></div>
-          </div>
-          <a id="casinoLink" href="https://t.me" target="_blank" class="btn-casino">🎰 Забрать бесплатный сундук в P.R.E Casino</a>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="color:#fde047;">🏆 ПРИЗЫ НЕДЕЛИ</b><span class="badge-live">260 ⭐</span></div>
+          <div style="font-size:13px;line-height:1.6;">🥇 1 место — <b>150 ⭐</b> • 🥈 2 — <b>75 ⭐</b> • 🥉 3 — <b>35 ⭐</b></div>
+          <a id="casinoLink" href="https://t.me" target="_blank" class="btn-casino">🎰 Сундук в P.R.E Casino</a>
         </div>
-
-        <h3 class="sub-title">Топ-50 гонщиков (Live)</h3>
-        <div id="leaderboardList">Загрузка таблицы лидеров...</div>
+        <div id="leaderboardList">Загрузка...</div>
       </div>
     </main>
-    <!-- МОДАЛКА 1: ЛОББИ (СОЗДАТЬ КОМНАТУ / ОТКРЫТЫЕ СЕРВЕРА) -->
-    <div id="lobbyModal" class="modal-overlay hidden">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h2 id="lobbyTitle">🌐 Играть с друзьями</h2>
-          <button id="btnCloseLobby" class="close-x">✕</button>
-        </div>
-        <p class="modal-desc">Создай комнату и позови друга или зайди в открытое лобби:</p>
 
-        <div id="raceSubModes" class="pill-group">
-          <button class="pill-btn active" data-mp-mode="koth">👑 Царь горы</button>
-          <button class="pill-btn" data-mp-mode="sumo">💥 Толкучки</button>
-          <button class="pill-btn" data-mp-mode="drag">🏁 Гонка 2.5км</button>
-        </div>
-
-        <div class="pill-group" id="currencyGroup">
-          <button class="pill-btn active" data-cur="free">🆓 Бесплатно</button>
-          <button class="pill-btn" data-cur="coins">🪙 Монеты</button>
-          <button class="pill-btn" data-cur="stars">⭐ Stars</button>
-        </div>
-
-        <div id="betAmountGroup" class="pill-group hidden">
-          <button class="pill-btn active" data-bet="25">25</button>
-          <button class="pill-btn" data-bet="50">50</button>
-          <button class="pill-btn" data-bet="100">100</button>
-          <button class="pill-btn" data-bet="250">250</button>
-        </div>
-        <div id="feeNotice" class="fee-note hidden">Комиссия клуба 10% с банка Stars ⭐</div>
-
-        <button id="btnCreateRoom" class="btn-primary full-w">➕ Создать комнату</button>
-
-        <div class="servers-header">
-          <b>Открытые сервера:</b>
-          <button id="btnRefreshRooms" class="btn-mini">🔄 Обновить</button>
-        </div>
-        <div id="openRoomsList">Поиск активных комнат...</div>
+    <div id="lobbyModal" class="modal-overlay hidden"><div class="modal-card">
+      <div class="modal-head"><h2 id="lobbyTitle">🌐 Лобби</h2><button id="btnCloseLobby" class="close-x">✕</button></div>
+      <div id="raceSubModes" class="pill-group">
+        <button class="pill-btn active" data-mp-mode="koth">👑 Царь горы</button>
+        <button class="pill-btn" data-mp-mode="sumo">💥 Толкучки</button>
+        <button class="pill-btn" data-mp-mode="drag">🏁 Гонка</button>
       </div>
-    </div>
-
-    <!-- МОДАЛКА 2: КОМНАТА ОЖИДАНИЯ -->
-    <div id="waitingModal" class="modal-overlay hidden">
-      <div class="modal-card" style="text-align:center;">
-        <div id="waitIcon" style="font-size:36px; margin-bottom:6px;">🏎</div>
-        <h2>Комната #<span id="waitRoomId">0000</span></h2>
-        <p id="waitRoomInfo" class="modal-desc">Ожидание игроков...</p>
-        <div id="waitPlayersList" style="margin-bottom:12px; font-size:13px;"></div>
-        <button id="btnShareRoomTg" class="btn-secondary full-w">📩 Позвать друга в Telegram</button>
-        <button id="btnStartMatchNow" class="btn-primary full-w hidden" style="margin-top:8px;">▶ НАЧАТЬ МАТЧ</button>
-        <button id="btnLeaveRoom" class="btn-danger full-w">Покинуть комнату</button>
+      <div class="pill-group">
+        <button class="pill-btn active" data-cur="free">🆓 Бесплатно</button>
+        <button class="pill-btn" data-cur="coins">🪙 Монеты</button>
+        <button class="pill-btn" data-cur="stars">⭐ Stars</button>
       </div>
-    </div>
-
-    <!-- МОДАЛКА 3: ПОПОЛНЕНИЕ STARS -->
-    <div id="topupModal" class="modal-overlay hidden">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h2>⭐ Пополнить Stars</h2>
-          <button id="btnCloseTopup" class="close-x">✕</button>
-        </div>
-        <p class="modal-desc">Пополни игровой счёт в Telegram Stars для онлайн-ставок:</p>
-        <div class="topup-grid">
-          <button class="topup-pack" data-topup="25">⭐ 25</button>
-          <button class="topup-pack" data-topup="50">⭐ 50</button>
-          <button class="topup-pack" data-topup="100">⭐ 100</button>
-          <button class="topup-pack" data-topup="250">⭐ 250</button>
-          <button class="topup-pack" data-topup="500">⭐ 500</button>
-          <button class="topup-pack" data-topup="1000">⭐ 1000</button>
-        </div>
+      <div id="betAmountGroup" class="pill-group hidden">
+        <button class="pill-btn active" data-bet="25">25</button><button class="pill-btn" data-bet="50">50</button>
+        <button class="pill-btn" data-bet="100">100</button><button class="pill-btn" data-bet="250">250</button>
       </div>
-    </div>
+      <div id="feeNotice" class="hidden" style="font-size:11px;color:#fde047;text-align:center;margin-bottom:8px;">Комиссия клуба 10% с банка Stars ⭐</div>
+      <button id="btnCreateRoom" class="btn-primary full-w">➕ Создать комнату</button>
+      <div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-size:13px;"><b>Открытые сервера:</b><button id="btnRefreshRooms" class="btn-mini">🔄</button></div>
+      <div id="openRoomsList">Поиск...</div>
+    </div></div>
 
-    <!-- МОДАЛКА 4: ВЫВОД ЗВЁЗД ПОДАРКАМИ TELEGRAM -->
-    <div id="withdrawModal" class="modal-overlay hidden">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h2>🎁 Вывод подарками</h2>
-          <button id="btnCloseWithdraw" class="close-x">✕</button>
-        </div>
-        <p class="modal-desc">Мгновенная отправка подарка без холда. Баланс: <b id="withdrawStarsBal">0</b> ⭐</p>
-        <div id="giftsGrid" class="gifts-grid">Загрузка подарков...</div>
+    <div id="waitingModal" class="modal-overlay hidden"><div class="modal-card" style="text-align:center;">
+      <div id="waitIcon" style="font-size:36px;">🏎</div>
+      <h2>Комната #<span id="waitRoomId">0000</span></h2>
+      <p id="waitRoomInfo" style="font-size:13px;color:#94a3b8;margin:6px 0 10px;"></p>
+      <div id="waitPlayersList" style="margin-bottom:12px;font-size:13px;"></div>
+      <button id="btnShareRoomTg" class="btn-secondary full-w">📩 Позвать друга в Telegram</button>
+      <button id="btnStartMatchNow" class="btn-primary full-w hidden" style="margin-top:8px;">▶ НАЧАТЬ МАТЧ</button>
+      <button id="btnLeaveRoom" class="btn-danger full-w">Покинуть</button>
+    </div></div>
+
+    <div id="topupModal" class="modal-overlay hidden"><div class="modal-card">
+      <div class="modal-head"><h2>⭐ Пополнить Stars</h2><button id="btnCloseTopup" class="close-x">✕</button></div>
+      <div class="topup-grid">
+        <button class="topup-pack" data-topup="25">⭐ 25</button><button class="topup-pack" data-topup="50">⭐ 50</button>
+        <button class="topup-pack" data-topup="100">⭐ 100</button><button class="topup-pack" data-topup="250">⭐ 250</button>
+        <button class="topup-pack" data-topup="500">⭐ 500</button><button class="topup-pack" data-topup="1000">⭐ 1000</button>
       </div>
-    </div>
+    </div></div>
 
-    <!-- ЭКРАН 5: КАРТОЧНЫЙ СТОЛ -->
+    <div id="withdrawModal" class="modal-overlay hidden"><div class="modal-card">
+      <div class="modal-head"><h2>🎁 Вывод подарками</h2><button id="btnCloseWithdraw" class="close-x">✕</button></div>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Мгновенная отправка без холда. Баланс: <b id="withdrawStarsBal">0</b> ⭐</p>
+      <div id="giftsGrid" class="gifts-grid">Загрузка...</div>
+    </div></div>
+
     <div id="cardTableScreen" class="fullscreen-game hidden">
-      <div class="table-topbar">
-        <span id="cardRoomTitle" style="font-weight:800;">🃏 Стол #0000</span>
-        <span id="cardPotBadge" class="pot-pill">Банк: 0 ⭐</span>
-        <button id="btnCardSurrender" class="btn-mini danger">🏳️ Сдаться</button>
-      </div>
-      <div class="opp-zone">
-        <div style="display:flex; justify-content:space-between; font-size:13px;">
-          <b id="oppName">Соперник</b><span id="oppInfo" style="color:#94a3b8;">Карт: 6</span>
-        </div>
-        <div id="oppHandCards" class="cards-row"></div>
-      </div>
-      <div class="table-center">
-        <div style="font-size:12px; color:#a7f3d0; margin-bottom:8px;">
-          <span id="trumpBadge">Козырь: ♠</span> • <span id="deckCountBadge">Колода: 24</span>
-        </div>
-        <div id="tableBoardCards" class="cards-row" style="justify-content:center;"></div>
-        <div id="cardStatusLog" style="font-size:13px; font-weight:700; margin-top:8px; text-align:center;">Ожидание хода...</div>
-      </div>
-      <div class="my-zone">
-        <div style="display:flex; justify-content:space-between; font-size:13px;">
-          <b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span>
-        </div>
-        <div id="myHandCards" class="cards-row"></div>
-        <div id="cardActionBtns" class="card-controls"></div>
-      </div>
+      <div class="table-topbar"><b id="cardRoomTitle">🃏 Стол</b><span id="cardPotBadge" class="pot-pill">Банк: 0</span><button id="btnCardSurrender" class="btn-mini">🏳️ Сдаться</button></div>
+      <div class="opp-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="oppName">Соперник</b><span id="oppInfo">Карт: 6</span></div><div id="oppHandCards" class="cards-row"></div></div>
+      <div class="table-center"><div style="font-size:12px;color:#a7f3d0;margin-bottom:6px;"><span id="trumpBadge"></span> • <span id="deckCountBadge"></span></div><div id="tableBoardCards" class="cards-row" style="justify-content:center;"></div><div id="cardStatusLog" style="font-size:13px;font-weight:700;margin-top:8px;"></div></div>
+      <div class="my-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span></div><div id="myHandCards" class="cards-row"></div><div id="cardActionBtns" class="card-controls"></div></div>
     </div>
 
-    <!-- ЭКРАН 6: ИГРОВОЙ ЭКРАН ГОНОК -->
     <div id="raceScreen" class="fullscreen-game hidden">
       <canvas id="gameCanvas"></canvas>
       <div class="race-hud">
-        <div style="display:flex; gap:12px; font-size:13px;">
-          <div>ОЧКИ: <b id="hudScore">0</b></div>
-          <div>КОМБО: <b id="hudCombo">x1</b></div>
-          <div>🪙 <b id="hudCoins">0</b></div>
-        </div>
+        <div style="display:flex;gap:12px;font-size:13px;"><div>ОЧКИ: <b id="hudScore">0</b></div><div>КОМБО: <b id="hudCombo">x1</b></div><div>🪙 <b id="hudCoins">0</b></div></div>
         <span id="hudModeLabel" class="badge-live">ТРАФИК</span>
         <button id="btnExitRace" class="close-x">✕</button>
       </div>
@@ -459,7 +225,7 @@
         <button id="btnNitro" class="ctrl-btn nitro-btn">🔥 НИТРО</button>
         <button id="btnRight" class="ctrl-btn">▶</button>
       </div>
-      <div id="driftControls" class="race-controls drift-pad hidden">
+      <div id="driftControls" class="race-controls" style="align-items:flex-end;">
         <div class="steer-group">
           <button id="btnDriftLeft" class="ctrl-btn">◀</button>
           <button id="btnDriftRight" class="ctrl-btn">▶</button>
@@ -472,60 +238,46 @@
       </div>
     </div>
 
-    <!-- МОДАЛКА 5: ФИНИШ / ПОБЕДА -->
     <div id="finishModal" class="modal-overlay hidden">
       <div class="modal-card" style="text-align:center;">
-        <div id="finishEmoji" style="font-size:44px; margin-bottom:6px;">🏆</div>
-        <h2 id="finishTitle">Матч завершён!</h2>
-        <p id="finishWinnerText" class="modal-desc">Победитель: Игрок</p>
-        <div id="soloStatsBox" class="hidden" style="background:#1e293b; padding:12px; border-radius:12px; margin-bottom:12px; font-size:13px;">
-          <div>Очки заезда: <b id="finScore">0</b></div>
-          <div>Дистанция: <b id="finDist">0 м</b></div>
-          <div>Собрано монет: <b id="finCoins">0</b> 🪙</div>
-          <p style="font-size:12px; color:#fde047; margin:8px 0;">Рискнёшь удвоить монеты заезда (50/50)?</p>
-          <button id="btnDoubleCoins" class="btn-secondary full-w">🎲 Удвоить x2</button>
+        <div style="font-size:44px;">🏆</div>
+        <h2 id="finishTitle">Финиш!</h2>
+        <p id="finishWinnerText" style="font-size:13px;color:#94a3b8;margin:6px 0 10px;"></p>
+        <div id="soloStatsBox" class="hidden" style="background:#1e293b;padding:12px;border-radius:12px;margin-bottom:12px;font-size:13px;">
+          <div>Очки: <b id="finScore">0</b> • Дистанция: <b id="finDist">0 м</b> • Монеты: <b id="finCoins">0</b> 🪙</div>
+          <button id="btnDoubleCoins" class="btn-secondary full-w" style="margin-top:8px;">🎲 Удвоить x2</button>
         </div>
-        <button id="btnFinishClaim" class="btn-primary full-w">В главное меню</button>
+        <button id="btnFinishClaim" class="btn-primary full-w">Продолжить</button>
       </div>
     </div>
 
-    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="tabGames">🎮 Игры</button>
       <button class="nav-item" data-tab="tabGarage">🏎 Гараж</button>
       <button class="nav-item" data-tab="tabLeaderboard">🏆 Топ и Призы</button>
     </nav>
   </div>
-    <script>
-    window.onerror = function(msg, url, line) {
-      alert("Ошибка на строке " + line + ": " + msg);
-    };
-  </script>
   <script>
-
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-    const initData = tg?.initData || "";
-    const urlParams = new URLSearchParams(window.location.search);
+    const $ = (id) => document.getElementById(id);
+    const DOMAIN_TG = ["https:/", "t.me"].join("/");
 
     let STATE = {
       user: { coins: 0, stars_balance: 0, selected_car: "priora", referrals_count: 0 },
       ownedCars: ["priora"],
-      carsCatalog: [],
-      botUsername: "",
-      refLink: "",
-      raceMode: "traffic",
-      lobbyGame: "race",
-      mpSubMode: "koth",
-      lobbyCur: "free",
-      lobbyBet: 25,
-      activeRoomId: null,
-      activeRoomType: null,
-      pollTimer: null
-    };    const $ = (id) => document.getElementById(id);
+      carsCatalog: [
+        { id: "priora", name: "Lada Priora Black", class: "Street", color: "#1e293b", speed: 68, handling: 72, multiplier: 1.0, unlockType: "free", price: 0 },
+        { id: "m5f90", name: "BMW M5 F90 Comp", class: "Sport+", color: "#2563eb", speed: 86, handling: 84, multiplier: 1.3, unlockType: "sub", price: 0 },
+        { id: "supra", name: "Toyota Supra A80", class: "Drift King", color: "#f97316", speed: 84, handling: 92, multiplier: 1.4, unlockType: "ref", price: 0 },
+        { id: "gtr35", name: "Nissan GT-R R35", class: "Super", color: "#e2e8f0", speed: 92, handling: 88, multiplier: 1.6, unlockType: "coins", price: 2500 },
+        { id: "porsche", name: "Porsche 911 GT3 RS", class: "Track", color: "#22c55e", speed: 95, handling: 96, multiplier: 1.8, unlockType: "coins", price: 5000 },
+        { id: "huracan", name: "Lamborghini Huracan", class: "Hyper", color: "#eab308", speed: 99, handling: 94, multiplier: 2.2, unlockType: "stars", price: 150 }
+      ],
+      botUsername: "", refLink: "", raceMode: "traffic", lobbyGame: "race",
+      mpSubMode: "koth", lobbyCur: "free", lobbyBet: 25, activeRoomId: null, activeRoomType: null, pollTimer: null
+    };
 
     async function api(path, body = null) {
-      const liveInit = window.Telegram?.WebApp?.initData || initData || "";
+      const liveInit = window.Telegram?.WebApp?.initData || "";
       const opts = body
         ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: liveInit, ...body }) }
         : { method: "GET" };
@@ -533,31 +285,29 @@
       return res.json();
     }
 
-    
-
     function updateBalancesUI() {
       $("coinsBalance").textContent = STATE.user.coins || 0;
       $("starsBalance").textContent = STATE.user.stars_balance || 0;
       $("withdrawStarsBal").textContent = STATE.user.stars_balance || 0;
       $("refCount").textContent = STATE.user.referrals_count || 0;
-      const car = STATE.carsCatalog.find((c) => c.id === STATE.user.selected_car) || { name: "Lada Priora Black", multiplier: 1.0 };
+      const car = STATE.carsCatalog.find((c) => c.id === STATE.user.selected_car) || STATE.carsCatalog[0];
       $("activeCarName").textContent = car.name;
       $("activeCarMult").textContent = "x" + car.multiplier;
     }
 
     async function initApp() {
-      const startParam = tg?.initDataUnsafe?.start_param || "";
+      const tgApp = window.Telegram?.WebApp;
+      const startParam = tgApp?.initDataUnsafe?.start_param || "";
+      const urlParams = new URLSearchParams(window.location.search);
       const refId = startParam.startsWith("ref_") ? startParam.replace("ref_", "") : null;
-      const data = await api("/api/init", { refId });
 
-      if (data.error) {
-        $("userGreeting").textContent = "Открой через Telegram";
-        return;
-      }
+      renderGarage();
+      const data = await api("/api/init", { refId });
+      if (data.error) { $("userGreeting").textContent = "Гость (открой в TG)"; return; }
 
       STATE.user = data.user;
       STATE.ownedCars = data.ownedCars || ["priora"];
-      STATE.carsCatalog = data.carsCatalog || [];
+      if (data.carsCatalog?.length) STATE.carsCatalog = data.carsCatalog;
       STATE.botUsername = data.botUsername || "";
       STATE.refLink = data.refLink || "";
       if (data.casinoUrl) $("casinoLink").href = data.casinoUrl;
@@ -578,7 +328,6 @@
         $("mainContent").classList.remove("hidden");
       }
 
-      // Автоматический вход по ссылке-приглашению в комнату
       const roomParam = urlParams.get("room") || (startParam.startsWith("room_") ? startParam.replace("room_", "") : null);
       const cardParam = urlParams.get("card") || (startParam.startsWith("card_") ? startParam.replace("card_", "") : null);
       if (roomParam) joinRaceRoom(roomParam);
@@ -586,59 +335,42 @@
     }
 
     $("btnCheckSub").onclick = () => initApp();
-    
     $("btnInviteFriend").onclick = () => {
-      const domain = ["https:/", "t.me"].join("/");
-      const link = STATE.refLink || (domain + "/" + STATE.botUsername);
-      const shareUrl = domain + "/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Го в PRE×GAME! Гонки, Дурак, 21 и Покер на Stars ⭐");
+      const link = STATE.refLink || (DOMAIN_TG + "/" + STATE.botUsername);
+      const share = DOMAIN_TG + "/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Го в PRE×GAME! Гонки, Дурак, 21 и Покер на Stars ⭐");
       const tgApp = window.Telegram?.WebApp;
-      tgApp ? tgApp.openTelegramLink(shareUrl) : window.open(shareUrl, "_blank");
+      tgApp ? tgApp.openTelegramLink(share) : window.open(share, "_blank");
     };
-    // Нижняя навигация
+
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
         btn.classList.add("active");
         $(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "tabGarage") renderGarage();
         if (btn.dataset.tab === "tabLeaderboard") loadLeaderboard();
       };
     });
 
-    // Переключение на главном экране (Хаб -> Гонки или Карты)
     document.querySelectorAll(".game-tile").forEach((tile) => {
       tile.onclick = () => {
         const g = tile.dataset.openGame;
-        if (g === "race") {
-          $("hubScreen").classList.add("hidden");
-          $("raceHubScreen").classList.remove("hidden");
-        } else {
-          openLobbyModal(g);
-        }
+        if (g === "race") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.remove("hidden"); }
+        else openLobbyModal(g);
       };
     });
-
-    $("btnBackToHub").onclick = () => {
-      $("raceHubScreen").classList.add("hidden");
-      $("hubScreen").classList.remove("hidden");
-    };
-
+    $("btnBackToHub").onclick = () => { $("raceHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
     // === ПОПОЛНЕНИЕ STARS И ВЫВОД ПОДАРКАМИ ===
     $("btnOpenTopup").onclick = () => $("topupModal").classList.remove("hidden");
     $("btnCloseTopup").onclick = () => $("topupModal").classList.add("hidden");
-
     document.querySelectorAll(".topup-pack").forEach((btn) => {
       btn.onclick = async () => {
-        const amount = Number(btn.dataset.topup);
-        const res = await api("/api/stars/topup", { amount });
+        const res = await api("/api/stars/topup", { amount: Number(btn.dataset.topup) });
         if (res.error) return alert(res.error);
-        if (tg && res.invoiceUrl) {
-          tg.openInvoice(res.invoiceUrl, (status) => {
-            if (status === "paid") {
-              $("topupModal").classList.add("hidden");
-              setTimeout(initApp, 1000);
-            }
-          });
+        const tgApp = window.Telegram?.WebApp;
+        if (tgApp && res.invoiceUrl) {
+          tgApp.openInvoice(res.invoiceUrl, (st) => { if (st === "paid") { $("topupModal").classList.add("hidden"); setTimeout(initApp, 1000); } });
         }
       };
     });
@@ -647,23 +379,12 @@
       $("withdrawModal").classList.remove("hidden");
       $("giftsGrid").innerHTML = "Загрузка подарков...";
       const res = await api("/api/gifts/list");
-      if (!res.ok) {
-        $("giftsGrid").innerHTML = `<p style="grid-column:1/-1; font-size:12px; color:#fca5a5;">${res.error || "Ошибка"}</p>`;
-        return;
-      }
-      $("giftsGrid").innerHTML = res.gifts.map((g) => `
-        <div class="gift-item" onclick="withdrawGift('${g.id}', ${g.star_count})">
-          <span>${g.emoji}</span>
-          <div>⭐ ${g.star_count}</div>
-        </div>
-      `).join("");
+      if (!res.ok) { $("giftsGrid").innerHTML = `<p style="grid-column:1/-1;font-size:12px;color:#fca5a5;">${res.error || "Ошибка"}</p>`; return; }
+      $("giftsGrid").innerHTML = res.gifts.map((g) => `<div class="gift-item" onclick="withdrawGift('${g.id}', ${g.star_count})"><span>${g.emoji}</span><div>⭐ ${g.star_count}</div></div>`).join("");
     };
     $("btnCloseWithdraw").onclick = () => $("withdrawModal").classList.add("hidden");
-
     window.withdrawGift = async (giftId, starCost) => {
-      if ((STATE.user.stars_balance || 0) < starCost) {
-        return alert(`Недостаточно Stars ⭐ (нужно ${starCost} ⭐)`);
-      }
+      if ((STATE.user.stars_balance || 0) < starCost) return alert(`Нужно ${starCost} ⭐`);
       if (!confirm(`Обменять ${starCost} ⭐ на подарок Telegram?`)) return;
       const res = await api("/api/gifts/withdraw", { giftId, starCost });
       if (res.error) return alert(res.error);
@@ -673,102 +394,57 @@
       alert("🎁 Подарок отправлен тебе в Telegram!");
     };
 
-    // === УНИВЕРСАЛЬНОЕ ЛОББИ (ГОНКИ И КАРТЫ) ===
-    const GAME_TITLES = { race: "🏎 Онлайн-гонки", durak: "🃏 Дурак (36 карт)", "21": "🂡 21 (Блэкджек)", poker: "♠️ Покер Холдем" };
-
-    function openLobbyModal(gameType) {
-      STATE.lobbyGame = gameType;
-      $("lobbyTitle").textContent = GAME_TITLES[gameType] || "🌐 Играть с друзьями";
-      $("raceSubModes").classList.toggle("hidden", gameType !== "race");
+    // === ЛОББИ И КОМНАТЫ ===
+    const GAME_TITLES = { race: "🏎 Онлайн-гонки", durak: "🃏 Дурак", "21": "🂡 21 (Очко)", poker: "♠️ Покер Холдем" };
+    function openLobbyModal(g) {
+      STATE.lobbyGame = g;
+      $("lobbyTitle").textContent = GAME_TITLES[g] || "🌐 Лобби";
+      $("raceSubModes").classList.toggle("hidden", g !== "race");
       $("lobbyModal").classList.remove("hidden");
       refreshOpenRooms();
     }
-
     $("btnOpenRaceLobby").onclick = () => openLobbyModal("race");
     $("btnCloseLobby").onclick = () => $("lobbyModal").classList.add("hidden");
     document.querySelectorAll(".mini-mode-card").forEach((c) => {
-      c.onclick = () => {
-        STATE.mpSubMode = c.dataset.quickMp;
-        document.querySelectorAll("[data-mp-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mpMode === STATE.mpSubMode));
-        openLobbyModal("race");
-      };
+      c.onclick = () => { STATE.mpSubMode = c.dataset.quickMp; openLobbyModal("race"); };
     });
-
-    document.querySelectorAll("[data-mp-mode]").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-mp-mode]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        STATE.mpSubMode = btn.dataset.mpMode;
-      };
+    document.querySelectorAll("[data-mp-mode]").forEach((b) => {
+      b.onclick = () => { document.querySelectorAll("[data-mp-mode]").forEach((x) => x.classList.remove("active")); b.classList.add("active"); STATE.mpSubMode = b.dataset.mpMode; };
     });
-
-    document.querySelectorAll("[data-cur]").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-cur]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        STATE.lobbyCur = btn.dataset.cur;
-        const isFree = STATE.lobbyCur === "free";
-        $("betAmountGroup").classList.toggle("hidden", isFree);
+    document.querySelectorAll("[data-cur]").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll("[data-cur]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active"); STATE.lobbyCur = b.dataset.cur;
+        $("betAmountGroup").classList.toggle("hidden", STATE.lobbyCur === "free");
         $("feeNotice").classList.toggle("hidden", STATE.lobbyCur !== "stars");
       };
     });
-
-    document.querySelectorAll("[data-bet]").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-bet]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        STATE.lobbyBet = Number(btn.dataset.bet);
-      };
+    document.querySelectorAll("[data-bet]").forEach((b) => {
+      b.onclick = () => { document.querySelectorAll("[data-bet]").forEach((x) => x.classList.remove("active")); b.classList.add("active"); STATE.lobbyBet = Number(b.dataset.bet); };
     });
 
     async function refreshOpenRooms() {
-      $("openRoomsList").innerHTML = "Поиск комнат...";
-      if (STATE.lobbyGame === "race") {
-        const res = await api("/api/rooms/list");
-        const list = res.rooms || [];
-        $("openRoomsList").innerHTML = list.length ? list.map((r) => `
-          <div class="room-item">
-            <div><b>#${r.id}</b> • ${r.host_name} (${r.player_count}/4)<br><span style="color:#94a3b8">${r.mode} • ${r.bet > 0 ? r.bet + (r.currency === "stars" ? " ⭐" : " 🪙") : "Бесплатно"}</span></div>
-            <button class="btn-mini" onclick="joinRaceRoom('${r.id}')">Войти</button>
-          </div>
-        `).join("") : "<p style='font-size:12px; color:#64748b;'>Нет открытых комнат. Создай свою!</p>";
-      } else {
-        const res = await api("/api/cards/list");
-        const list = (res.rooms || []).filter((r) => r.game_type === STATE.lobbyGame);
-        $("openRoomsList").innerHTML = list.length ? list.map((r) => `
-          <div class="room-item">
-            <div><b>Стол #${r.id}</b> • ${r.host_name}<br><span style="color:#94a3b8">${r.bet > 0 ? r.bet + (r.currency === "stars" ? " ⭐" : " 🪙") : "Бесплатно"}</span></div>
-            <button class="btn-mini" onclick="joinCardRoom('${r.id}')">Сесть</button>
-          </div>
-        `).join("") : "<p style='font-size:12px; color:#64748b;'>Нет открытых столов. Создай свой!</p>";
-      }
+      $("openRoomsList").innerHTML = "Поиск...";
+      const path = STATE.lobbyGame === "race" ? "/api/rooms/list" : "/api/cards/list";
+      const res = await api(path);
+      const list = STATE.lobbyGame === "race" ? (res.rooms || []) : (res.rooms || []).filter((r) => r.game_type === STATE.lobbyGame);
+      $("openRoomsList").innerHTML = list.length ? list.map((r) => `
+        <div class="room-item">
+          <div><b>#${r.id}</b> • ${r.host_name}<br><span style="color:#94a3b8">${r.bet > 0 ? r.bet + (r.currency === "stars" ? " ⭐" : " 🪙") : "Бесплатно"}</span></div>
+          <button class="btn-mini" onclick="${STATE.lobbyGame === "race" ? `joinRaceRoom('${r.id}')` : `joinCardRoom('${r.id}')`}">Войти</button>
+        </div>`).join("") : "<p style='font-size:12px;color:#64748b;'>Нет открытых комнат</p>";
     }
     $("btnRefreshRooms").onclick = refreshOpenRooms;
+
     $("btnCreateRoom").onclick = async () => {
       const currency = STATE.lobbyCur === "stars" ? "stars" : "coins";
       const bet = STATE.lobbyCur === "free" ? 0 : STATE.lobbyBet;
-
-      if (STATE.lobbyGame === "race") {
-        const res = await api("/api/rooms/create", { mode: STATE.mpSubMode, currency, bet });
-        if (res.error) return alert(res.error);
-        if (bet > 0) {
-          if (currency === "stars") STATE.user.stars_balance -= bet;
-          else STATE.user.coins -= bet;
-          updateBalancesUI();
-        }
-        $("lobbyModal").classList.add("hidden");
-        openWaitingRoom("race", res.roomId, true);
-      } else {
-        const res = await api("/api/cards/create", { gameType: STATE.lobbyGame, currency, bet });
-        if (res.error) return alert(res.error);
-        if (bet > 0) {
-          if (currency === "stars") STATE.user.stars_balance -= bet;
-          else STATE.user.coins -= bet;
-          updateBalancesUI();
-        }
-        $("lobbyModal").classList.add("hidden");
-        openWaitingRoom("card", res.roomId, true);
-      }
+      const isRace = STATE.lobbyGame === "race";
+      const res = await api(isRace ? "/api/rooms/create" : "/api/cards/create", isRace ? { mode: STATE.mpSubMode, currency, bet } : { gameType: STATE.lobbyGame, currency, bet });
+      if (res.error) return alert(res.error);
+      if (bet > 0) { if (currency === "stars") STATE.user.stars_balance -= bet; else STATE.user.coins -= bet; updateBalancesUI(); }
+      $("lobbyModal").classList.add("hidden");
+      openWaitingRoom(isRace ? "race" : "card", res.roomId, true);
     };
 
     window.joinRaceRoom = async (roomId) => {
@@ -777,23 +453,19 @@
       $("lobbyModal").classList.add("hidden");
       openWaitingRoom("race", roomId, Number(res.room?.host_id) === Number(STATE.user.user_id));
     };
-
     window.joinCardRoom = async (roomId) => {
       const res = await api("/api/cards/join", { roomId });
       if (res.error) return alert(res.error);
-      $("lobbyModal").classList.add("hidden");
-      $("waitingModal").classList.add("hidden");
+      $("lobbyModal").classList.add("hidden"); $("waitingModal").classList.add("hidden");
       openCardTable(res.room, res.state, res.myId);
     };
 
     function openWaitingRoom(type, roomId, isHost) {
-      STATE.activeRoomType = type;
-      STATE.activeRoomId = roomId;
+      STATE.activeRoomType = type; STATE.activeRoomId = roomId;
       $("waitIcon").textContent = type === "race" ? "🏎" : "🃏";
       $("waitRoomId").textContent = roomId;
       $("btnStartMatchNow").classList.toggle("hidden", !(type === "race" && isHost));
       $("waitingModal").classList.remove("hidden");
-
       clearInterval(STATE.pollTimer);
       STATE.pollTimer = setInterval(async () => {
         if (type === "race") {
@@ -801,51 +473,35 @@
           if (sync.error) { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); return; }
           $("waitRoomInfo").textContent = `Режим: ${sync.room.mode} • Ставка: ${sync.room.bet || "Бесплатно"}`;
           $("waitPlayersList").innerHTML = (sync.players || []).map((p) => `<div>👤 ${p.name}</div>`).join("");
-          if (sync.room.status === "playing") {
-            clearInterval(STATE.pollTimer);
-            $("waitingModal").classList.add("hidden");
-            startRaceGame(sync.room.mode, roomId);
-          }
+          if (sync.room.status === "playing") { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); startRaceGame(sync.room.mode, roomId); }
         } else {
           const stRes = await api("/api/cards/state", { roomId });
           if (stRes.error) { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); return; }
           $("waitRoomInfo").textContent = `${GAME_TITLES[stRes.room.game_type]} • Ставка: ${stRes.room.bet || "Бесплатно"}`;
           $("waitPlayersList").innerHTML = (stRes.state.players || []).map((p) => `<div>👤 ${p.name}</div>`).join("");
-          if (stRes.room.status === "playing") {
-            clearInterval(STATE.pollTimer);
-            $("waitingModal").classList.add("hidden");
-            openCardTable(stRes.room, stRes.state, stRes.myId);
-          }
+          if (stRes.room.status === "playing") { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); openCardTable(stRes.room, stRes.state, stRes.myId); }
         }
       }, 1500);
     }
 
     $("btnShareRoomTg").onclick = () => {
       const prefix = STATE.activeRoomType === "race" ? "room_" : "card_";
-        const domain = ["https:/", "t.me"].join("/");
-      const inviteUrl = domain + "/" + STATE.botUsername + "?start=" + prefix + STATE.activeRoomId;
-      const share = domain + "/share/url?url=" + encodeURIComponent(inviteUrl) + "&text=" + encodeURIComponent(text);
+      const inviteUrl = DOMAIN_TG + "/" + STATE.botUsername + "?start=" + prefix + STATE.activeRoomId;
+      const msgText = STATE.activeRoomType === "race"
+        ? `🏎 Заходи в гонку PRE×GAME! Комната #${STATE.activeRoomId}`
+        : `🃏 Заходи за карточный стол #${STATE.activeRoomId} в PRE×GAME!`;
+      const share = DOMAIN_TG + "/share/url?url=" + encodeURIComponent(inviteUrl) + "&text=" + encodeURIComponent(msgText);
       const tgApp = window.Telegram?.WebApp;
       tgApp ? tgApp.openTelegramLink(share) : window.open(share, "_blank");
     };
-
-    $("btnStartMatchNow").onclick = async () => {
-      await api("/api/rooms/start", { roomId: STATE.activeRoomId });
-    };
-
-    $("btnLeaveRoom").onclick = () => {
-      clearInterval(STATE.pollTimer);
-      $("waitingModal").classList.add("hidden");
-    };
-
-    // === КАРТОЧНЫЙ СТОЛ (ДУРАК / 21 / ПОКЕР) ===
+    $("btnStartMatchNow").onclick = () => api("/api/rooms/start", { roomId: STATE.activeRoomId });
+    $("btnLeaveRoom").onclick = () => { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); };
+    // === КАРТОЧНЫЙ СТОЛ ===
     const RANK_MAP = { 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "J", 12: "Q", 13: "K", 14: "A" };
     function renderCardHtml(c, idx = null, clickable = false) {
       const isRed = c.s === "♥" || c.s === "♦";
-      const clickAttr = clickable ? `onclick="sendCardMove('play', ${idx})"` : "";
-      return `<div class="playing-card ${isRed ? "red" : ""}" ${clickAttr}><div>${RANK_MAP[c.r] || c.r}</div><div>${c.s}</div></div>`;
+      return `<div class="playing-card ${isRed ? "red" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}><div>${RANK_MAP[c.r] || c.r}</div><div>${c.s}</div></div>`;
     }
-
     function openCardTable(room, state, myId) {
       $("cardTableScreen").classList.remove("hidden");
       renderCardState(room, state, myId);
@@ -855,516 +511,340 @@
         if (res.ok) renderCardState(res.room, res.state, res.myId);
       }, 1500);
     }
-
     function renderCardState(room, st, myId) {
-      const curSym = room.currency === "stars" ? "⭐" : "🪙";
+      const sym = room.currency === "stars" ? "⭐" : "🪙";
       $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`;
-      $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${curSym}`;
+      $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${sym}`;
       $("cardStatusLog").textContent = st.log || "";
-
       const me = (st.players || []).find((p) => Number(p.id) === Number(myId)) || { hand: [] };
       const opp = (st.players || []).find((p) => Number(p.id) !== Number(myId)) || { name: "Соперник", handCount: 0 };
-
       $("myName").textContent = me.name || "Вы";
       $("oppName").textContent = opp.name || "Соперник";
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
       $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back">★</div>`).join("");
-
-      const isMyTurn = Number(st.turnId) === Number(myId);
-      $("myHandCards").innerHTML = (me.hand || []).map((c, i) => renderCardHtml(c, i, isMyTurn && room.game_type === "durak")).join("");
-
+      const myTurn = Number(st.turnId) === Number(myId);
+      $("myHandCards").innerHTML = (me.hand || []).map((c, i) => renderCardHtml(c, i, myTurn && room.game_type === "durak")).join("");
       $("myScore21").classList.toggle("hidden", room.game_type !== "21");
       if (room.game_type === "21") $("myScore21").textContent = `Очки: ${me.score21 || 0}`;
-
       if (room.game_type === "durak") {
-        $("trumpBadge").textContent = st.trump ? `Козырь: ${RANK_MAP[st.trump.r]}${st.trump.s}` : "Козырь: —";
+        $("trumpBadge").textContent = st.trump ? `Козырь: ${RANK_MAP[st.trump.r]}${st.trump.s}` : "";
         $("deckCountBadge").textContent = `Колода: ${st.deckCount}`;
-        $("tableBoardCards").innerHTML = (st.table || []).map((pair) =>
-          `<div style="display:flex; gap:2px;">${renderCardHtml(pair.attack)}${pair.defense ? renderCardHtml(pair.defense) : ""}</div>`
-        ).join("");
-        const isAttacker = Number(st.attackerId) === Number(myId);
-        $("cardActionBtns").innerHTML = isMyTurn
-          ? (isAttacker && st.table.length > 0 && st.table.every((p) => p.defense)
-              ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✅ Бито</button>`
-              : !isAttacker && st.table.length > 0
-              ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Забрать карты</button>`
-              : `<span style="font-size:12px; color:#a7f3d0;">Твой ход — нажми на карту</span>`)
-          : `<span style="font-size:12px; color:#94a3b8;">Ход соперника...</span>`;
+        $("tableBoardCards").innerHTML = (st.table || []).map((p) => `<div style="display:flex;gap:2px;">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense) : ""}</div>`).join("");
+        const isAtk = Number(st.attackerId) === Number(myId);
+        $("cardActionBtns").innerHTML = myTurn ? (isAtk && st.table.length > 0 && st.table.every((p) => p.defense) ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✅ Бито</button>` : !isAtk && st.table.length > 0 ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Забрать</button>` : `<span style="font-size:12px;color:#a7f3d0;">Нажми на карту</span>`) : `<span style="font-size:12px;color:#94a3b8;">Ход соперника...</span>`;
       } else if (room.game_type === "21") {
-        $("trumpBadge").textContent = "Блэкджек до 21";
-        $("deckCountBadge").textContent = `Колода: ${st.deckCount}`;
-        $("tableBoardCards").innerHTML = "";
-        $("cardActionBtns").innerHTML = isMyTurn && !me.stand
-          ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё карту</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>`
-          : `<span style="font-size:12px; color:#94a3b8;">Ожидание соперника...</span>`;
+        $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
+        $("cardActionBtns").innerHTML = myTurn && !me.stand ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>` : `<span style="font-size:12px;color:#94a3b8;">Ждём соперника...</span>`;
       } else if (room.game_type === "poker") {
-        $("trumpBadge").textContent = "Техасский Холдем";
-        $("deckCountBadge").textContent = `Стол: ${(st.community || []).length}/5`;
+        $("trumpBadge").textContent = "Холдем"; $("deckCountBadge").textContent = `Стол: ${(st.community || []).length}/5`;
         $("tableBoardCards").innerHTML = (st.community || []).map((c) => renderCardHtml(c)).join("");
-        $("cardActionBtns").innerHTML = isMyTurn
-          ? `<button class="btn-primary full-w" onclick="sendCardMove('check')">✅ Чек / Открыть карту</button>`
-          : `<span style="font-size:12px; color:#94a3b8;">Слово за соперником...</span>`;
+        $("cardActionBtns").innerHTML = myTurn ? `<button class="btn-primary full-w" onclick="sendCardMove('check')">✅ Чек / Далее</button>` : `<span style="font-size:12px;color:#94a3b8;">Слово соперника...</span>`;
       }
-
-      if (room.status === "finished") {
-        clearInterval(STATE.pollTimer);
-        $("cardTableScreen").classList.add("hidden");
-        showFinishModal(room.winner_name, false);
-        initApp();
-      }
+      if (room.status === "finished") { clearInterval(STATE.pollTimer); $("cardTableScreen").classList.add("hidden"); showFinishModal(room.winner_name, false); initApp(); }
     }
-
     window.sendCardMove = async (move, cardIndex = null) => {
       const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex });
       if (res.error) return alert(res.error);
       renderCardState(res.room, res.state, res.myId);
     };
+    $("btnCardSurrender").onclick = () => { if (confirm("Сдаться?")) sendCardMove("surrender"); };
 
-    $("btnCardSurrender").onclick = () => {
-      if (confirm("Точно сдаться? Ставка уйдёт сопернику.")) sendCardMove("surrender");
-    };
-    // === ДЕТАЛИЗИРОВАННАЯ ОТРИСОВКА АВТО (ФАРЫ, СТОПЫ, БЛИКИ, АРКИ) ===
+    // === ДЕТАЛИЗИРОВАННАЯ ОТРИСОВКА АВТО ===
     function drawDetailedCar(ctx, x, y, w, h, angle, color, opts = {}) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-
-      // Мягкая тень под днищем
-      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
-      ctx.beginPath();
-      ctx.roundRect(-w / 2 - 3, -h / 2 + 4, w + 6, h + 4, 10);
-      ctx.fill();
-
-      // Лучи передних фар (реалистичный свет на асфальт)
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.beginPath(); ctx.roundRect(-w / 2 - 4, -h / 2 + 5, w + 8, h + 4, 11); ctx.fill();
       if (opts.headlights !== false) {
-        const beamGrad = ctx.createLinearGradient(0, -h / 2, 0, -h / 2 - 115);
-        beamGrad.addColorStop(0, "rgba(224, 242, 254, 0.42)");
-        beamGrad.addColorStop(1, "rgba(224, 242, 254, 0)");
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.36, -h / 2);
-        ctx.lineTo(-w * 0.95, -h / 2 - 115);
-        ctx.lineTo(-w * 0.05, -h / 2 - 115);
-        ctx.lineTo(-w * 0.16, -h / 2);
-        ctx.moveTo(w * 0.16, -h / 2);
-        ctx.lineTo(w * 0.05, -h / 2 - 115);
-        ctx.lineTo(w * 0.95, -h / 2 - 115);
-        ctx.lineTo(w * 0.36, -h / 2);
-        ctx.fill();
+        const beam = ctx.createLinearGradient(0, -h / 2, 0, -h / 2 - 140);
+        beam.addColorStop(0, "rgba(224,242,254,0.45)"); beam.addColorStop(1, "rgba(56,189,248,0)");
+        ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(-w * 0.4, -h / 2); ctx.lineTo(-w * 1.2, -h / 2 - 140); ctx.lineTo(w * 1.2, -h / 2 - 140); ctx.lineTo(w * 0.4, -h / 2); ctx.fill();
       }
-
-      // Колёса и арки
-      ctx.fillStyle = "#090d16";
-      const wheelW = 5, wheelH = 14;
-      ctx.fillRect(-w / 2 - 2, -h * 0.34, wheelW, wheelH);
-      ctx.fillRect(w / 2 - 3, -h * 0.34, wheelW, wheelH);
-      ctx.fillRect(-w / 2 - 2, h * 0.18, wheelW, wheelH);
-      ctx.fillRect(w / 2 - 3, h * 0.18, wheelW, wheelH);
-
-      // Основной кузов с градиентом объёма
-      const bodyGrad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-      bodyGrad.addColorStop(0, "#0f172a");
-      bodyGrad.addColorStop(0.2, color);
-      bodyGrad.addColorStop(0.5, color);
-      bodyGrad.addColorStop(0.85, color);
-      bodyGrad.addColorStop(1, "#090d16");
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.roundRect(-w / 2, -h / 2, w, h, [11, 11, 7, 7]);
-      ctx.fill();
-
-      // Боковые зеркала
-      ctx.fillStyle = color;
-      ctx.fillRect(-w / 2 - 4, -h * 0.14, 4, 6);
-      ctx.fillRect(w / 2, -h * 0.14, 4, 6);
-
-      // Тонированные стёкла (лобовое, заднее и боковые)
-      ctx.fillStyle = "#070b14";
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.36, -h * 0.22);
-      ctx.lineTo(w * 0.36, -h * 0.22);
-      ctx.lineTo(w * 0.3, -h * 0.04);
-      ctx.lineTo(-w * 0.3, -h * 0.04);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.31, h * 0.18);
-      ctx.lineTo(w * 0.31, h * 0.18);
-      ctx.lineTo(w * 0.35, h * 0.34);
-      ctx.lineTo(-w * 0.35, h * 0.34);
-      ctx.closePath();
-      ctx.fill();
-
-      // Крыша и глянцевый блик кузова
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(-w * 0.29, -h * 0.03, w * 0.58, h * 0.2, 4);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-      ctx.beginPath();
-      ctx.roundRect(-w * 0.26, -h * 0.44, w * 0.14, h * 0.84, 3);
-      ctx.fill();
-
-      // Блик на лобовом стекле
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.25, -h * 0.18);
-      ctx.lineTo(-w * 0.05, -h * 0.08);
-      ctx.stroke();
-
-      // Передние LED-фары
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "#38bdf8";
-      ctx.shadowBlur = 8;
-      ctx.fillRect(-w * 0.38, -h / 2 + 1, w * 0.22, 4);
-      ctx.fillRect(w * 0.16, -h / 2 + 1, w * 0.22, 4);
-      ctx.shadowBlur = 0;
-
-      // Задние стоп-сигналы (ярко горят при тормозе/ручнике)
-      const isBraking = !!opts.braking;
-      ctx.fillStyle = isBraking ? "#ff1e1e" : "#991b1b";
-      if (isBraking) {
-        ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 14;
-      }
-      ctx.fillRect(-w * 0.4, h / 2 - 4, w * 0.26, 4);
-      ctx.fillRect(w * 0.14, h / 2 - 4, w * 0.26, 4);
-      ctx.shadowBlur = 0;
-
-      // Огонь из выхлопа при нитро
+      ctx.fillStyle = "#05070c";
+      [[-w / 2 - 2, -h * 0.34], [w / 2 - 3, -h * 0.34], [-w / 2 - 2, h * 0.18], [w / 2 - 3, h * 0.18]].forEach(([wx, wy]) => ctx.fillRect(wx, wy, 5, 14));
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(-w * 0.46, -h / 2 - 2, w * 0.92, 4);
+      const grad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      grad.addColorStop(0, "#090d16"); grad.addColorStop(0.2, color); grad.addColorStop(0.8, color); grad.addColorStop(1, "#090d16");
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, [12, 12, 8, 8]); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-w * 0.25, -h * 0.46); ctx.lineTo(-w * 0.19, -h * 0.23); ctx.moveTo(w * 0.25, -h * 0.46); ctx.lineTo(w * 0.19, -h * 0.23); ctx.stroke();
+      ctx.fillStyle = color; ctx.fillRect(-w / 2 - 4, -h * 0.15, 4, 6); ctx.fillRect(w / 2, -h * 0.15, 4, 6);
+      ctx.fillStyle = "#060911";
+      ctx.beginPath(); ctx.moveTo(-w * 0.38, -h * 0.22); ctx.lineTo(w * 0.38, -h * 0.22); ctx.lineTo(w * 0.31, -h * 0.03); ctx.lineTo(-w * 0.31, -h * 0.03); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-w * 0.32, h * 0.19); ctx.lineTo(w * 0.32, h * 0.19); ctx.lineTo(w * 0.36, h * 0.36); ctx.lineTo(-w * 0.36, h * 0.36); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-w * 0.3, -h * 0.02, w * 0.6, h * 0.2, 4); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.34)"; ctx.beginPath(); ctx.roundRect(-w * 0.34, -h * 0.42, w * 0.1, h * 0.82, 3); ctx.fill();
+      ctx.fillStyle = "#090d16"; ctx.fillRect(-w * 0.46, h * 0.38, w * 0.92, 4);
+      ctx.fillStyle = "#fff"; ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 10;
+      ctx.fillRect(-w * 0.4, -h / 2 + 1, w * 0.24, 3.5); ctx.fillRect(w * 0.16, -h / 2 + 1, w * 0.24, 3.5); ctx.shadowBlur = 0;
+      ctx.fillStyle = opts.braking ? "#ff2a2a" : "#b91c1c"; ctx.shadowColor = "#ef4444"; ctx.shadowBlur = opts.braking ? 16 : 6;
+      ctx.fillRect(-w * 0.41, h / 2 - 4, w * 0.28, 3.5); ctx.fillRect(w * 0.13, h / 2 - 4, w * 0.28, 3.5); ctx.shadowBlur = 0;
       if (opts.nitro) {
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.25, h / 2);
-        ctx.lineTo(-w * 0.18, h / 2 + 16 + Math.random() * 10);
-        ctx.lineTo(-w * 0.11, h / 2);
-        ctx.moveTo(w * 0.11, h / 2);
-        ctx.lineTo(w * 0.18, h / 2 + 16 + Math.random() * 10);
-        ctx.lineTo(w * 0.25, h / 2);
-        ctx.fill();
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath();
+        ctx.moveTo(-w * 0.22, h / 2); ctx.lineTo(-w * 0.16, h / 2 + 18 + Math.random() * 10); ctx.lineTo(-w * 0.1, h / 2);
+        ctx.moveTo(w * 0.1, h / 2); ctx.lineTo(w * 0.16, h / 2 + 18 + Math.random() * 10); ctx.lineTo(w * 0.22, h / 2); ctx.fill();
       }
-
       ctx.restore();
     }
 
     function renderGarage() {
-      const grid = $("garageGrid");
-      if (!grid) return;
-      grid.innerHTML = STATE.carsCatalog.map((car) => {
-        const owned = STATE.ownedCars.includes(car.id);
-        const selected = STATE.user.selected_car === car.id;
-        let btnHtml = "";
-        if (selected) btnHtml = `<button class="btn-secondary" disabled>Выбрана</button>`;
-        else if (owned) btnHtml = `<button class="btn-primary" onclick="carAction('${car.id}', 'select')">Выбрать</button>`;
-        else if (car.unlockType === "coins") btnHtml = `<button class="btn-primary" onclick="carAction('${car.id}', 'buy')">${car.price} 🪙</button>`;
-        else if (car.unlockType === "stars") btnHtml = `<button class="btn-casino" style="margin:0;width:auto" onclick="carAction('${car.id}', 'buy')">${car.price} ⭐</button>`;
-        else if (car.unlockType === "sub") btnHtml = `<button class="btn-secondary" onclick="initApp()">За подписку</button>`;
-        else btnHtml = `<button class="btn-secondary" onclick="$('btnInviteFriend').click()">3 друга</button>`;
-
-        return `
-          <div class="car-card ${selected ? "selected" : ""}">
-            <canvas class="car-preview-canvas" id="prev_${car.id}" width="66" height="96"></canvas>
-            <div style="flex:1;">
-              <div style="font-weight:800; font-size:14px;">${car.name}</div>
-              <div style="font-size:11px; color:#94a3b8; margin:2px 0;">${car.class} • Множитель <b style="color:#4ade80;">x${car.multiplier}</b></div>
-              <div style="font-size:11px; color:#cbd5e1;">Скорость: ${car.speed} | Управл: ${car.handling}</div>
-            </div>
-            ${btnHtml}
-          </div>`;
+      $("garageGrid").innerHTML = STATE.carsCatalog.map((car) => {
+        const owned = STATE.ownedCars.includes(car.id), sel = STATE.user.selected_car === car.id;
+        let btn = sel ? `<button class="btn-secondary" disabled>Выбрана</button>`
+          : owned ? `<button class="btn-primary" onclick="carAction('${car.id}','select')">Выбрать</button>`
+          : car.unlockType === "coins" ? `<button class="btn-primary" onclick="carAction('${car.id}','buy')">${car.price} 🪙</button>`
+          : car.unlockType === "stars" ? `<button class="btn-casino" style="margin:0;width:auto" onclick="carAction('${car.id}','buy')">${car.price} ⭐</button>`
+          : car.unlockType === "sub" ? `<button class="btn-secondary" onclick="initApp()">За подписку</button>`
+          : `<button class="btn-secondary" onclick="$('btnInviteFriend').click()">3 друга</button>`;
+        return `<div class="car-card ${sel ? "selected" : ""}"><canvas id="prev_${car.id}" width="64" height="94" style="background:#090d16;border-radius:10px;border:1px solid #1e293b;"></canvas><div style="flex:1;"><div style="font-weight:800;font-size:14px;">${car.name}</div><div style="font-size:11px;color:#94a3b8;">${car.class} • <b style="color:#4ade80;">x${car.multiplier}</b></div><div style="font-size:11px;color:#cbd5e1;">Скор: ${car.speed} | Упр: ${car.handling}</div></div>${btn}</div>`;
       }).join("");
-
-      STATE.carsCatalog.forEach((car) => {
-        const c = $("prev_" + car.id);
-        if (c) drawDetailedCar(c.getContext("2d"), 33, 48, 30, 56, 0, car.color, { headlights: true });
-      });
+      STATE.carsCatalog.forEach((c) => { const cv = $("prev_" + c.id); if (cv) drawDetailedCar(cv.getContext("2d"), 32, 47, 30, 56, 0, c.color, { headlights: true }); });
     }
-
     window.carAction = async (carId, action) => {
       const res = await api("/api/car/action", { carId, action });
       if (res.error) return alert(res.error);
-      if (res.invoiceUrl && tg) {
-        tg.openInvoice(res.invoiceUrl, (st) => { if (st === "paid") setTimeout(initApp, 1000); });
-        return;
-      }
+      if (res.invoiceUrl && window.Telegram?.WebApp) { window.Telegram.WebApp.openInvoice(res.invoiceUrl, (s) => { if (s === "paid") setTimeout(initApp, 1000); }); return; }
       if (res.newCoins !== undefined) STATE.user.coins = res.newCoins;
       if (res.selectedCar) STATE.user.selected_car = res.selectedCar;
-      updateBalancesUI();
-      renderGarage();
+      updateBalancesUI(); renderGarage();
     };
-
     async function loadLeaderboard() {
       const res = await api("/api/leaderboard");
-      const list = res.leaderboard || [];
-      $("leaderboardList").innerHTML = list.length ? list.map((r, i) => `
-        <div class="lb-row">
-          <div><b>#${i + 1}</b> ${r.first_name || r.username || "Гонщик"} <span style="color:#64748b;font-size:11px;">(${r.car_name})</span></div>
-          <div style="font-weight:800; color:#38bdf8;">${r.score}</div>
-        </div>
-      `).join("") : "<p style='font-size:12px; color:#64748b;'>Пока нет рекордов. Будь первым!</p>";
+      $("leaderboardList").innerHTML = (res.leaderboard || []).map((r, i) => `<div class="lb-row"><div><b>#${i + 1}</b> ${r.first_name || r.username || "Гонщик"} <span style="color:#64748b;font-size:11px;">(${r.car_name})</span></div><b style="color:#38bdf8;">${r.score}</b></div>`).join("") || "Рекордов пока нет";
     }
+    // === РЕАЛИСТИЧНЫЙ ЗВУК ДВИГАТЕЛЯ, ТУРБИНЫ И ШИН ===
     const SFX = {
-      ctx: null, osc: null, gain: null,
+      ctx: null, osc1: null, osc2: null, gain: null,
       init() {
         if (this.ctx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         this.ctx = new AC();
-        this.osc = this.ctx.createOscillator();
+        this.osc1 = this.ctx.createOscillator();
+        this.osc2 = this.ctx.createOscillator();
         this.gain = this.ctx.createGain();
-        this.osc.type = "sawtooth";
-        this.osc.frequency.value = 55;
-        this.gain.gain.value = 0.001;
-        this.osc.connect(this.gain);
+        this.osc1.type = "triangle";
+        this.osc2.type = "sawtooth";
+        this.osc1.frequency.value = 45;
+        this.osc2.frequency.value = 90;
+        this.gain.gain.value = 0.0001;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 280;
+        this.osc1.connect(filter);
+        this.osc2.connect(filter);
+        filter.connect(this.gain);
         this.gain.connect(this.ctx.destination);
-        this.osc.start();
+        this.osc1.start();
+        this.osc2.start();
       },
-      updateEngine(active, pitch, vol) {
-        if (!this.ctx || !this.osc) return;
+      engine(on, rpm, vol) {
+        if (!this.ctx || !this.osc1) return;
         if (this.ctx.state === "suspended") this.ctx.resume();
         const t = this.ctx.currentTime;
-        this.osc.frequency.setTargetAtTime(active ? pitch : 40, t, 0.06);
-        this.gain.gain.setTargetAtTime(active ? vol : 0.0001, t, 0.06);
+        this.osc1.frequency.setTargetAtTime(on ? rpm : 38, t, 0.07);
+        this.osc2.frequency.setTargetAtTime(on ? rpm * 1.98 : 76, t, 0.07);
+        this.gain.gain.setTargetAtTime(on ? vol : 0.0001, t, 0.08);
       },
-      playTone(freq, dur, type = "triangle", vol = 0.12) {
+      fx(f1, f2, dur, type = "sine", vol = 0.08) {
         if (!this.ctx) this.init();
         if (!this.ctx) return;
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = type;
-        o.frequency.setValueAtTime(freq, this.ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + dur);
+        o.frequency.setValueAtTime(f1, this.ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(f2, this.ctx.currentTime + dur);
         g.gain.setValueAtTime(vol, this.ctx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
         o.connect(g); g.connect(this.ctx.destination);
         o.start(); o.stop(this.ctx.currentTime + dur);
       }
     };
-   
 
-    // === ДВИЖОК ГОНОК (ТРАФИК, FR ДРИФТ И ОНЛАЙН) ===
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        STATE.raceMode = btn.dataset.raceMode;
-      };
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.onclick = () => { document.querySelectorAll(".mode-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); STATE.raceMode = b.dataset.raceMode; };
     });
-
-        $("btnStartSoloRace").onclick = () => { SFX.init(); startRaceGame(STATE.raceMode, null); };
-
+    $("btnStartSoloRace").onclick = () => { SFX.init(); startRaceGame(STATE.raceMode, null); };
 
     let RACE = { active: false, raf: null, keys: {}, score: 0, coins: 0, dist: 0, combo: 1, lastRun: null };
-
     function bindHoldBtn(id, key) {
-      const el = $(id);
-            el.onpointerdown = (e) => { e.preventDefault(); SFX.init(); RACE.keys[key] = true; };
-
+      const el = $(id); if (!el) return;
+      el.onpointerdown = (e) => { e.preventDefault(); SFX.init(); RACE.keys[key] = true; };
       el.onpointerup = el.onpointerleave = el.onpointercancel = () => { RACE.keys[key] = false; };
     }
-    bindHoldBtn("btnLeft", "left");
-    bindHoldBtn("btnRight", "right");
-    bindHoldBtn("btnNitro", "nitro");
-    bindHoldBtn("btnDriftLeft", "left");
-    bindHoldBtn("btnDriftRight", "right");
-    bindHoldBtn("btnGas", "gas");
-    bindHoldBtn("btnBrake", "brake");
-    bindHoldBtn("btnHandbrake", "hb");
+    ["btnLeft:left","btnRight:right","btnNitro:nitro","btnDriftLeft:left","btnDriftRight:right","btnGas:gas","btnBrake:brake","btnHandbrake:hb"].forEach((s) => {
+      const [id, k] = s.split(":"); bindHoldBtn(id, k);
+    });
 
     function startRaceGame(mode, mpRoomId) {
       $("raceScreen").classList.remove("hidden");
       const isDrift = mode === "drift" || mode === "koth" || mode === "sumo";
       $("trafficControls").classList.toggle("hidden", isDrift);
       $("driftControls").classList.toggle("hidden", !isDrift);
-      $("hudModeLabel").textContent = mpRoomId ? `ONLINE • ${mode.toUpperCase()}` : (mode === "drift" ? "FR ДРИФТ" : "ТРАФИК");
+      $("hudModeLabel").textContent = mpRoomId ? `ONLINE • ${mode.toUpperCase()}` : (isDrift ? "FR ДРИФТ • ПАРКОВКА" : "ШАШКИ / ТРАФИК");
 
-      const canvas = $("gameCanvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const car = STATE.carsCatalog.find((c) => c.id === STATE.user.selected_car) || { color: "#38bdf8", speed: 70, handling: 70, multiplier: 1.0 };
-      const player = { x: canvas.width / 2, y: canvas.height * 0.72, vx: 0, vy: 0, angle: 0 };
-      const bots = [];
-      const roadCoins = [];
-      let remotes = [];
-      let roadOffset = 0;
+      const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const car = STATE.carsCatalog.find((c) => c.id === STATE.user.selected_car) || STATE.carsCatalog[0];
+      const player = { x: isDrift ? 1200 : canvas.width / 2, y: isDrift ? 1200 : canvas.height * 0.72, vx: 0, vy: 0, angle: 0 };
+      const bots = [], roadCoins = [], sparks = [], tireMarks = [], smoke = [];
+      let remotes = [], roadOffset = 0;
 
       RACE = { active: true, raf: null, keys: {}, score: 0, coins: 0, dist: 0, combo: 1, lastRun: null };
-
       if (mpRoomId) {
         clearInterval(STATE.pollTimer);
         STATE.pollTimer = setInterval(async () => {
           if (!RACE.active) return;
-          const sync = await api("/api/rooms/sync", {
-            roomId: mpRoomId, x: Math.round(player.x), y: Math.round(player.y),
-            angle: Number(player.angle.toFixed(2)), score: Math.floor(RACE.score), alive: 1, finished: false
-          });
+          const sync = await api("/api/rooms/sync", { roomId: mpRoomId, x: Math.round(player.x), y: Math.round(player.y), angle: Number(player.angle.toFixed(2)), score: Math.floor(RACE.score), alive: 1, finished: false });
           if (sync.players) remotes = sync.players.filter((p) => Number(p.user_id) !== Number(sync.myId));
-          if (sync.room?.status === "finished") {
-            stopRace();
-            showFinishModal(sync.room.winner_name, false);
-            initApp();
-          }
+          if (sync.room?.status === "finished") { stopRace(); showFinishModal(sync.room.winner_name, false); initApp(); }
         }, 500);
       }
 
-      function stopRace() {
-        RACE.active = false;
-             SFX.updateEngine(false, 40, 0);
-        cancelAnimationFrame(RACE.raf);
-        clearInterval(STATE.pollTimer);
-        $("raceScreen").classList.add("hidden");
-      }
-
-      $("btnExitRace").onclick = () => {
-        stopRace();
-        if (!mpRoomId) finishSoloRun();
-      };
-
+      function stopRace() { RACE.active = false; SFX.engine(false, 40, 0); cancelAnimationFrame(RACE.raf); clearInterval(STATE.pollTimer); $("raceScreen").classList.add("hidden"); }
+      $("btnExitRace").onclick = () => { stopRace(); if (!mpRoomId) finishSoloRun(); };
       function finishSoloRun() {
-        const finalScore = Math.floor(RACE.score * car.multiplier);
-        const earnedCoins = Math.floor(RACE.coins + finalScore / 60);
-        const distM = Math.floor(RACE.dist);
+        const finalScore = Math.floor(RACE.score * car.multiplier), earnedCoins = Math.floor(RACE.coins + finalScore / 60), distM = Math.floor(RACE.dist);
         RACE.lastRun = { score: finalScore, coins: earnedCoins, dist: distM, doubled: false };
-
-        $("finScore").textContent = finalScore;
-        $("finDist").textContent = distM + " м";
-        $("finCoins").textContent = earnedCoins;
-        $("btnDoubleCoins").disabled = false;
-        $("btnDoubleCoins").textContent = "🎲 Удвоить x2";
+        $("finScore").textContent = finalScore; $("finDist").textContent = distM + " м"; $("finCoins").textContent = earnedCoins;
+        $("btnDoubleCoins").disabled = false; $("btnDoubleCoins").textContent = "🎲 Удвоить x2";
         showFinishModal(STATE.user.first_name || "Гонщик", true);
       }
 
       function loop() {
         if (!RACE.active) return;
         const W = canvas.width, H = canvas.height;
-        ctx.fillStyle = "#0b1120";
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#060911"; ctx.fillRect(0, 0, W, H);
 
         if (!isDrift) {
-                    const baseSpd = 7 + (car.speed / 14) + (RACE.keys.nitro ? 6.5 : 0);
-          SFX.updateEngine(true, RACE.keys.nitro ? 145 : 85 + (car.speed * 0.4), RACE.keys.nitro ? 0.08 : 0.045);
-       const roadW = Math.min(340, W * 0.88);
+          const roadW = Math.min(340, W * 0.88), roadL = (W - roadW) / 2;
+          const mySpd = 8.5 + (car.speed / 13) + (RACE.keys.nitro ? 7 : 0);
+          roadOffset = (roadOffset + mySpd) % 80;
+          SFX.engine(true, RACE.keys.nitro ? 115 : 62 + car.speed * 0.3, RACE.keys.nitro ? 0.09 : 0.045);
 
-          const roadL = (W - roadW) / 2;
-
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(roadL, 0, roadW, H);
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(roadL, -5, roadW, H + 10);
-
-          ctx.strokeStyle = "rgba(255,255,255,0.25)";
-          ctx.setLineDash([28, 32]);
-          ctx.lineDashOffset = -roadOffset;
-          for (let i = 1; i <= 3; i++) {
-            const lx = roadL + (roadW / 4) * i;
-            ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H); ctx.stroke();
+          ctx.fillStyle = "#161e2e"; ctx.fillRect(roadL, 0, roadW, H);
+          // Красно-белые поребрики и уличные фонари
+          for (let y = -80 + roadOffset; y < H + 80; y += 40) {
+            ctx.fillStyle = (Math.floor((y - roadOffset) / 40) % 2 === 0) ? "#ef4444" : "#f8fafc";
+            ctx.fillRect(roadL - 6, y, 6, 40); ctx.fillRect(roadL + roadW, y, 6, 40);
           }
+          ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.setLineDash([32, 48]); ctx.lineDashOffset = -roadOffset;
+          for (let i = 1; i <= 3; i++) { const lx = roadL + (roadW / 4) * i; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H); ctx.stroke(); }
           ctx.setLineDash([]);
 
-          const turnSpd = 4.5 + (car.handling / 35);
-          if (RACE.keys.left) { player.x -= turnSpd; player.angle = -0.14; }
-          else if (RACE.keys.right) { player.x += turnSpd; player.angle = 0.14; }
-          else { player.angle *= 0.8; }
+          const turnSpd = 5.4 + (car.handling / 30);
+          if (RACE.keys.left) { player.x -= turnSpd; player.angle = -0.15; }
+          else if (RACE.keys.right) { player.x += turnSpd; player.angle = 0.15; }
+          else player.angle *= 0.8;
           player.x = Math.max(roadL + 22, Math.min(roadL + roadW - 22, player.x));
 
           if (Math.random() < 0.032) {
-            const lane = Math.floor(Math.random() * 4);
-            const bx = roadL + (roadW / 4) * (lane + 0.5);
-            const colors = ["#ef4444", "#eab308", "#a855f7", "#22c55e", "#f97316"];
-            bots.push({ x: bx, y: -70, spd: baseSpd * 0.48, color: colors[lane % colors.length], passed: false });
+            const lane = Math.floor(Math.random() * 4), colors = ["#ef4444", "#eab308", "#a855f7", "#22c55e", "#f97316"];
+            bots.push({ x: roadL + (roadW / 4) * (lane + 0.5), y: -70, vx: 0, relSpd: mySpd * 0.5, color: colors[lane % 5], passed: false, pushed: false });
           }
-          if (Math.random() < 0.025) {
-            roadCoins.push({ x: roadL + 30 + Math.random() * (roadW - 60), y: -30 });
-          }
+          if (Math.random() < 0.025) roadCoins.push({ x: roadL + 30 + Math.random() * (roadW - 60), y: -30 });
 
           for (let i = roadCoins.length - 1; i >= 0; i--) {
-            const c = roadCoins[i];
-            c.y += baseSpd;
-            ctx.fillStyle = "#fde047";
-            ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill();
-            if (Math.hypot(player.x - c.x, player.y - c.y) < 32) {
-              RACE.coins += 5;
-              roadCoins.splice(i, 1);
-            } else if (c.y > H + 30) roadCoins.splice(i, 1);
+            const c = roadCoins[i]; c.y += mySpd;
+            ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill();
+            if (Math.hypot(player.x - c.x, player.y - c.y) < 32) { RACE.coins += 5; SFX.fx(700, 1200, 0.12, "sine", 0.07); roadCoins.splice(i, 1); }
+            else if (c.y > H + 30) roadCoins.splice(i, 1);
           }
 
           for (let i = bots.length - 1; i >= 0; i--) {
-            const b = bots[i];
-            b.y += baseSpd - b.spd;
-            drawDetailedCar(ctx, b.x, b.y, 34, 62, 0, b.color, { headlights: true, braking: false });
-            const dx = Math.abs(player.x - b.x), dy = Math.abs(player.y - b.y);
-            if (!b.passed && b.y > player.y && dx < 62) {
-              b.passed = true;
-              RACE.combo = Math.min(10, RACE.combo + 1);
-              RACE.score += 120 * RACE.combo;
+            const b = bots[i]; b.y += b.relSpd; b.x += b.vx; b.vx *= 0.88;
+            drawDetailedCar(ctx, b.x, b.y, 34, 62, b.vx * 0.04, b.color, { headlights: true });
+            const dx = player.x - b.x, absX = Math.abs(dx), absY = Math.abs(player.y - b.y);
+            if (!b.passed && b.y > player.y && absX < 64) { b.passed = true; RACE.combo = Math.min(10, RACE.combo + 1); RACE.score += 120 * RACE.combo; }
+            if (absX < 31 && absY < 56) {
+              if (absX > absY * 0.55) {
+                const dir = dx > 0 ? -1 : 1; b.vx = dir * 10; player.x -= dir * 6;
+                if (!b.pushed) { b.pushed = true; RACE.score += 150; SFX.fx(280, 90, 0.2, "triangle", 0.14); for (let s = 0; s < 10; s++) sparks.push({ x: (player.x + b.x) / 2, y: (player.y + b.y) / 2, vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.5) * 9, life: 16 }); }
+              } else { SFX.fx(160, 45, 0.45, "sawtooth", 0.2); stopRace(); finishSoloRun(); return; }
             }
-                        if (dx < 31 && dy < 56) {
-              if (dx > dy * 0.55) {
-                const pushDir = player.x > b.x ? -1 : 1;
-                b.x += pushDir * 28;
-                player.x -= pushDir * 8;
-                RACE.score += 150;
-                SFX.playTone(220, 0.18, "sawtooth", 0.14);
-              } else {
-                SFX.playTone(110, 0.45, "sawtooth", 0.22);
-                stopRace();
-                finishSoloRun();
-                return;
-              }
-                        }
-            if (b.y > H + 80) bots.splice(i, 1);
+            if (b.y > H + 80 || b.x < roadL - 30 || b.x > roadL + roadW + 30) bots.splice(i, 1);
           }
-
-          RACE.dist += baseSpd * 0.25;
-          RACE.score += baseSpd * 0.4 * RACE.combo;
-          drawDetailedCar(ctx, player.x, player.y, 34, 64, player.angle, car.color, {
-            headlights: true, braking: false, nitro: !!RACE.keys.nitro
-          });
+          for (let i = sparks.length - 1; i >= 0; i--) { const sp = sparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life--; ctx.fillStyle = "#fde047"; ctx.fillRect(sp.x, sp.y, 3, 3); if (sp.life <= 0) sparks.splice(i, 1); }
+          RACE.dist += mySpd * 0.25; RACE.score += mySpd * 0.4 * RACE.combo;
+          drawDetailedCar(ctx, player.x, player.y, 34, 64, player.angle, car.color, { headlights: true, nitro: !!RACE.keys.nitro });
         } else {
-          ctx.strokeStyle = "#1e293b";
-          ctx.lineWidth = 1;
-          for (let gx = 0; gx < W; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-          for (let gy = 0; gy < H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+          // === БОЛЬШАЯ ПАРКОВКА 2400x2400 С НАСТОЯЩЕЙ ФИЗИКОЙ FR ДРИФТА ===
+          const MAP = 2400;
+          const forwardX = Math.sin(player.angle), forwardY = -Math.cos(player.angle);
+          const rightX = Math.cos(player.angle), rightY = Math.sin(player.angle);
 
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.arc(W / 2, H / 2, 95, 0, Math.PI * 2); ctx.stroke();
+          let fwdSpd = player.vx * forwardX + player.vy * forwardY;
+          let latSpd = player.vx * rightX + player.vy * rightY;
 
-          const steerPower = 0.055 * (RACE.keys.hb ? 1.55 : 1);
-          if (RACE.keys.left) player.angle -= steerPower;
-          if (RACE.keys.right) player.angle += steerPower;
+          const accel = RACE.keys.gas ? (0.34 + car.speed * 0.002) : (RACE.keys.brake ? -0.26 : 0);
+          fwdSpd = Math.max(-5, Math.min(13.5, fwdSpd + accel));
+          fwdSpd *= 0.985;
 
-          const accel = RACE.keys.gas ? 0.28 : (RACE.keys.brake ? -0.22 : 0);
-          player.vx += Math.sin(player.angle) * accel;
-          player.vy -= Math.cos(player.angle) * accel;
+          // Боковое сцепление: на ручнике машина легко ставится боком, без него плавно стабилизируется
+          const lateralGrip = RACE.keys.hb ? 0.955 : 0.87;
+          latSpd *= lateralGrip;
 
-          const grip = RACE.keys.hb ? 0.965 : 0.94;
-          player.vx *= grip;
-          player.vy *= grip;
-          player.x = Math.max(30, Math.min(W - 30, player.x + player.vx));
-          player.y = Math.max(60, Math.min(H - 90, player.y + player.vy));
-
-          const spd = Math.hypot(player.vx, player.vy);
-                    SFX.updateEngine(true, 55 + spd * 18 + (RACE.keys.hb ? 35 : 0), RACE.keys.gas || spd > 1 ? 0.06 : 0.02);
-          if (RACE.keys.hb && spd > 2.5 && Math.random() < 0.25) SFX.playTone(950, 0.09, "sine", 0.04);
-
-          if (spd > 1.8) {
-            RACE.score += spd * (RACE.keys.hb ? 3.5 : 1.2);
-            RACE.dist += spd * 0.3;
+          const steerRate = (0.048 + car.handling * 0.00025) * (RACE.keys.hb ? 1.45 : 1);
+          if (Math.abs(fwdSpd) > 0.3 || Math.abs(latSpd) > 0.3) {
+            if (RACE.keys.left) player.angle -= steerRate;
+            if (RACE.keys.right) player.angle += steerRate;
           }
 
-          remotes.forEach((rp) => {
-            drawDetailedCar(ctx, rp.x || W / 2, rp.y || H / 2, 34, 64, rp.angle || 0, rp.car_color || "#f97316", { headlights: true });
-          });
+          player.vx = forwardX * fwdSpd + rightX * latSpd;
+          player.vy = forwardY * fwdSpd + rightY * latSpd;
+          player.x = Math.max(60, Math.min(MAP - 60, player.x + player.vx));
+          player.y = Math.max(60, Math.min(MAP - 60, player.y + player.vy));
 
-          drawDetailedCar(ctx, player.x, player.y, 34, 64, player.angle, car.color, {
-            headlights: true, braking: !!(RACE.keys.brake || RACE.keys.hb), nitro: !!RACE.keys.gas && spd > 4
-          });
+          const totalSpd = Math.hypot(player.vx, player.vy);
+          const isSliding = Math.abs(latSpd) > 1.8 || (RACE.keys.hb && totalSpd > 2.2);
+
+          SFX.engine(true, 48 + totalSpd * 9 + (isSliding ? 22 : 0), RACE.keys.gas || totalSpd > 1 ? 0.055 : 0.018);
+          if (isSliding && Math.random() < 0.22) SFX.fx(780, 620, 0.11, "sine", 0.032);
+
+          if (isSliding) {
+            RACE.score += Math.abs(latSpd) * 2.4;
+            const rx = player.x - forwardX * 22, ry = player.y - forwardY * 22;
+            tireMarks.push({ x1: rx - rightX * 12, y1: ry - rightY * 12, x2: rx + rightX * 12, y2: ry + rightY * 12, life: 140 });
+            smoke.push({ x: rx + (Math.random() - 0.5) * 16, y: ry + (Math.random() - 0.5) * 16, r: 6, alpha: 0.35 });
+          }
+          RACE.dist += totalSpd * 0.25;
+
+          // Камера следует за машиной по большой парковке
+          ctx.save();
+          ctx.translate(W / 2 - player.x, H / 2 - player.y);
+
+          // Асфальт парковки, разметка мест, столбы и бетонные границы
+          ctx.fillStyle = "#111827"; ctx.fillRect(0, 0, MAP, MAP);
+          ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
+          for (let gx = 0; gx <= MAP; gx += 120) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, MAP); ctx.stroke(); }
+          for (let gy = 0; gy <= MAP; gy += 120) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(MAP, gy); ctx.stroke(); }
+
+          // Парковочные карманы и дрифт-кольца
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.35)"; ctx.lineWidth = 3;
+          for (let px = 300; px <= 2100; px += 600) {
+            for (let py = 300; py <= 2100; py += 600) {
+              ctx.strokeRect(px - 90, py - 50, 180, 100);
+              ctx.beginPath(); ctx.arc(px + 250, py + 250, 110, 0, Math.PI * 2); ctx.stroke();
+            }
+          }
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 8; ctx.strokeRect(20, 20, MAP - 40, MAP - 40);
+
+          // Чёрные следы от шин
+          for (let i = tireMarks.length - 1; i >= 0; i--) {
+            const tm = tireMarks[i]; tm.life--;
+            ctx.fillStyle = `rgba(5, 7, 12, ${tm.life / 180})`;
+            ctx.fillRect(tm.x1 - 2, tm.y1 - 2, 4, 4); ctx.fillRect(tm.x2 - 2, tm.y2 - 2, 4, 4);
+            if (tm.life <= 0) tireMarks.splice(i, 1);
+          }
+
+          remotes.forEach((rp) => drawDetailedCar(ctx, rp.x || 1200, rp.y || 1200, 34, 64, rp.angle || 0, rp.car_color || "#f97316", { headlights: true }));
+          drawDetailedCar(ctx, player.x, player.y, 34, 64, player.angle, car.color, { headlights: true, braking: !!(RACE.keys.brake || RACE.keys.hb), nitro: !!RACE.keys.gas && totalSpd > 7 });
+
+          // Белый дым из-под колёс
+          for (let i = smoke.length - 1; i >= 0; i--) {
+            const sm = smoke[i]; sm.r += 0.45; sm.alpha -= 0.012;
+            ctx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, sm.alpha)})`;
+            ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
+            if (sm.alpha <= 0) smoke.splice(i, 1);
+          }
+          ctx.restore();
         }
 
         $("hudScore").textContent = Math.floor(RACE.score * car.multiplier);
@@ -1372,49 +852,37 @@
         $("hudCoins").textContent = RACE.coins;
         RACE.raf = requestAnimationFrame(loop);
       }
-
       RACE.raf = requestAnimationFrame(loop);
     }
 
     function showFinishModal(winnerName, isSolo) {
       $("finishTitle").textContent = isSolo ? "Заезд окончен!" : "Матч завершён!";
-      $("finishWinnerText").textContent = isSolo ? "Отличный результат на трассе!" : `Победитель: ${winnerName}`;
+      $("finishWinnerText").textContent = isSolo ? "Отличный заезд!" : `Победитель: ${winnerName}`;
       $("soloStatsBox").classList.toggle("hidden", !isSolo);
       $("btnFinishClaim").textContent = isSolo ? "Забрать награду" : "В главное меню";
       $("finishModal").classList.remove("hidden");
     }
-
     $("btnDoubleCoins").onclick = () => {
       if (!RACE.lastRun || RACE.lastRun.doubled) return;
-      RACE.lastRun.doubled = true;
-      $("btnDoubleCoins").disabled = true;
-      if (Math.random() < 0.5) {
-        RACE.lastRun.coins *= 2;
-        $("btnDoubleCoins").textContent = "🔥 Успех! Монеты x2";
-      } else {
-        RACE.lastRun.coins = 0;
-        $("btnDoubleCoins").textContent = "💥 Не повезло (0 🪙)";
-      }
+      RACE.lastRun.doubled = true; $("btnDoubleCoins").disabled = true;
+      RACE.lastRun.coins = Math.random() < 0.5 ? RACE.lastRun.coins * 2 : 0;
+      $("btnDoubleCoins").textContent = RACE.lastRun.coins > 0 ? "🔥 Успех! x2" : "💥 Не повезло (0 🪙)";
       $("finCoins").textContent = RACE.lastRun.coins;
     };
-
     $("btnFinishClaim").onclick = async () => {
       $("finishModal").classList.add("hidden");
       if (RACE.lastRun) {
-        const res = await api("/api/race/finish", {
-          score: RACE.lastRun.score, coinsEarned: RACE.lastRun.coins, distance: RACE.lastRun.dist
-        });
-        if (res.ok) {
-          STATE.user.coins = res.coins;
-          updateBalancesUI();
-        }
+        const res = await api("/api/race/finish", { score: RACE.lastRun.score, coinsEarned: RACE.lastRun.coins, distance: RACE.lastRun.dist });
+        if (res.ok) { STATE.user.coins = res.coins; updateBalancesUI(); }
         RACE.lastRun = null;
       }
     };
 
-    initApp();
+    window.addEventListener("load", () => {
+      const tgApp = window.Telegram?.WebApp;
+      if (tgApp) { tgApp.ready(); tgApp.expand(); }
+      initApp();
+    });
   </script>
 </body>
 </html>
-<script src="/app.js?v=5"></script>
-
