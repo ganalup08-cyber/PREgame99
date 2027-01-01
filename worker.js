@@ -965,7 +965,7 @@ export default {
           receivedHits: (st.hits && opponent && st.hits[opponent.id]) || [],
           goAt: st.gameType === "reaction" ? (st.goAt || 0) : null,
           reaction: st.reaction || null,
-          ready: st.ready || null
+          ready: st.ready || null, lastSticker: st.lastSticker || null
         };
       }
 
@@ -1186,6 +1186,13 @@ export default {
           });
         }
 
+        if (room.game_type === "durak" && move === "sticker") {
+          const allowed = ["😂","🔥","😎","👏","😭","🤡"];
+          if (!allowed.includes(sticker)) return jsonResponse({ error: "Стикер недоступен" }, 400);
+          st.lastSticker = { emoji: sticker, userId: me.id, at: Date.now() };
+          await env.DB.prepare("UPDATE card_rooms SET state_json = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(st), now, room.id).run();
+          return jsonResponse({ ok: true, room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name }, state: sanitizeCardState(st, tgUser.id, false), myId: tgUser.id });
+        }
         if (Number(st.turnId) !== Number(me.id)) {
           return jsonResponse({ error: "Сейчас ход соперника" }, 400);
         }
