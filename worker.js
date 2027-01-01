@@ -1289,8 +1289,8 @@ export default {
               const trump=card.s===st.trump.s&&pair.attack.s!==st.trump.s;
               if(!beats&&!trump)return jsonResponse({error:"Эта карта не бьёт атакующую"},400);
               me.hand.splice(idx,1);pair.defense=card;
-              const next=nextAttacker(st.lastAttackerId||st.attackerId);
-              st.turnId=next?next.id:defenderId;
+              const next=nextAttacker(defenderId);
+              st.turnId=next?next.id:st.attackerId;
               st.log=`${me.name} отбился. Можно подкинуть карту или пропустить`;
             } else {
               if(st.passedIds.includes(Number(me.id)))return jsonResponse({error:"Ты уже пропустил этот раунд"},400);
@@ -1299,7 +1299,7 @@ export default {
               const maxThrow=Math.min(6,Math.max(...players.map(p=>p.hand.length),0));
               if(totalCards>=maxThrow)return jsonResponse({error:"Больше нельзя подкинуть"},400);
               me.hand.splice(idx,1);st.table.push({attack:card,defense:null});st.lastAttackerId=me.id;
-              st.passedIds=st.passedIds.filter(id=>Number(id)!==Number(me.id));
+              st.passedIds=[];
               st.turnId=defenderId;st.log=`${me.name} подкинул ${card.r}${card.s}`;
             }
           } else if(move==="pass" && !isDefender){
