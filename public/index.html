@@ -669,6 +669,7 @@
       if (room.game_type === "durak") {
         $("trumpBadge").textContent = st.trump ? `Козырь: ${RANK_MAP[st.trump.r]}${st.trump.s}` : "";
         $("deckCountBadge").textContent = `Колода: ${st.deckCount}`;
+        document.querySelectorAll("#cardTableScreen .deck-stack .playing-card").forEach(c=>{c.classList.remove("style-classic","style-royal","style-neon","style-ruby");c.classList.add("style-"+(STATE.durakStyle||"classic"));});
         $("trumpCardVisual").innerHTML = st.trump ? renderCardHtml(st.trump) : "";
         $("trumpCardVisual").classList.toggle("hidden", !st.trump); $("durakStickerBar").classList.remove("hidden");
         $("tableBoardCards").innerHTML = (st.table || []).map((p) => `<div class="durak-pair">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense).replace('class="playing-card','class="playing-card defense-card') : ""}</div>`).join("");
