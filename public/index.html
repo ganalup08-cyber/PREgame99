@@ -228,6 +228,39 @@
 #durakStickerBar button:active{transform:scale(.88)}
 @media(max-width:380px){#cardTableScreen .table-center{margin-left:5px;margin-right:5px;padding-left:3px;padding-right:3px}#cardTableScreen .durak-pair{flex-basis:68px;width:68px}#cardTableScreen .durak-pair .playing-card{width:53px;min-width:53px;height:78px}#cardTableScreen .durak-pair .defense-card{left:19px;top:15px}#cardTableScreen #myHandCards .playing-card{margin-left:-15px}}
 
+
+    /* DURAK HUB */
+    #durakHubScreen{padding-bottom:18px}
+    .durak-hero{position:relative;overflow:hidden;padding:20px 16px;border:1px solid #c6a45b66;border-radius:20px;background:radial-gradient(ellipse at 80% 0%,#27634b 0%,transparent 48%),linear-gradient(145deg,#123b2d,#081b19 72%);box-shadow:0 14px 32px #0005;margin-bottom:14px}
+    .durak-hero:after{content:"🂡";position:absolute;right:12px;top:8px;font-size:94px;opacity:.10;transform:rotate(15deg);pointer-events:none}
+    .durak-kicker{font-size:10px;letter-spacing:2px;color:#e8c879;font-weight:900}
+    .durak-hero h1{font-size:27px;margin:6px 0}
+    .durak-hero p{font-size:12px;color:#c1d7c9;max-width:260px;line-height:1.5}
+    .durak-hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;position:relative;z-index:1}
+    .durak-hub-btn{min-height:48px;border:1px solid #d7b66a55;border-radius:13px;background:linear-gradient(145deg,#d5a94d,#936522);color:#201708;font-size:13px;font-weight:900}
+    .durak-hub-btn.secondary{background:#102c22;color:#f7e8bd;border-color:#c5a35b77}
+    .durak-hub-section{margin:14px 0}
+    .durak-hub-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+    .durak-hub-head h3{font-size:15px}
+    .durak-hub-head span{font-size:10px;color:#9fb6a8}
+    .durak-feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .durak-feature{padding:13px;border-radius:15px;border:1px solid #d7b66a33;background:linear-gradient(145deg,#142d25,#0b1718);min-height:105px;text-align:left;color:#f8fafc}
+    .durak-feature .emoji{font-size:25px;display:block;margin-bottom:8px}
+    .durak-feature b{font-size:13px;display:block}
+    .durak-feature small{font-size:10px;color:#9fb6a8;display:block;margin-top:4px;line-height:1.35}
+    .durak-preview-row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+    .durak-preview-card{flex:0 0 76px;height:108px;border-radius:10px;border:2px solid #ead8ae;background:linear-gradient(145deg,#fffdf5,#d9d0bb);color:#172033;display:flex;align-items:center;justify-content:center;flex-direction:column;font:900 20px Georgia;box-shadow:0 5px 12px #0005}
+    .durak-preview-card.red{color:#c51e35}
+    .durak-preview-card.back{background:repeating-linear-gradient(45deg,#164777 0 6px,#28649a 6px 12px);color:#f5df9a;border-color:#e5c77e}
+    .durak-preview-card.royal{background:linear-gradient(145deg,#fff7d7,#d5a94d);border-color:#f3d27d}
+    .durak-preview-card.neon{background:linear-gradient(145deg,#eaffff,#73e8d9);border-color:#35e6d4}
+    .durak-preview-card.ruby{background:linear-gradient(145deg,#fff0f3,#d97994);border-color:#a52345}
+    .durak-hub-note{font-size:10px;color:#8da99a;line-height:1.45;margin-top:7px}
+    .durak-shop-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;margin-top:8px;border:1px solid #334155;border-radius:12px;background:#111c2b}
+    .durak-shop-item span{font-size:12px;font-weight:700}
+    .durak-shop-item button{border:0;border-radius:9px;padding:8px 11px;background:#d5a94d;color:#201708;font-size:11px;font-weight:900}
+    @media(max-width:360px){.durak-hero{padding:17px 12px}.durak-hero h1{font-size:24px}.durak-feature{padding:10px}}
+
   </style>
 </head>
 <body>
@@ -291,6 +324,37 @@
             <div class="mini-mode-card" data-quick-mp="sumo"><div style="font-size:22px;">💥</div><b>Толкучки</b><p style="font-size:11px;color:#94a3b8;">Выбей друзей с арены</p></div>
             <div class="mini-mode-card" data-quick-mp="tower"><div style="font-size:22px;">🏙️</div><b>Небоскрёб</b><p style="font-size:11px;color:#94a3b8;">Построй башню выше всех</p></div>
           </div>
+        </div>
+
+        <div id="durakHubScreen" class="hidden">
+          <button id="btnBackFromDurak" class="btn-back">← Назад ко всем играм</button>
+          <section class="durak-hero">
+            <div class="durak-kicker">PRE×GAME • CARD CLUB</div>
+            <h1>🃏 Дурак</h1>
+            <p>Собери свою коллекцию, выбери оформление карт и играй с друзьями за одним столом.</p>
+            <div class="durak-hero-actions">
+              <button id="btnDurakCreateLobby" class="durak-hub-btn">＋ Создать лобби</button>
+              <button id="btnDurakFindLobby" class="durak-hub-btn secondary">⌕ Найти игру</button>
+            </div>
+          </section>
+          <section class="durak-hub-section">
+            <div class="durak-hub-head"><h3>🎴 Твоя коллекция</h3><span id="durakHubOwnedCount">Загрузка…</span></div>
+            <div class="durak-preview-row" id="durakHubPreview">
+              <div class="durak-preview-card">A ♥</div><div class="durak-preview-card red">K ♦</div><div class="durak-preview-card back">★</div>
+            </div>
+            <p class="durak-hub-note">Выбранное оформление и набор стикеров автоматически появятся за игровым столом.</p>
+          </section>
+          <section class="durak-hub-section">
+            <div class="durak-hub-head"><h3>✨ Разделы клуба</h3><span>Кастомизация</span></div>
+            <div class="durak-feature-grid">
+              <button class="durak-feature" id="btnDurakHubShop"><span class="emoji">🛍️</span><b>Магазин паков</b><small>Новые рубашки, стили карт и стикеры за Stars</small></button>
+              <button class="durak-feature" id="btnDurakHubCollection"><span class="emoji">🎒</span><b>Мои предметы</b><small>Просмотр купленных паков и выбор активного</small></button>
+            </div>
+          </section>
+          <section class="durak-hub-section">
+            <div class="durak-hub-head"><h3>♣️ Быстрый старт</h3></div>
+            <button id="btnDurakQuickFree" class="btn-primary full-w">▶ Играть бесплатно</button>
+          </section>
         </div>
       </div>
 
@@ -519,10 +583,34 @@
       tile.onclick = () => {
         const g = tile.dataset.openGame;
         if (g === "race") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.remove("hidden"); }
+        else if (g === "durak") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.add("hidden"); $("durakHubScreen").classList.remove("hidden"); loadDurakHub(); }
         else openLobbyModal(g);
       };
     });
     $("btnBackToHub").onclick = () => { $("raceHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
+    $("btnBackFromDurak").onclick = () => { $("durakHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
+    $("btnDurakCreateLobby").onclick = () => openLobbyModal("durak");
+    $("btnDurakFindLobby").onclick = () => { openLobbyModal("durak"); refreshOpenRooms(); };
+    $("btnDurakQuickFree").onclick = () => { STATE.lobbyCur="free"; document.querySelectorAll("[data-cur]").forEach(b=>b.classList.toggle("active",b.dataset.cur==="free")); $("betAmountGroup").classList.add("hidden"); openLobbyModal("durak"); };
+    $("btnDurakHubShop").onclick = openDurakShop;
+    $("btnDurakHubCollection").onclick = showDurakCollection;
+    async function loadDurakHub(){
+      const host=$("durakHubPreview");
+      try{
+        const x=await api("/api/durak/shop",{action:"list"});
+        if(x.error) throw new Error(x.error);
+        const owned=x.owned||[];
+        $("durakHubOwnedCount").textContent=owned.length+" предметов";
+        const style=x.settings?.card_style||"classic";
+        const pack=x.settings?.sticker_pack||"emoji";
+        const labels={classic:"Классика",royal:"Королевская",neon:"Неон",ruby:"Рубин"};
+        host.innerHTML="";
+        const card=document.createElement("div");card.className="durak-preview-card "+(style==="classic"?"":style);card.innerHTML=style==="classic"?"A ♥":style==="royal"?"K ♠":style==="neon"?"Q ♦":"J ♥";host.append(card);
+        const back=document.createElement("div");back.className="durak-preview-card back";back.textContent="★";host.append(back);
+        const info=document.createElement("div");info.style.cssText="align-self:center;min-width:120px;font-size:11px;color:#cbd5e1;line-height:1.7";info.textContent="Карты: "+(labels[style]||"Классика")+"\nСтикеры: "+(pack==="party"?"Вечеринка":"Эмоции");host.append(info);
+      }catch(e){$("durakHubOwnedCount").textContent="Коллекция недоступна";host.innerHTML='<div class="durak-hub-note">Не удалось загрузить коллекцию. Попробуй обновить страницу.</div>';}
+    }
+
     // === ПОПОЛНЕНИЕ STARS И ВЫВОД ПОДАРКАМИ ===
     $("btnOpenTopup").onclick = () => $("topupModal").classList.remove("hidden");
     $("btnCloseTopup").onclick = () => $("topupModal").classList.add("hidden");
