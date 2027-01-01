@@ -1162,7 +1162,7 @@ export default {
       }
 
       if (url.pathname === "/api/cards/action" && request.method === "POST") {
-        const { initData, roomId, move, cardIndex } = await request.json();
+        const { initData, roomId, move, cardIndex, sticker } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
