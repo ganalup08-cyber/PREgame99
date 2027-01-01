@@ -377,10 +377,7 @@
           </section>
           <section class="durak-hub-section">
             <div class="durak-hub-head"><h3>✨ Разделы клуба</h3><span>Кастомизация</span></div>
-            <div class="durak-feature-grid">
-              <button class="durak-feature" id="btnDurakHubShop"><span class="emoji">🛍️</span><b>Магазин паков</b><small>Новые рубашки, стили карт и стикеры за Stars</small></button>
-              <button class="durak-feature" id="btnDurakHubCollection"><span class="emoji">🪄</span><b>Мои оформления</b><small>Просмотр установленных дизайнов и стикеров</small></button>
-            </div>
+            <button class="durak-feature" id="btnDurakHubShop" style="width:100%;min-height:112px;text-align:left"><span class="emoji">🎨</span><b>Кастомизация карт и стикеров</b><small>Все 5 дизайнов карт с подробным просмотром, разные рубашки и наборы реакций.</small><span style="display:block;margin-top:9px;color:#e9c778;font-size:11px;font-weight:900">ОТКРЫТЬ КАТАЛОГ →</span></button>
           </section>
           <section class="durak-hub-section">
             <div class="durak-hub-head"><h3>♣️ Быстрый старт</h3></div>
@@ -458,7 +455,7 @@
     </div>
 
     <div id="durakMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakMenuTitle">Меню игры</h2><button onclick="showDurakRules()">📖 Правила</button><button onclick="openDurakShop()">⭐ Магазин</button><button onclick="showDurakCollection()">🎴 Коллекция</button><button onclick="showDurakSettings()">⚙️ Настройки</button></div></div><div id="durakShopModal" class="modal-overlay hidden"><div class="modal-card durak-shop-shell">
-      <div class="modal-head"><h2>🎨 Кастомизация</h2><button class="close-x" onclick="$('durakShopModal').classList.add('hidden')">✕</button></div>
+      <div class="modal-head"><h2>🎨 Кастомизация</h2><button class="close-x" id="btnCloseDurakShop">✕</button></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b9d1c4"><span>Выбери свой стиль игры</span><b>Баланс: <span id="durakShopBalance">0</span> ⭐</b></div>
       <div class="durak-shop-tabs"><button id="durakTabCards" class="active">🂠 Дизайн карт</button><button id="durakTabStickers">💬 Стикеры</button></div>
       <div id="durakShopCardsPanel"><div class="durak-shop-feature"><div class="durak-shop-preview" id="durakShopPreview"></div><b id="durakShopSelectedName">Выбери дизайн</b><p id="durakShopSelectedDesc" class="durak-shop-description">Каждый вариант имеет собственный рисунок и оформление.</p></div><div id="durakShopCardsItems"></div></div>
@@ -640,9 +637,7 @@
     $("btnDurakCreateLobby").onclick = () => window.openDurakLobby("create");
     $("btnDurakFindLobby").onclick = () => window.openDurakLobby("find");
     $("btnDurakQuickFree").onclick = () => window.openDurakLobby("create");
-    $("btnDurakQuickFree").onclick = () => { STATE.lobbyCur="free"; document.querySelectorAll("[data-cur]").forEach(b=>b.classList.toggle("active",b.dataset.cur==="free")); $("betAmountGroup").classList.add("hidden"); openLobbyModal("durak"); };
     $("btnDurakHubShop").onclick = openDurakShop;
-    $("btnDurakHubCollection").onclick = showDurakCollection;
     async function loadDurakHub(){
       const host=$("durakHubPreview");
       try{
@@ -979,7 +974,7 @@
       });
     }
     window.openDurakShop=async()=>{ $("durakMenuModal").classList.add("hidden");$("durakShopModal").classList.remove("hidden");try{DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});if(DURAK_SHOP_DATA.error)throw new Error(DURAK_SHOP_DATA.error);DURAK_SELECTED_ITEM=DURAK_SHOP_DATA.settings?.card_style||"classic";durakRenderShop();}catch(e){alert("Не удалось открыть кастомизацию: "+e.message);} };
-    $("durakTabCards").onclick=()=>durakSelectShopTab("cards");$("durakTabStickers").onclick=()=>durakSelectShopTab("stickers");
+    $("durakTabCards").onclick=()=>durakSelectShopTab("cards");$("durakTabStickers").onclick=()=>durakSelectShopTab("stickers");$("btnCloseDurakShop").onclick=()=>$("durakShopModal").classList.add("hidden");
     window.durakShopAction=async(id,action)=>{try{const x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)return alert(x.error);if(action==="equip"){if(["classic","royal","neon","ruby","baroque"].includes(id))STATE.durakStyle=id;else STATE.durakStickerPack=id;}if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});durakRenderShop();}catch(e){alert("Не удалось выполнить действие: "+e.message);}};
     window.sendDurakSticker = async (sticker) => { const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"sticker",sticker}); if(res.error)return alert(res.error); renderCardState(res.room,res.state,res.myId); };
     window.sendCardMove = async (move, cardIndex = null) => {
