@@ -643,6 +643,7 @@
       STATE.activeRoomId = room.id;
       $("cardTableScreen").classList.remove("hidden");
       renderCardState(room, state, myId);
+      if(room.game_type==="durak") api("/api/durak/shop",{action:"list"}).then(x=>{if(!x.error){STATE.durakStyle=x.settings?.card_style||"classic";STATE.durakStickerPack=x.settings?.sticker_pack||"emoji";renderCardState(room,state,myId);}});
       clearInterval(STATE.pollTimer);
       STATE.pollTimer = setInterval(async () => {
         const res = await api("/api/cards/state", { roomId: room.id });
