@@ -925,8 +925,8 @@ export default {
         return rank * 100000 + vals[0] * 100 + vals[1];
       }
 
-      async function payoutCardWinner(room, winnerUserId, winnerName, loserUserId) {
-        const totalPot = (room.bet || 0) * 2;
+      async function payoutCardWinner(room, winnerUserId, winnerName, loserUserId, playerCount = 2) {
+        const totalPot = (room.bet || 0) * Math.max(2, Number(playerCount) || 2);
         const queries = [
           env.DB.prepare("UPDATE card_rooms SET status = 'finished', winner_name = ?, updated_at = ? WHERE id = ?")
             .bind(winnerName, now, room.id),
