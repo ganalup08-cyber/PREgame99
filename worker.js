@@ -144,7 +144,8 @@ async function ensureSchema(db) {
       updated_at INTEGER,
       PRIMARY KEY (room_id, user_id)
     )`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS durak_cosmetics (user_id INTEGER NOT NULL, cosmetic_id TEXT NOT NULL, purchased_at INTEGER DEFAULT 0, PRIMARY KEY(user_id,cosmetic_id))`),\n    db.prepare(`CREATE TABLE IF NOT EXISTS card_rooms (
+    db.prepare(`CREATE TABLE IF NOT EXISTS durak_cosmetics (user_id INTEGER NOT NULL, cosmetic_id TEXT NOT NULL, purchased_at INTEGER DEFAULT 0, PRIMARY KEY(user_id,cosmetic_id))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS durak_user_settings (user_id INTEGER PRIMARY KEY, card_style TEXT DEFAULT "classic", sticker_pack TEXT DEFAULT "emoji")`),\n    db.prepare(`CREATE TABLE IF NOT EXISTS card_rooms (
       id TEXT PRIMARY KEY,
       game_type TEXT,
       host_id INTEGER,
@@ -984,7 +985,20 @@ export default {
         if(action==="list"){
           const owned=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=?").bind(tgUser.id).all();
           const user=await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id=?").bind(tgUser.id).first();
-          return jsonResponse({items:catalog,owned:(owned.results||[]).map(x=>x.cosmetic_id),balance:user?.stars_balance||0});
+          await env.DB.prepare("INSERT OR IGNORE INTO durak_user_settings(user_id,card_style,sticker_pack) VALUES(?, ?, ?)").bind(tgUser.id,"classic","emoji").run();
+          const settings=await env.DB.prepare("SELECT card_style,sticker_pack FROM durak_user_settings WHERE user_id=?").bind(tgUser.id).first();
+          return jsonResponse({items:catalog,owned:(owned.results||[]).map(x=>x.cosmetic_id),balance:user?.stars_balance||0,settings:settings||{card_style:"classic",sticker_pack:"emoji"}});
+        }
+        if(action==="equip"){
+          const allowed=["classic","royal","neon","ruby"];
+          if(!allowed.includes(cosmeticId))return jsonResponse({error:"Стиль не найден"},400);
+          if(cosmeticId!=="classic"){
+            const ownedStyle=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=? AND cosmetic_id=?").bind(tgUser.id,cosmeticId).first();
+            if(!ownedStyle)return jsonResponse({error:"Сначала купи это оформление"},403);
+          }
+          await env.DB.prepare("INSERT OR IGNORE INTO durak_user_settings(user_id,card_style,sticker_pack) VALUES(?, ?, ?)").bind(tgUser.id,"classic","emoji").run();
+          await env.DB.prepare("UPDATE durak_user_settings SET card_style=? WHERE user_id=?").bind(cosmeticId,tgUser.id).run();
+          return jsonResponse({ok:true,style:cosmeticId});
         }
         const item=catalog.find(x=>x.id===cosmeticId);
         if(!item||item.price<=0)return jsonResponse({error:"Набор не найден"},404);
