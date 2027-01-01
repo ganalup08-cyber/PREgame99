@@ -46,20 +46,24 @@ async function addColumn(db, table, column, ddl) {
 }
 
 async function fixColumnType(db, table, column, expectedType) {
-  const info = await db.prepare(`PRAGMA table_info(${table})`).all();
-  const col = info.find(c => c.name === column);
-  if (col && col.type.toLowerCase() !== expectedType.toLowerCase()) {
-    const all = await db.prepare(`SELECT * FROM ${table}`).all();
-    const cols = all[0] ? Object.keys(all[0]) : [];
-    const newCols = cols.map(c => c === column ? `"${column}" ${expectedType}` : `"${c}"`).join(", ");
-    const tmp = `${table}_tmp`;
-    await db.prepare(`CREATE TABLE ${tmp} (${newCols})`).run();
-    if (all.length) {
-      const vals = all.map(r => "(" + cols.map(c => JSON.stringify(r[c])).join(", ") + ")").join(", ");
-      await db.prepare(`INSERT INTO ${tmp} SELECT ${cols.join(", ")} FROM ${table}`).run();
+  try {
+    const info = await db.prepare(`PRAGMA table_info(${table})`).all();
+    const col = info.find(c => c.name === column);
+    if (col && col.type.toLowerCase() !== expectedType.toLowerCase()) {
+      const all = await db.prepare(`SELECT * FROM ${table}`).all();
+      const cols = all[0] ? Object.keys(all[0]) : [];
+      const newCols = cols.map(c => c === column ? `"${column}" ${expectedType}` : `"${c}"`).join(", ");
+      const tmp = `${table}_tmp`;
+      await db.prepare(`CREATE TABLE ${tmp} (${newCols})`).run();
+      if (all.length) {
+        const vals = all.map(r => "(" + cols.map(c => JSON.stringify(r[c])).join(", ") + ")").join(", ");
+        await db.prepare(`INSERT INTO ${tmp} SELECT ${cols.join(", ")} FROM ${table}`).run();
+      }
+      await db.prepare(`DROP TABLE ${table}`).run();
+      await db.prepare(`ALTER TABLE ${tmp} RENAME TO ${table}`).run();
     }
-    await db.prepare(`DROP TABLE ${table}`).run();
-    await db.prepare(`ALTER TABLE ${tmp} RENAME TO ${table}`).run();
+  } catch (e) {
+    // Игнорируем ошибки миграции типов колонок
   }
 }
 
