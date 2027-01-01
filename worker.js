@@ -933,6 +933,7 @@ export default {
             score21: isMe || isFinished ? card21Score(p.hand || []) : null
           };
         });
+        const opponent = (st.players || []).find((p) => Number(p.id) !== Number(myId));
         return {
           gameType: st.gameType,
           turnId: st.turnId,
@@ -946,6 +947,8 @@ export default {
           board: st.board || null,
           ships: st.ships ? Object.fromEntries(Object.entries(st.ships).map(([k, v]) => [k, Number(k) === Number(myId) || isFinished ? v : [] ])) : null,
           shots: st.shots || null,
+          hits: (st.hits && st.hits[myId]) || [],
+          receivedHits: (st.hits && opponent && st.hits[opponent.id]) || [],
           goAt: st.gameType === "reaction" ? (st.goAt || 0) : null,
           reaction: st.reaction || null,
           ready: st.ready || null
@@ -1351,6 +1354,9 @@ export default {
           const oppShips = st.ships[key];
           const hitShip = oppShips.find((s) => s.includes(idx));
           if (hitShip) {
+            if (!st.hits) st.hits = {};
+            if (!st.hits[me.id]) st.hits[me.id] = [];
+            st.hits[me.id].push(idx);
             const sunk = hitShip.every((c) => st.shots[me.id].includes(c));
             st.log = sunk ? `${me.name} ПОДБИЛ корабль ${opp.name}!` : `${me.name} попал!`;
             if (oppShips.every((s) => s.every((c) => st.shots[me.id].includes(c)))) {
