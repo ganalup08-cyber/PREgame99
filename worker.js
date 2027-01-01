@@ -290,7 +290,16 @@ export default {
     // Схема D1 нужна всем API-эндпоинтам (лидерборд, пополнение, магазин, гонки, карты).
     // Статику не трогаем — иначе каждый запрос файла дёргал бы базу.
     if (url.pathname.startsWith("/api/") || url.pathname === "/webhook" || url.pathname === "/setup-webhook") {
-      await ensureSchema(env.DB);
+      try {
+        if (!env.DB) {
+          return jsonResponse({ error: "Не найдено подключение D1: проверь binding DB в Cloudflare Worker." }, 500);
+        }
+        await ensureSchema(env.DB);
+      } catch (e) {
+        return jsonResponse({
+          error: "Ошибка подготовки базы данных D1: " + String(e?.message || e)
+        }, 500);
+      }
     }
 
     if (url.pathname === "/webhook" && request.method === "POST") {
