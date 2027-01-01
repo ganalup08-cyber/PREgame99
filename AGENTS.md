@@ -13,9 +13,10 @@ Cloudflare Worker (`worker.js`) + D1 SQLite + static assets in `public/` (vanill
 - `public/style.css` — stray legacy HTML file, not linked; harmless.
 
 ## Economy
-- Commission 10% (`settlePot`, fee = floor(pot*0.10)) in both currencies → `bot_treasury.coins_earned` / `stars_earned`.
+- Top-ups: 90% of paid Stars are credited to the player's spendable balance; 10% are reserved in `bot_treasury.stars_earned` and are not withdrawable.
+- Paid game pots: 1% commission (`settlePot`, fee = floor(pot*0.01)) in both currencies → `bot_treasury.coins_earned` / `stars_earned`; the winner receives the remaining 99%.
 - Free (bet=0) games don't touch treasury/balance.
-- Stars withdrawal → Telegram gifts via `sendGift` (`/api/gifts/*`).
+- Stars withdrawal: gift ID and price are revalidated against Telegram `getAvailableGifts`; debit is conditional and refunded if `sendGift` fails.
 
 ## Game types
 Race (koth/sumo/tower/drag) + cards: durak, 21, poker, tictactoe, battleship, reaction.
