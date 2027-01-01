@@ -87,6 +87,26 @@
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; background: #0f172a; border-top: 1px solid #1e293b; padding: 8px 6px; }
     .nav-item { flex: 1; background: none; border: none; color: #64748b; font-size: 12px; font-weight: 700; padding: 6px; cursor: pointer; }
     .nav-item.active { color: #38bdf8; }
+    .tile-ttt { border-color: rgba(239, 68, 68, 0.5); }
+    .tile-sea { border-color: rgba(56, 189, 248, 0.5); }
+    .tile-react { border-color: rgba(234, 179, 8, 0.55); }
+    .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0; }
+    .ttt-cell { aspect-ratio: 1; background: #1e293b; border: 1px solid #334155; border-radius: 10px; font-size: 32px; font-weight: 900; color: #f8fafc; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .ttt-cell.x { color: #38bdf8; }
+    .ttt-cell.o { color: #f472b6; }
+    .ttt-cell:active { transform: scale(0.92); }
+    .bs-wrap { margin: 12px 0; }
+    .bs-title { font-size: 12px; color: #94a3b8; margin-bottom: 6px; text-align: center; }
+    .bs-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    .bs-cell { aspect-ratio: 1; background: #1e293b; border: 1px solid #334155; border-radius: 8px; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .bs-cell.ship { background: #3b82f6; color: #fff; }
+    .bs-cell.shot { background: #ef4444; color: #fff; font-weight: 900; }
+    .bs-cell.hit { background: #f97316; color: #fff; font-weight: 900; }
+    .bs-cell.own { background: #0f172a; border-color: #334155; }
+    .react-pad { width: 200px; height: 120px; background: #1e293b; border: 2px solid #334155; border-radius: 20px; font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 20px auto; color: #94a3b8; cursor: pointer; }
+    .react-pad.wait { border-style: dashed; }
+    .react-pad.go { background: #22c55e; border-color: #16a34a; color: #fff; animation: pulseWait 1.2s infinite; }
+    @keyframes pulseWait { 0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); } 50% { box-shadow: 0 0 22px rgba(34, 197, 94, 0.3); } }
   </style>
 </head>
 <body>
@@ -113,10 +133,13 @@
         <div id="hubScreen">
           <div class="section-head"><h2>🎮 Выбери игру</h2><span class="badge-live">ONLINE • STARS ⭐</span></div>
           <div class="games-grid">
-            <div class="game-tile tile-race" data-open-game="race"><div class="tile-top"><span class="tile-icon">🏎</span><span class="tile-tag">ХИТ</span></div><h3>Ночной Дрифт</h3><p>Шашки с толчками, FR Дрифт и Онлайн-битвы</p></div>
+            <div class="game-tile tile-race" data-open-game="race"><div class="tile-top"><span class="tile-icon">🏎</span><span class="tile-tag">ХИТ</span></div><h3>Ночной Дрифт</h3><p>Царь горы, Толкучки, Небоскрёб и онлайн-гонки</p></div>
             <div class="game-tile tile-durak" data-open-game="durak"><div class="tile-top"><span class="tile-icon">🃏</span><span class="tile-tag">1 на 1</span></div><h3>Дурак</h3><p>Подкидной 36 карт • Бесплатно или на Stars ⭐</p></div>
             <div class="game-tile tile-21" data-open-game="21"><div class="tile-top"><span class="tile-icon">🂡</span><span class="tile-tag">БЫСТРО</span></div><h3>21 (Очко)</h3><p>Набери 21 без перебора • Ставки в 🪙 и ⭐</p></div>
             <div class="game-tile tile-poker" data-open-game="poker"><div class="tile-top"><span class="tile-icon">♠️</span><span class="tile-tag">VIP</span></div><h3>Покер Холдем</h3><p>Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐</p></div>
+            <div class="game-tile tile-ttt" data-open-game="tictactoe"><div class="tile-top"><span class="tile-icon">❌</span><span class="tile-tag">НОВОЕ</span></div><h3>Крестики-нолики</h3><p>Дуэль 3×3 с другом • Бесплатно или ⭐</p></div>
+            <div class="game-tile tile-sea" data-open-game="battleship"><div class="tile-top"><span class="tile-icon">🚢</span><span class="tile-tag">НОВОЕ</span></div><h3>Морской бой</h3><p>Флот 5×5 • Кто первым потопит соперника</p></div>
+            <div class="game-tile tile-react" data-open-game="reaction"><div class="tile-top"><span class="tile-icon">⚡</span><span class="tile-tag">НОВОЕ</span></div><h3>Кто быстрее</h3><p>Реакция на 0.01 сек • Спор на ⭐</p></div>
           </div>
           <div class="ref-banner">
             <div><h4>🎁 Toyota Supra A80</h4><p style="font-size:12px;color:#94a3b8;">Пригласи 3 друзей (<span id="refCount">0</span>/3) + по 500 🪙!</p></div>
@@ -143,6 +166,7 @@
           <div class="online-modes-row">
             <div class="mini-mode-card" data-quick-mp="koth"><div style="font-size:22px;">👑</div><b>Царь горы</b><p style="font-size:11px;color:#94a3b8;">Удержи зону захвата</p></div>
             <div class="mini-mode-card" data-quick-mp="sumo"><div style="font-size:22px;">💥</div><b>Толкучки</b><p style="font-size:11px;color:#94a3b8;">Выбей друзей с арены</p></div>
+            <div class="mini-mode-card" data-quick-mp="tower"><div style="font-size:22px;">🏙️</div><b>Небоскрёб</b><p style="font-size:11px;color:#94a3b8;">Построй башню выше всех</p></div>
           </div>
         </div>
       </div>
@@ -164,6 +188,7 @@
       <div id="raceSubModes" class="pill-group">
         <button class="pill-btn active" data-mp-mode="koth">👑 Царь горы</button>
         <button class="pill-btn" data-mp-mode="sumo">💥 Толкучки</button>
+        <button class="pill-btn" data-mp-mode="tower">🏙️ Небоскрёб</button>
         <button class="pill-btn" data-mp-mode="drag">🏁 Гонка</button>
       </div>
       <div class="pill-group">
@@ -395,7 +420,11 @@
     };
 
     // === ЛОББИ И КОМНАТЫ ===
-    const GAME_TITLES = { race: "🏎 Онлайн-гонки", durak: "🃏 Дурак", "21": "🂡 21 (Очко)", poker: "♠️ Покер Холдем" };
+    const GAME_TITLES = {
+      race: "🏎 Онлайн-арены", durak: "🃏 Дурак", "21": "🂡 21 (Очко)", poker: "♠️ Покер Холдем",
+      tictactoe: "❌ Крестики-нолики", battleship: "🚢 Морской бой", reaction: "⚡ Кто быстрее"
+    };
+    const FRIEND_GAMES = ["durak", "21", "poker", "tictactoe", "battleship", "reaction"];
     function openLobbyModal(g) {
       STATE.lobbyGame = g;
       $("lobbyTitle").textContent = GAME_TITLES[g] || "🌐 Лобби";
@@ -444,6 +473,7 @@
       if (res.error) return alert(res.error);
       if (bet > 0) { if (currency === "stars") STATE.user.stars_balance -= bet; else STATE.user.coins -= bet; updateBalancesUI(); }
       $("lobbyModal").classList.add("hidden");
+      STATE.activeRoomId = res.roomId;
       openWaitingRoom(isRace ? "race" : "card", res.roomId, true);
     };
 
@@ -500,9 +530,15 @@
     const RANK_MAP = { 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "J", 12: "Q", 13: "K", 14: "A" };
     function renderCardHtml(c, idx = null, clickable = false) {
       const isRed = c.s === "♥" || c.s === "♦";
-      return `<div class="playing-card ${isRed ? "red" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}><div>${RANK_MAP[c.r] || c.r}</div><div>${c.s}</div></div>`;
+      const rank = RANK_MAP[c.r] || c.r;
+      return `<div class="playing-card ${isRed ? "red" : ""} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
+        <span class="pc-corner pc-tl">${rank}<i>${c.s}</i></span>
+        <span class="pc-suit">${c.s}</span>
+        <span class="pc-corner pc-br">${rank}<i>${c.s}</i></span>
+      </div>`;
     }
     function openCardTable(room, state, myId) {
+      STATE.activeRoomId = room.id;
       $("cardTableScreen").classList.remove("hidden");
       renderCardState(room, state, myId);
       clearInterval(STATE.pollTimer);
@@ -539,11 +575,72 @@
         $("trumpBadge").textContent = "Холдем"; $("deckCountBadge").textContent = `Стол: ${(st.community || []).length}/5`;
         $("tableBoardCards").innerHTML = (st.community || []).map((c) => renderCardHtml(c)).join("");
         $("cardActionBtns").innerHTML = myTurn ? `<button class="btn-primary full-w" onclick="sendCardMove('check')">✅ Чек / Далее</button>` : `<span style="font-size:12px;color:#94a3b8;">Слово соперника...</span>`;
+      } else if (room.game_type === "tictactoe") {
+        $("trumpBadge").textContent = "3×3"; $("deckCountBadge").textContent = myTurn ? "Твой ход" : "Ход соперника";
+        $("oppHandCards").innerHTML = ""; $("myHandCards").innerHTML = "";
+        $("tableBoardCards").innerHTML = `<div class="ttt-board">${(st.board || Array(9).fill("")).map((v, i) =>
+          `<div class="ttt-cell ${v === "X" ? "x" : v === "O" ? "o" : ""}" onclick="tttMove(${i})">${v}</div>`).join("")}</div>`;
+        $("cardActionBtns").innerHTML = `<span style="font-size:12px;color:#a7f3d0;">${myTurn ? "Твой ход — выбери клетку" : "Ждём ход соперника..."}</span>`;
+      } else if (room.game_type === "battleship") {
+        const myShips = (st.ships && st.ships[myId]) || [];
+        const myShots = (st.shots && st.shots[myId]) || [];
+        const oppShots = (st.shots && st.shots[opp.id]) || [];
+        $("trumpBadge").textContent = "Флот 5×5"; $("deckCountBadge").textContent = myShips.length ? "Флот готов" : "Расставь корабли";
+        $("oppHandCards").innerHTML = ""; $("myHandCards").innerHTML = "";
+        const myFlat = myShips.flat();
+        const oppHits = myFlat.filter((c) => oppShots.includes(c));
+        $("tableBoardCards").innerHTML = `<div class="bs-wrap">
+          <div class="bs-title">🎯 Поле соперника (стреляй)</div>
+          <div class="bs-grid">${Array.from({ length: 25 }, (_, i) => {
+            const shot = myShots.includes(i);
+            return `<div class="bs-cell ${shot ? "shot" : ""}" onclick="bsFire(${i})">${shot ? "💥" : ""}</div>`;
+          }).join("")}</div>
+          <div class="bs-title">🛡 Твой флот</div>
+          <div class="bs-grid own">${Array.from({ length: 25 }, (_, i) => {
+            const mine = myFlat.includes(i);
+            const hit = oppShots.includes(i);
+            return `<div class="bs-cell ${mine ? "ship" : ""} ${hit ? "hit" : ""}">${hit ? "🔥" : mine ? "🚢" : ""}</div>`;
+          }).join("")}</div>
+        </div>`;
+        $("cardActionBtns").innerHTML = myShips.length ? `<span style="font-size:12px;color:#a7f3d0;">${myTurn ? "Твой выстрел" : "Ход соперника..."}</span>` : `<button class="btn-primary full-w" onclick="bsAutoShips()">🚢 Расставить флот автоматически</button>`;
+      } else if (room.game_type === "reaction") {
+        $("trumpBadge").textContent = "⚡ Реакция"; $("deckCountBadge").textContent = "Жми на зелёный!";
+        $("oppHandCards").innerHTML = ""; $("myHandCards").innerHTML = "";
+        const nowMs = Date.now();
+        const go = st.goAt && nowMs >= st.goAt;
+        $("tableBoardCards").innerHTML = `<div class="react-pad ${go ? "go" : "wait"}">${go ? "🟢 ЖМИ!" : "⏳ ЖДИ..."}</div>`;
+        $("cardActionBtns").innerHTML = `<button class="btn-primary full-w" onclick="reactTap()">⚡ Я ГОТОВ</button>`;
       }
       if (room.status === "finished") { clearInterval(STATE.pollTimer); $("cardTableScreen").classList.add("hidden"); showFinishModal(room.winner_name, false); initApp(); }
     }
     window.sendCardMove = async (move, cardIndex = null) => {
       const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex });
+      if (res.error) return alert(res.error);
+      renderCardState(res.room, res.state, res.myId);
+    };
+    window.tttMove = async (cell) => {
+      if (!STATE.activeRoomId) return;
+      const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move: "play", cardIndex: cell });
+      if (res.error) return alert(res.error);
+      renderCardState(res.room, res.state, res.myId);
+    };
+    window.bsFire = async (cell) => {
+      if (!STATE.activeRoomId) return;
+      const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move: "fire", cardIndex: cell });
+      if (res.error) return alert(res.error);
+      renderCardState(res.room, res.state, res.myId);
+    };
+    window.bsAutoShips = async () => {
+      if (!STATE.activeRoomId) return;
+      // 3 однопалубных + 1 двухпалубный (горизонтальный) на поле 5×5
+      const ships = [[0], [7], [18], [21, 22]];
+      const res = await api("/api/cards/ships", { roomId: STATE.activeRoomId, ships });
+      if (res.error) return alert(res.error);
+      renderCardState(res.room, res.state, res.myId);
+    };
+    window.reactTap = async () => {
+      if (!STATE.activeRoomId) return;
+      const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move: "react" });
       if (res.error) return alert(res.error);
       renderCardState(res.room, res.state, res.myId);
     };

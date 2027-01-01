@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.base/
+.polydev/
+*.log
+.DS_Store
+.env
+.env.*

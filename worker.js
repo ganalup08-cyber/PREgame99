@@ -37,13 +37,66 @@ async function tgApi(token, method, body) {
   });
   return res.json();
 }
+async function addColumn(db, table, column, ddl) {
+  try {
+    await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`).run();
+  } catch (e) {
+    // Колонка уже существует — это ожидаемо.
+  }
+}
+
+// Схема создаётся один раз на изолят: повторные ALTER на каждый запрос не нужны.
+let schemaPromise = null;
+
 async function ensureSchema(db) {
+  if (schemaPromise) return schemaPromise;
+  schemaPromise = (async () => {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS bot_treasury (
       id INTEGER PRIMARY KEY,
-      stars_earned INTEGER DEFAULT 0
+      stars_earned INTEGER DEFAULT 0,
+      coins_earned INTEGER DEFAULT 0
     )`),
-    db.prepare(`INSERT OR IGNORE INTO bot_treasury (id, stars_earned) VALUES (1, 0)`),
+    db.prepare(`INSERT OR IGNORE INTO bot_treasury (id, stars_earned, coins_earned) VALUES (1, 0, 0)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS users (
+      user_id INTEGER PRIMARY KEY,
+      username TEXT DEFAULT '',
+      first_name TEXT DEFAULT '',
+      referrer_id INTEGER,
+      coins INTEGER DEFAULT 0,
+      stars_balance INTEGER DEFAULT 0,
+      wins INTEGER DEFAULT 0,
+      losses INTEGER DEFAULT 0,
+      games_played INTEGER DEFAULT 0,
+      best_score INTEGER DEFAULT 0,
+      total_distance REAL DEFAULT 0,
+      selected_car TEXT DEFAULT 'priora',
+      referrals_count INTEGER DEFAULT 0,
+      is_subscribed INTEGER DEFAULT 0,
+      created_at INTEGER DEFAULT 0
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS user_cars (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      car_id TEXT NOT NULL,
+      UNIQUE (user_id, car_id)
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS star_payments (
+      charge_id TEXT PRIMARY KEY,
+      user_id INTEGER,
+      car_id TEXT,
+      amount INTEGER DEFAULT 0,
+      created_at INTEGER DEFAULT 0
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS leaderboard (
+      user_id INTEGER PRIMARY KEY,
+      username TEXT DEFAULT '',
+      first_name TEXT DEFAULT '',
+      car_id TEXT DEFAULT 'priora',
+      car_name TEXT DEFAULT '',
+      score INTEGER DEFAULT 0,
+      updated_at INTEGER DEFAULT 0
+    )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS mp_rooms (
       id TEXT PRIMARY KEY,
       host_id INTEGER,
@@ -84,12 +137,80 @@ async function ensureSchema(db) {
       updated_at INTEGER
     )`)
   ]);
-  try {
-    await db.prepare("ALTER TABLE users ADD COLUMN stars_balance INTEGER DEFAULT 0").run();
-  } catch (e) {}
-    try { await db.prepare("ALTER TABLE mp_rooms ADD COLUMN currency TEXT DEFAULT 'coins'").run(); } catch (e) {}
-  try { await db.prepare("ALTER TABLE mp_rooms ADD COLUMN bet INTEGER DEFAULT 0").run(); } catch (e) {}
+  // Миграции для баз, созданных до текущей схемы.
+  await addColumn(db, "users", "stars_balance", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "wins", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "losses", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "games_played", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "coins", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "best_score", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "total_distance", "REAL DEFAULT 0");
+  await addColumn(db, "users", "selected_car", "TEXT DEFAULT 'priora'");
+  await addColumn(db, "users", "referrals_count", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "is_subscribed", "INTEGER DEFAULT 0");
+  await addColumn(db, "users", "referrer_id", "INTEGER");
+  await addColumn(db, "user_cars", "car_id", "TEXT");
+  await addColumn(db, "star_payments", "amount", "INTEGER DEFAULT 0");
+  await addColumn(db, "leaderboard", "updated_at", "INTEGER DEFAULT 0");
+  await addColumn(db, "mp_rooms", "currency", "TEXT DEFAULT 'coins'");
+  await addColumn(db, "mp_rooms", "bet", "INTEGER DEFAULT 0");
+  await addColumn(db, "mp_rooms", "extra_json", "TEXT DEFAULT '{}'");
+  await addColumn(db, "mp_rooms", "pot", "INTEGER DEFAULT 0");
+  await addColumn(db, "mp_rooms", "max_players", "INTEGER DEFAULT 4");
+  await addColumn(db, "bot_treasury", "coins_earned", "INTEGER DEFAULT 0");
+  })().catch((e) => {
+    // Сбой миграции не должен ронять Worker — сброс кэша позволит повторить попытку.
+    schemaPromise = null;
+    throw e;
+  });
+  return schemaPromise;
+}
 
+/**
+ * Единый расчёт банка: 10% комиссии клуба ВСЕГДА в валюте банка.
+ * Бесплатные столы/комнаты (bet=0) не трогают казну и не начисляют монеты.
+ */
+function settlePot(db, { currency, totalPot, winnerId }) {
+  const pot = Math.max(0, Math.floor(Number(totalPot) || 0));
+  if (!winnerId || pot <= 0) return [];
+  const fee = Math.floor(pot * 0.10);
+  const prize = pot - fee;
+  const queries = [];
+  if (currency === "stars") {
+    queries.push(
+      db.prepare("UPDATE bot_treasury SET stars_earned = COALESCE(stars_earned, 0) + ? WHERE id = 1").bind(fee),
+      db.prepare("UPDATE users SET stars_balance = COALESCE(stars_balance, 0) + ? WHERE user_id = ?").bind(prize, winnerId)
+    );
+  } else {
+    queries.push(
+      db.prepare("UPDATE bot_treasury SET coins_earned = COALESCE(coins_earned, 0) + ? WHERE id = 1").bind(fee),
+      db.prepare("UPDATE users SET coins = COALESCE(coins, 0) + ? WHERE user_id = ?").bind(prize, winnerId)
+    );
+  }
+  queries.push(
+    db.prepare("UPDATE users SET wins = COALESCE(wins, 0) + 1, games_played = COALESCE(games_played, 0) + 1 WHERE user_id = ?").bind(winnerId)
+  );
+  return queries;
+}
+
+function loseStat(db, userId) {
+  return db.prepare("UPDATE users SET losses = COALESCE(losses, 0) + 1, games_played = COALESCE(games_played, 0) + 1 WHERE user_id = ?").bind(userId);
+}
+
+/** Атомарное списание ставки: возвращает true, если хватило баланса. */
+async function debitBet(db, userId, currency, amount) {
+  if (!amount || amount <= 0) return true;
+  const col = currency === "stars" ? "stars_balance" : "coins";
+  const res = await db.prepare(`UPDATE users SET ${col} = COALESCE(${col}, 0) - ? WHERE user_id = ? AND COALESCE(${col}, 0) >= ?`)
+    .bind(amount, userId, amount)
+    .run();
+  return (res.meta?.changes || 0) > 0;
+}
+
+async function creditRefund(db, userId, currency, amount) {
+  if (!amount || amount <= 0) return;
+  const col = currency === "stars" ? "stars_balance" : "coins";
+  await db.prepare(`UPDATE users SET ${col} = COALESCE(${col}, 0) + ? WHERE user_id = ?`).bind(amount, userId).run();
 }
 
 async function verifyTelegramInitData(initData, botToken) {
@@ -143,8 +264,13 @@ export default {
       return jsonResponse({ ok: true });
     }
 
-    if (url.pathname === "/webhook" && request.method === "POST") {
+    // Схема D1 нужна всем API-эндпоинтам (лидерборд, пополнение, магазин, гонки, карты).
+    // Статику не трогаем — иначе каждый запрос файла дёргал бы базу.
+    if (url.pathname.startsWith("/api/") || url.pathname === "/webhook" || url.pathname === "/setup-webhook") {
       await ensureSchema(env.DB);
+    }
+
+    if (url.pathname === "/webhook" && request.method === "POST") {
       const update = await request.json();
 
       if (update.pre_checkout_query) {
@@ -262,7 +388,6 @@ export default {
     }
 
     if (url.pathname === "/api/init" && request.method === "POST") {
-      await ensureSchema(env.DB);
       const { initData, refId } = await request.json();
       const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
       if (!tgUser) return jsonResponse({ error: "Invalid auth" }, 401);
@@ -428,51 +553,69 @@ export default {
       return jsonResponse({ leaderboard: rows.results || [] });
     }
 
-    // === ОНЛАЙН ГОНКИ (ЦАРЬ ГОРЫ, ТОЛКУЧКИ, ДРАГ) НА МОНЕТЫ И STARS (10% КОМИССИЯ БОТА) ===
+    // === ОНЛАЙН АРЕНЫ (ЦАРЬ ГОРЫ, ТОЛКУЧКИ, ДРАГ, НЕБОСКРЁБ) — 10% КОМИССИЯ КЛУБА ===
     if (url.pathname.startsWith("/api/rooms")) {
-      await ensureSchema(env.DB);
       const now = Math.floor(Date.now() / 1000);
       await env.DB.prepare("DELETE FROM mp_rooms WHERE created_at < ?").bind(now - 1800).run();
       await env.DB.prepare("DELETE FROM mp_players WHERE updated_at < ?").bind(now - 1800).run();
 
+      const MP_MODES = ["koth", "sumo", "drag", "tower"];
+      const ARENA_R = 320;          // радиус арены/зоны
+      const KOTH_R = 90;            // радиус зоны захвата
+      const KOTH_TARGET = 100;      // очков удержания до победы
+      const MAX_SPEED = 520;        // юнитов/сек (анти-спидхак)
+
+      function parseExtra(room) {
+        try { return JSON.parse(room.extra_json || "{}") || {}; } catch (e) { return {}; }
+      }
+
+      function genRoomId() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+      }
+
       if (url.pathname === "/api/rooms/list" && request.method === "GET") {
         const rooms = await env.DB.prepare(
-          `SELECT r.*, (SELECT COUNT(*) FROM mp_players p WHERE p.room_id = r.id) as player_count
+          `SELECT r.id, r.host_name, r.mode, r.currency, r.bet, r.status, r.max_players, r.created_at,
+                  (SELECT COUNT(*) FROM mp_players p WHERE p.room_id = r.id) as player_count
            FROM mp_rooms r WHERE r.status = 'waiting' ORDER BY r.created_at DESC LIMIT 20`
         ).all();
         return jsonResponse({ rooms: rooms.results || [] });
       }
 
       if (url.pathname === "/api/rooms/create" && request.method === "POST") {
-        const { initData, mode, currency, bet } = await request.json();
+        const { initData, mode, currency, bet, friendMode } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
         const cur = currency === "stars" ? "stars" : "coins";
+        const mpMode = MP_MODES.includes(mode) ? mode : "koth";
         const safeBet = Math.max(0, Math.min(Math.floor(Number(bet) || 0), 5000));
+        const maxPlayers = friendMode ? 2 : 4;
         const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (!user) return jsonResponse({ error: "Профиль не найден" }, 400);
 
         if (safeBet > 0) {
-          const bal = cur === "stars" ? (user.stars_balance || 0) : (user.coins || 0);
-          if (bal < safeBet) {
+          const okDebit = await debitBet(env.DB, tgUser.id, cur, safeBet);
+          if (!okDebit) {
             return jsonResponse({ error: cur === "stars" ? "Недостаточно Stars ⭐. Пополни баланс сверху!" : "Недостаточно монет 🪙" }, 400);
           }
-          const col = cur === "stars" ? "stars_balance" : "coins";
-          await env.DB.prepare(`UPDATE users SET ${col} = ${col} - ? WHERE user_id = ?`).bind(safeBet, tgUser.id).run();
         }
 
         const car = CARS_CATALOG.find((c) => c.id === user.selected_car) || CARS_CATALOG[0];
-        const roomId = String(Math.floor(1000 + Math.random() * 9000));
+        const roomId = genRoomId();
         const hostName = tgUser.first_name || tgUser.username || "Гонщик";
+        const extra = JSON.stringify({ kingId: 0, holdSec: 0, roundStart: now, arenaR: ARENA_R, kothR: KOTH_R });
 
         await env.DB.batch([
-          env.DB.prepare("INSERT INTO mp_rooms (id, host_id, host_name, mode, currency, bet, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'waiting', ?)")
-            .bind(roomId, tgUser.id, hostName, mode || "koth", cur, safeBet, now),
-          env.DB.prepare("INSERT INTO mp_players (room_id, user_id, name, car_id, car_color, x, y, angle, score, alive, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, 1, ?)")
-            .bind(roomId, tgUser.id, hostName, car.id, car.color, now)
+          env.DB.prepare(
+            "INSERT INTO mp_rooms (id, host_id, host_name, mode, currency, bet, status, created_at, extra_json, pot, max_players) VALUES (?, ?, ?, ?, ?, ?, 'waiting', ?, ?, ?, ?)"
+          ).bind(roomId, tgUser.id, hostName, mpMode, cur, safeBet, now, extra, safeBet, maxPlayers),
+          env.DB.prepare(
+            "INSERT INTO mp_players (room_id, user_id, name, car_id, car_color, x, y, angle, score, alive, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, 1, ?)"
+          ).bind(roomId, tgUser.id, hostName, car.id, car.color, now)
         ]);
 
-        return jsonResponse({ ok: true, roomId });
+        return jsonResponse({ ok: true, roomId, maxPlayers });
       }
 
       if (url.pathname === "/api/rooms/join" && request.method === "POST") {
@@ -484,32 +627,32 @@ export default {
         if (!room) return jsonResponse({ error: "Комната не найдена или закрыта" }, 404);
 
         const existing = await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ? AND user_id = ?")
-          .bind(room.id, tgUser.id)
-          .first();
+          .bind(room.id, tgUser.id).first();
+        if (existing) return jsonResponse({ ok: true, room });
 
-        if (!existing) {
-          if (room.status !== "waiting") return jsonResponse({ error: "Матч уже идёт" }, 400);
-          const countRow = await env.DB.prepare("SELECT COUNT(*) as cnt FROM mp_players WHERE room_id = ?").bind(room.id).first();
-          if ((countRow?.cnt || 0) >= 4) return jsonResponse({ error: "Комната заполнена (макс. 4)" }, 400);
+        if (room.status !== "waiting") return jsonResponse({ error: "Матч уже идёт" }, 400);
+        const countRow = await env.DB.prepare("SELECT COUNT(*) as cnt FROM mp_players WHERE room_id = ?").bind(room.id).first();
+        const maxPlayers = room.max_players || 4;
+        if ((countRow?.cnt || 0) >= maxPlayers) return jsonResponse({ error: `Комната заполнена (макс. ${maxPlayers})` }, 400);
 
-          const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
-          if (room.bet > 0) {
-            const bal = room.currency === "stars" ? (user.stars_balance || 0) : (user.coins || 0);
-            if (bal < room.bet) {
-              return jsonResponse({ error: `Для входа нужно ${room.bet} ${room.currency === "stars" ? "⭐" : "🪙"}` }, 400);
-            }
-            const col = room.currency === "stars" ? "stars_balance" : "coins";
-            await env.DB.prepare(`UPDATE users SET ${col} = ${col} - ? WHERE user_id = ?`).bind(room.bet, tgUser.id).run();
+        const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (!user) return jsonResponse({ error: "Профиль не найден" }, 400);
+        if (room.bet > 0) {
+          const okDebit = await debitBet(env.DB, tgUser.id, room.currency, room.bet);
+          if (!okDebit) {
+            return jsonResponse({ error: `Для входа нужно ${room.bet} ${room.currency === "stars" ? "⭐" : "🪙"}` }, 400);
           }
-
-          const car = CARS_CATALOG.find((c) => c.id === user.selected_car) || CARS_CATALOG[0];
-          const pName = tgUser.first_name || tgUser.username || "Гонщик";
-          await env.DB.prepare("INSERT INTO mp_players (room_id, user_id, name, car_id, car_color, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
-            .bind(room.id, tgUser.id, pName, car.id, car.color, now)
-            .run();
+          await env.DB.prepare("UPDATE mp_rooms SET pot = COALESCE(pot, 0) + ? WHERE id = ?").bind(room.bet, room.id).run();
         }
 
-        return jsonResponse({ ok: true, room });
+        const car = CARS_CATALOG.find((c) => c.id === user.selected_car) || CARS_CATALOG[0];
+        const pName = tgUser.first_name || tgUser.username || "Гонщик";
+        await env.DB.prepare(
+          "INSERT INTO mp_players (room_id, user_id, name, car_id, car_color, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
+        ).bind(room.id, tgUser.id, pName, car.id, car.color, now).run();
+
+        const updated = await env.DB.prepare("SELECT * FROM mp_rooms WHERE id = ?").bind(room.id).first();
+        return jsonResponse({ ok: true, room: updated });
       }
 
       if (url.pathname === "/api/rooms/start" && request.method === "POST") {
@@ -517,65 +660,173 @@ export default {
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
-        await env.DB.prepare("UPDATE mp_rooms SET status = 'playing', started_at = ? WHERE id = ? AND host_id = ?")
-          .bind(now, String(roomId), tgUser.id)
-          .run();
+        const room = await env.DB.prepare("SELECT * FROM mp_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room) return jsonResponse({ error: "Комната не найдена" }, 404);
+        if (Number(room.host_id) !== Number(tgUser.id)) return jsonResponse({ error: "Только хозяин комнаты" }, 403);
+
+        const extra = parseExtra(room);
+        extra.roundStart = now;
+        extra.kingId = 0;
+        await env.DB.batch([
+          env.DB.prepare("UPDATE mp_rooms SET status = 'playing', started_at = ?, extra_json = ? WHERE id = ?")
+            .bind(now, JSON.stringify(extra), room.id),
+          env.DB.prepare("UPDATE mp_players SET score = 0, alive = 1, x = 0, y = 0, updated_at = ? WHERE room_id = ?").bind(now, room.id)
+        ]);
+        return jsonResponse({ ok: true });
+      }
+
+      if (url.pathname === "/api/rooms/cancel" && request.method === "POST") {
+        const { initData, roomId } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM mp_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room) return jsonResponse({ ok: true });
+        if (Number(room.host_id) !== Number(tgUser.id)) return jsonResponse({ error: "Только хозяин комнаты" }, 403);
+        if (room.status === "finished") return jsonResponse({ ok: true });
+
+        const players = (await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ?").bind(room.id).all()).results || [];
+        const queries = [env.DB.prepare("UPDATE mp_rooms SET status = 'finished', winner_name = 'Отменено' WHERE id = ?").bind(room.id)];
+        for (const p of players) {
+          const refund = (room.bet || 0);
+          if (refund > 0) queries.push(env.DB.prepare(
+            `UPDATE users SET ${room.currency === "stars" ? "stars_balance" : "coins"} = COALESCE(${room.currency === "stars" ? "stars_balance" : "coins"}, 0) + ? WHERE user_id = ?`
+          ).bind(refund, p.user_id));
+        }
+        await env.DB.batch(queries);
         return jsonResponse({ ok: true });
       }
 
       if (url.pathname === "/api/rooms/sync" && request.method === "POST") {
-        const { initData, roomId, x, y, angle, score, alive, finished } = await request.json();
+        const { initData, roomId, x, y, angle, score, alive, finished, height } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
         const room = await env.DB.prepare("SELECT * FROM mp_rooms WHERE id = ?").bind(String(roomId)).first();
         if (!room) return jsonResponse({ error: "Room closed" }, 404);
 
-        await env.DB.prepare(
-          "UPDATE mp_players SET x = ?, y = ?, angle = ?, score = ?, alive = ?, updated_at = ? WHERE room_id = ? AND user_id = ?"
-        )
-          .bind(Number(x) || 0, Number(y) || 0, Number(angle) || 0, Number(score) || 0, alive ? 1 : 0, now, room.id, tgUser.id)
-          .run();
+        const players = (await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ?").bind(room.id).all()).results || [];
+        const me = players.find((p) => Number(p.user_id) === Number(tgUser.id));
+        if (!me) return jsonResponse({ error: "Вы не в комнате" }, 403);
 
-        const playersRes = await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ?").bind(room.id).all();
-        const players = playersRes.results || [];
+        const extra = parseExtra(room);
+        const mode = room.mode || "koth";
 
-        if (finished && room.status === "playing") {
-          const sorted = [...players].sort((a, b) => b.alive - a.alive || b.score - a.score);
-          const winner = sorted[0];
-          const totalPot = (room.bet || 0) * players.length;
+        // --- Анти-спидхак: позиция не может прыгнуть дальше maxSpeed * dt ---
+        const prevT = me.updated_at || now;
+        const dt = Math.max(0, Math.min(2, now - prevT)) || 0.25;
+        let nx = Number(x) || 0, ny = Number(y) || 0;
+        const maxDelta = MAX_SPEED * Math.max(dt, 0.25) + 60;
+        const distFromPrev = Math.hypot(nx - (me.x || 0), ny - (me.y || 0));
+        if (distFromPrev > maxDelta) {
+          const k = maxDelta / distFromPrev;
+          nx = (me.x || 0) + (nx - (me.x || 0)) * k;
+          ny = (me.y || 0) + (ny - (me.y || 0)) * k;
+        }
 
-          if (winner) {
-            const queries = [
-              env.DB.prepare("UPDATE mp_rooms SET status = 'finished', winner_name = ? WHERE id = ?").bind(winner.name, room.id)
-            ];
-            if (room.currency === "stars" && totalPot > 0) {
-              const botFee = Math.floor(totalPot * 0.10);
-              const prize = totalPot - botFee;
-              queries.push(
-                env.DB.prepare("UPDATE bot_treasury SET stars_earned = stars_earned + ? WHERE id = 1").bind(botFee),
-                env.DB.prepare("UPDATE users SET stars_balance = COALESCE(stars_balance, 0) + ? WHERE user_id = ?").bind(prize, winner.user_id)
-              );
-            } else {
-              const coinPrize = totalPot + 150;
-              queries.push(
-                env.DB.prepare("UPDATE users SET coins = coins + ?, best_score = MAX(best_score, ?) WHERE user_id = ?")
-                  .bind(coinPrize, Math.floor(winner.score), winner.user_id)
-              );
+        let myAlive = alive ? 1 : 0;
+        let myScore = Number(score) || 0;
+        let myAngle = Number(angle) || 0;
+        const updates = [];
+
+        if (room.status === "playing") {
+          // ЦАРЬ ГОРЫ: очки копятся, пока игрок внутри зоны захвата
+          if (mode === "koth") {
+            const inZone = Math.hypot(nx, ny) <= KOTH_R;
+            if (inZone && myAlive) {
+              myScore = (me.score || 0) + dt;
+              extra.kingId = tgUser.id;
+              extra.holdSec = (extra.holdSec || 0) + dt;
+            } else if (Number(extra.kingId) === Number(tgUser.id)) {
+              extra.kingId = 0;
             }
-            await env.DB.batch(queries);
-            room.status = "finished";
-            room.winner_name = winner.name;
+            extra.lastTick = now;
+          }
+          // ТОЛКУЧКИ: вылет за арену = выбывание
+          else if (mode === "sumo") {
+            if (Math.hypot(nx, ny) > ARENA_R) myAlive = 0;
+            if (players.filter((p) => p.alive && Number(p.user_id) !== Number(tgUser.id)).length === 0) {
+              // остальные уже мертвы — этот игрок победил
+            }
+          }
+          // ДРАГ: очки = дистанция
+          else if (mode === "drag") {
+            myScore = Math.max(myScore, Number(score) || 0);
+          }
+          // НЕБОСКРЁБ: высота башни = очки
+          else if (mode === "tower") {
+            const h = Math.max(0, Math.min(500, Number(height) || 0));
+            myScore = Math.max(me.score || 0, h);
+          }
+
+          // Обновляем игрока
+          await env.DB.prepare(
+            "UPDATE mp_players SET x = ?, y = ?, angle = ?, score = ?, alive = ?, updated_at = ? WHERE room_id = ? AND user_id = ?"
+          ).bind(nx, ny, myAngle, myScore, myAlive, now, room.id, tgUser.id).run();
+        }
+
+        // Перечитываем состояние после апдейта
+        const fresh = (await env.DB.prepare("SELECT * FROM mp_players WHERE room_id = ?").bind(room.id).all()).results || [];
+
+        // --- Проверка условий победы ---
+        let winner = null;
+        if (room.status === "playing") {
+          if (mode === "koth") {
+            const top = [...fresh].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+            if (top && (top.score || 0) >= KOTH_TARGET) winner = top;
+          } else if (mode === "sumo") {
+            const aliveOnes = fresh.filter((p) => p.alive);
+            if (aliveOnes.length === 1 && fresh.length >= 2) winner = aliveOnes[0];
+          } else if (mode === "drag") {
+            const top = [...fresh].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+            if (top && (top.score || 0) >= 1000) winner = top;
+          } else if (mode === "tower") {
+            const top = [...fresh].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+            if (top && (top.score || 0) >= 300) winner = top;
+          }
+          if (finished && !winner) {
+            const sorted = [...fresh].sort((a, b) => (b.alive || 0) - (a.alive || 0) || (b.score || 0) - (a.score || 0));
+            winner = sorted[0] || null;
           }
         }
 
-        return jsonResponse({ room, players, myId: tgUser.id });
+        if (winner && room.status === "playing") {
+          const pot = Math.max(0, Number(room.pot) || ((room.bet || 0) * fresh.length));
+          const payoutQueries = settlePot(env.DB, { currency: room.currency, totalPot: pot, winnerId: winner.user_id });
+          // проигравшим — статистика
+          const losers = fresh.filter((p) => Number(p.user_id) !== Number(winner.user_id));
+          for (const l of losers) payoutQueries.push(loseStat(env.DB, l.user_id));
+
+          await env.DB.batch([
+            env.DB.prepare("UPDATE mp_rooms SET status = 'finished', winner_name = ?, extra_json = ? WHERE id = ?")
+              .bind(winner.name, JSON.stringify(extra), room.id),
+            ...payoutQueries
+          ]);
+          room.status = "finished";
+          room.winner_name = winner.name;
+        } else if (room.status === "playing") {
+          await env.DB.prepare("UPDATE mp_rooms SET extra_json = ? WHERE id = ?").bind(JSON.stringify(extra), room.id).run();
+        }
+
+        const outPlayers = fresh.map((p) => ({
+          ...p,
+          isKing: Number(extra.kingId) === Number(p.user_id)
+        }));
+
+        return jsonResponse({
+          room: { ...room, extra: parseExtra(room) },
+          players: outPlayers,
+          myId: tgUser.id,
+          holdSec: extra.holdSec || 0,
+          kothTarget: KOTH_TARGET
+        });
       }
+
+      return jsonResponse({ error: "Unknown room endpoint" }, 404);
     }
 
     // === КАРТОЧНЫЙ КЛУБ (ДУРАК, 21, ПОКЕР) С СЕРВЕРНОЙ КОЛОДОЙ И 10% КОМИССИЕЙ БОТА ===
     if (url.pathname.startsWith("/api/cards")) {
-      await ensureSchema(env.DB);
       const now = Math.floor(Date.now() / 1000);
       await env.DB.prepare("DELETE FROM card_rooms WHERE created_at < ?").bind(now - 1800).run();
 
@@ -624,24 +875,14 @@ export default {
         return rank * 100000 + vals[0] * 100 + vals[1];
       }
 
-      async function payoutCardWinner(room, winnerUserId, winnerName) {
+      async function payoutCardWinner(room, winnerUserId, winnerName, loserUserId) {
         const totalPot = (room.bet || 0) * 2;
         const queries = [
           env.DB.prepare("UPDATE card_rooms SET status = 'finished', winner_name = ?, updated_at = ? WHERE id = ?")
-            .bind(winnerName, now, room.id)
+            .bind(winnerName, now, room.id),
+          ...settlePot(env.DB, { currency: room.currency, totalPot, winnerId: winnerUserId })
         ];
-        if (room.currency === "stars" && totalPot > 0) {
-          const botFee = Math.floor(totalPot * 0.10);
-          const prize = totalPot - botFee;
-          queries.push(
-            env.DB.prepare("UPDATE bot_treasury SET stars_earned = stars_earned + ? WHERE id = 1").bind(botFee),
-            env.DB.prepare("UPDATE users SET stars_balance = COALESCE(stars_balance, 0) + ? WHERE user_id = ?").bind(prize, winnerUserId)
-          );
-        } else {
-          queries.push(
-            env.DB.prepare("UPDATE users SET coins = coins + ? WHERE user_id = ?").bind(totalPot + 120, winnerUserId)
-          );
-        }
+        if (loserUserId) queries.push(loseStat(env.DB, loserUserId));
         await env.DB.batch(queries);
       }
 
@@ -666,7 +907,13 @@ export default {
           table: st.table || [],
           community: st.community || [],
           players: safePlayers,
-          log: st.log || ""
+          log: st.log || "",
+          board: st.board || null,
+          ships: st.ships ? Object.fromEntries(Object.entries(st.ships).map(([k, v]) => [k, Number(k) === Number(myId) || isFinished ? v : [] ])) : null,
+          shots: st.shots || null,
+          goAt: st.gameType === "reaction" ? (st.goAt || 0) : null,
+          reaction: st.reaction || null,
+          ready: st.ready || null
         };
       }
 
@@ -685,17 +932,17 @@ export default {
         const cur = currency === "stars" ? "stars" : "coins";
         const safeBet = Math.max(0, Math.min(Math.floor(Number(bet) || 0), 5000));
         const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (!user) return jsonResponse({ error: "Профиль не найден" }, 400);
 
         if (safeBet > 0) {
-          const bal = cur === "stars" ? (user.stars_balance || 0) : (user.coins || 0);
-          if (bal < safeBet) return jsonResponse({ error: cur === "stars" ? "Недостаточно Stars ⭐" : "Недостаточно монет 🪙" }, 400);
-          const col = cur === "stars" ? "stars_balance" : "coins";
-          await env.DB.prepare(`UPDATE users SET ${col} = ${col} - ? WHERE user_id = ?`).bind(safeBet, tgUser.id).run();
+          const okDebit = await debitBet(env.DB, tgUser.id, cur, safeBet);
+          if (!okDebit) return jsonResponse({ error: cur === "stars" ? "Недостаточно Stars ⭐" : "Недостаточно монет 🪙" }, 400);
         }
 
         const roomId = String(Math.floor(1000 + Math.random() * 9000));
         const hostName = tgUser.first_name || tgUser.username || "Игрок";
-        const gType = ["durak", "21", "poker"].includes(gameType) ? gameType : "durak";
+        const ALL_GAMES = ["durak", "21", "poker", "tictactoe", "battleship", "reaction"];
+        const gType = ALL_GAMES.includes(gameType) ? gameType : "durak";
         const initState = { gameType: gType, players: [{ id: tgUser.id, name: hostName, hand: [] }], log: "Ожидание соперника..." };
 
         await env.DB.prepare(
@@ -731,13 +978,12 @@ export default {
         }
 
         const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (!user) return jsonResponse({ error: "Профиль не найден" }, 400);
         if (room.bet > 0) {
-          const bal = room.currency === "stars" ? (user.stars_balance || 0) : (user.coins || 0);
-          if (bal < room.bet) {
+          const okDebit = await debitBet(env.DB, tgUser.id, room.currency, room.bet);
+          if (!okDebit) {
             return jsonResponse({ error: `Для входа нужно ${room.bet} ${room.currency === "stars" ? "⭐" : "🪙"}` }, 400);
           }
-          const col = room.currency === "stars" ? "stars_balance" : "coins";
-          await env.DB.prepare(`UPDATE users SET ${col} = ${col} - ? WHERE user_id = ?`).bind(room.bet, tgUser.id).run();
         }
 
         const guestName = tgUser.first_name || tgUser.username || "Игрок 2";
@@ -776,6 +1022,20 @@ export default {
           st.stage = "flop";
           st.turnId = host.id;
           st.log = `Флоп на столе! Слово за ${host.name}`;
+        } else if (room.game_type === "tictactoe") {
+          st.board = Array(9).fill("");
+          st.turnId = host.id;
+          st.log = `Крестики-нолики! ${host.name} ходит X`;
+        } else if (room.game_type === "battleship") {
+          st.ships = st.ships || {};
+          st.shots = {};
+          st.turnId = host.id;
+          st.log = "Расставьте корабли: 3 однопалубных и 1 двухпалубный";
+        } else if (room.game_type === "reaction") {
+          st.goAt = Date.now() + 2500 + Math.floor(Math.random() * 2000);
+          st.reaction = {};
+          st.turnId = 0;
+          st.log = "Приготовьтесь... Нажмите, когда загорится ЗЕЛЁНЫЙ!";
         }
 
         await env.DB.prepare("UPDATE card_rooms SET status = 'playing', state_json = ?, updated_at = ? WHERE id = ?")
@@ -806,6 +1066,39 @@ export default {
         });
       }
 
+      // Расстановка кораблей в морском бою
+      if (url.pathname === "/api/cards/ships" && request.method === "POST") {
+        const { initData, roomId, ships } = await request.json();
+        const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+        if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+
+        const room = await env.DB.prepare("SELECT * FROM card_rooms WHERE id = ?").bind(String(roomId)).first();
+        if (!room || room.status !== "playing") return jsonResponse({ error: "Игра не активна" }, 400);
+
+        const st = JSON.parse(room.state_json || "{}");
+        if (!st.ships) st.ships = {};
+        if (!Array.isArray(ships) || !ships.length) return jsonResponse({ error: "Некорректная расстановка" }, 400);
+
+        const clean = ships.map((s) => (Array.isArray(s) ? s.map(Number).filter((n) => n >= 0 && n <= 24) : [])).filter((s) => s.length > 0);
+        if (!clean.length) return jsonResponse({ error: "Нет кораблей" }, 400);
+        st.ships[tgUser.id] = clean;
+
+        const opp = st.players.find((p) => Number(p.id) !== Number(tgUser.id));
+        const bothReady = opp && st.ships[opp.id] && st.ships[opp.id].length;
+        st.log = bothReady ? "Оба флота готовы! Начинайте обстрел" : `${st.players.find((p) => Number(p.id) === Number(tgUser.id))?.name || "Игрок"} расставил флот. Ждём соперника`;
+
+        await env.DB.prepare("UPDATE card_rooms SET state_json = ?, updated_at = ? WHERE id = ?")
+          .bind(JSON.stringify(st), now, room.id)
+          .run();
+
+        return jsonResponse({
+          ok: true,
+          room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name },
+          state: sanitizeCardState(st, tgUser.id, false),
+          myId: tgUser.id
+        });
+      }
+
       if (url.pathname === "/api/cards/action" && request.method === "POST") {
         const { initData, roomId, move, cardIndex } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
@@ -822,7 +1115,7 @@ export default {
         if (move === "surrender") {
           st.log = `${me.name} сдался! Победил ${opp.name}`;
           await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-          await payoutCardWinner(room, opp.id, opp.name);
+          await payoutCardWinner(room, opp.id, opp.name, me.id);
           return jsonResponse({
             ok: true,
             room: { ...room, status: "finished", winner_name: opp.name },
@@ -844,7 +1137,7 @@ export default {
             if (myScore > 21) {
               st.log = `${me.name} перебрал (${myScore})! Победил ${opp.name}`;
               await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-              await payoutCardWinner(room, opp.id, opp.name);
+              await payoutCardWinner(room, opp.id, opp.name, me.id);
               return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: opp.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
             }
             st.log = `${me.name} взял карту`;
@@ -858,7 +1151,7 @@ export default {
               const winner = s1 >= s2 ? me : opp;
               st.log = `Вскрытие! ${me.name}: ${s1}, ${opp.name}: ${s2}. Победил ${winner.name}!`;
               await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-              await payoutCardWinner(room, winner.id, winner.name);
+              await payoutCardWinner(room, winner.id, winner.name, winner.id === me.id ? opp.id : me.id);
               return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
             }
             st.turnId = opp.id;
@@ -898,7 +1191,7 @@ export default {
                 const winner = p1Score >= p2Score ? me : opp;
                 st.log = `Шоудаун! Победил ${winner.name}`;
                 await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-                await payoutCardWinner(room, winner.id, winner.name);
+                await payoutCardWinner(room, winner.id, winner.name, winner.id === me.id ? opp.id : me.id);
                 return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
               }
             } else {
@@ -968,8 +1261,86 @@ export default {
             const winner = me.hand.length === 0 ? me : opp;
             st.log = `Победа! ${winner.name} вышел из игры!`;
             await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-            await payoutCardWinner(room, winner.id, winner.name);
+            await payoutCardWinner(room, winner.id, winner.name, winner.id === me.id ? opp.id : me.id);
             return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+          }
+        }
+
+        // --- КРЕСТИКИ-НОЛИКИ 3×3 ---
+        if (room.game_type === "tictactoe") {
+          const cell = Number(cardIndex);
+          if (!st.board) st.board = Array(9).fill("");
+          if (cell < 0 || cell > 8 || st.board[cell]) return jsonResponse({ error: "Клетка занята" }, 400);
+          const sym = Number(me.id) === Number(st.players[0].id) ? "X" : "O";
+          st.board[cell] = sym;
+          const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+          const winLine = lines.find(([a,b,c]) => st.board[a] && st.board[a] === st.board[b] && st.board[a] === st.board[c]);
+          if (winLine) {
+            st.log = `${me.name} собрал линию ${sym}! Победа!`;
+            await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+            await payoutCardWinner(room, me.id, me.name, opp.id);
+            return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: me.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+          }
+          if (st.board.every((c) => c)) {
+            st.log = "Ничья! Клетки кончились";
+            st.turnId = 0;
+            await env.DB.prepare("UPDATE card_rooms SET status = 'finished', winner_name = 'Ничья', state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+            return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: "Ничья" }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+          }
+          st.turnId = opp.id;
+          st.log = `${me.name} поставил ${sym}. Ход ${opp.name}`;
+        }
+
+        // --- МОРСКОЙ БОЙ 5×5 ---
+        if (room.game_type === "battleship") {
+          const idx = Number(cardIndex);
+          if (idx < 0 || idx > 24) return jsonResponse({ error: "Неверная клетка" }, 400);
+          if (!st.ships) st.ships = {};
+          if (!st.ships[me.id]) return jsonResponse({ error: "Сначала расставь корабли" }, 400);
+          const key = String(opp.id);
+          if (!st.ships[key] || !st.ships[key].length) {
+            // соперник ещё не расставил
+            return jsonResponse({ error: "Соперник ещё расставляет корабли" }, 400);
+          }
+          if (!st.shots) st.shots = {};
+          if (!st.shots[me.id]) st.shots[me.id] = [];
+          if (st.shots[me.id].includes(idx)) return jsonResponse({ error: "Уже стрелял сюда" }, 400);
+          st.shots[me.id].push(idx);
+
+          const oppShips = st.ships[key];
+          const hitShip = oppShips.find((s) => s.includes(idx));
+          if (hitShip) {
+            const sunk = hitShip.every((c) => st.shots[me.id].includes(c));
+            st.log = sunk ? `${me.name} ПОДБИЛ корабль ${opp.name}!` : `${me.name} попал!`;
+            if (oppShips.every((s) => s.every((c) => st.shots[me.id].includes(c)))) {
+              st.log = `${me.name} потопил весь флот! Победа!`;
+              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+              await payoutCardWinner(room, me.id, me.name, opp.id);
+              return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: me.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+            }
+            st.turnId = me.id; // попал — стреляешь снова
+          } else {
+            st.log = `${me.name} промахнулся`;
+            st.turnId = opp.id;
+          }
+        }
+
+        // --- РЕАКЦИЯ ---
+        if (room.game_type === "reaction") {
+          if (move === "react") {
+            if (!st.goAt || Date.now() < st.goAt) return jsonResponse({ error: "Рано! Жди сигнала" }, 400);
+            const rt = Date.now() - st.goAt;
+            st.reaction = st.reaction || {};
+            st.reaction[me.id] = rt;
+            st.log = `${me.name} среагировал за ${rt} мс`;
+            if (st.reaction[opp.id] !== undefined) {
+              const winner = st.reaction[me.id] <= st.reaction[opp.id] ? me : opp;
+              st.log = `⏱ ${me.name}: ${st.reaction[me.id]} мс • ${opp.name}: ${st.reaction[opp.id]} мс. Победа ${winner.name}!`;
+              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+              await payoutCardWinner(room, winner.id, winner.name, winner.id === me.id ? opp.id : me.id);
+              return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
+            }
+            st.turnId = opp.id;
           }
         }
 
@@ -1004,7 +1375,6 @@ export default {
     }
 
     if (url.pathname === "/api/gifts/withdraw" && request.method === "POST") {
-      await ensureSchema(env.DB);
       const { initData, giftId, starCost } = await request.json();
       const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
       if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
