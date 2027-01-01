@@ -1159,7 +1159,7 @@ export default {
         if (move === "surrender") {
           st.log = `${me.name} сдался! Победил ${opp.name}`;
           await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-          await payoutCardWinner(room, opp.id, opp.name, me.id);
+          await payoutCardWinner(room, opp.id, opp.name, me.id, room.game_type === "durak" ? st.players.length : 2);
           return jsonResponse({
             ok: true,
             room: { ...room, status: "finished", winner_name: opp.name },
