@@ -1007,10 +1007,11 @@ export default {
         if(owned)return jsonResponse({ok:true,alreadyOwned:true});
         const user=await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id=?").bind(tgUser.id).first();
         if(!user||Number(user.stars_balance)<item.price)return jsonResponse({error:"Недостаточно Stars на игровом балансе"},400);
-        await env.DB.batch([
-          env.DB.prepare("UPDATE users SET stars_balance=stars_balance-? WHERE user_id=? AND stars_balance>=?").bind(item.price,tgUser.id,item.price),
+        const purchase=await env.DB.batch([
+          env.DB.prepare("UPDATE users SET stars_balance=stars_balance-? WHERE user_id=? AND stars_balance>=? AND NOT EXISTS (SELECT 1 FROM durak_cosmetics WHERE user_id=? AND cosmetic_id=?)").bind(item.price,tgUser.id,item.price,tgUser.id,item.id),
           env.DB.prepare("INSERT OR IGNORE INTO durak_cosmetics(user_id,cosmetic_id,purchased_at) VALUES(?,?,?)").bind(tgUser.id,item.id,Date.now())
         ]);
+        if(!purchase[0]?.meta?.changes)return jsonResponse({error:"Недостаточно Stars или предмет уже куплен"},400);
         const fresh=await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id=?").bind(tgUser.id).first();
         return jsonResponse({ok:true,balance:fresh?.stars_balance||0,owned:true});
       }
