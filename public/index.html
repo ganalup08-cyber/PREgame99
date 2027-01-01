@@ -363,7 +363,18 @@
         ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: liveInit, ...body }) }
         : { method: "GET" };
       const res = await fetch(path, opts);
-      return res.json();
+      const raw = await res.text();
+      let data;
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        const preview = raw.replace(/\\s+/g, " ").slice(0, 180);
+        throw new Error("Сервер вернул не JSON (HTTP " + res.status + "). Ответ: " + (preview || "пусто"));
+      }
+      if (!res.ok && !data.error) {
+        throw new Error("Ошибка сервера HTTP " + res.status);
+      }
+      return data;
     }
 
     function updateBalancesUI() {
