@@ -657,6 +657,7 @@
       const me = (st.players || []).find((p) => Number(p.id) === Number(myId)) || { hand: [] };
       const opp = (st.players || []).find((p) => Number(p.id) !== Number(myId)) || { name: "Соперник", handCount: 0 };
       $("myName").textContent = me.name || "Вы";
+      if(room.game_type==="durak"){ $("classicOpponent").classList.add("hidden"); $("durakSeats").classList.remove("hidden"); $("durakSeats").innerHTML=(st.players||[]).filter(p=>Number(p.id)!==Number(myId)).map(p=>"<div class='durak-seat "+(Number(st.turnId)===Number(p.id)?"active":"")+"'><b>"+p.name+"</b><span>🂠 "+p.handCount+" карт</span>"+(Number(p.id)===Number(st.defenderId)?"<small>🛡 Защита</small>":"")+"</div>").join(""); } else { $("classicOpponent").classList.remove("hidden"); $("durakSeats").classList.add("hidden"); }
       $("oppName").textContent = opp.name || "Соперник";
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
       $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back">★</div>`).join("");
@@ -670,8 +671,10 @@
         $("trumpCardVisual").innerHTML = st.trump ? renderCardHtml(st.trump) : "";
         $("trumpCardVisual").classList.toggle("hidden", !st.trump); $("durakStickerBar").classList.remove("hidden");
         $("tableBoardCards").innerHTML = (st.table || []).map((p) => `<div class="durak-pair">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense).replace('class="playing-card','class="playing-card defense-card') : ""}</div>`).join("");
-        const isAtk = Number(st.attackerId) === Number(myId);
-        $("cardActionBtns").innerHTML = myTurn ? (isAtk && st.table.length > 0 && st.table.every((p) => p.defense) ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✅ Бито</button>` : !isAtk && st.table.length > 0 ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Забрать</button>` : `<span style="font-size:12px;color:#a7f3d0;">Нажми на карту</span>`) : `<span style="font-size:12px;color:#94a3b8;">Ход соперника...</span>`;
+        const isDefender = Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
+        const allPassed = (st.players||[]).filter(p=>Number(p.id)!==Number(st.defenderId)).every(p=>(st.passedIds||[]).includes(Number(p.id)));
+        const allCovered = (st.table||[]).length>0 && (st.table||[]).every(p=>p.defense);
+        $("cardActionBtns").innerHTML = myTurn ? (isDefender ? (st.table.some(p=>!p.defense) ? "<button class='btn-danger full-w' onclick=\"sendCardMove('take')\">📥 Забрать карты</button>" : "<span>Защищайся или жди подкидывания</span>") : (allPassed && allCovered ? "<button class='btn-primary full-w' onclick=\"sendCardMove('bito')\">✅ Бито — следующий круг</button>" : "<button class='btn-secondary full-w' onclick=\"sendCardMove('pass')\">⏭ Пропустить подкидывание</button>")) : "<span>Ход другого игрока...</span>";
       } else if (room.game_type === "21") {
         $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
         $("cardActionBtns").innerHTML = myTurn && !me.stand ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>` : `<span style="font-size:12px;color:#94a3b8;">Ждём соперника...</span>`;
