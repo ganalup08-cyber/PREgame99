@@ -610,8 +610,14 @@ export default {
         const mpMode = MP_MODES.includes(mode) ? mode : "koth";
         const safeBet = Math.max(0, Math.min(Math.floor(Number(bet) || 0), 5000));
         const maxPlayers = friendMode ? 2 : 4;
-        const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
-        if (!user) return jsonResponse({ error: "Профиль не найден" }, 400);
+        let user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (!user) {
+          const hostName = tgUser.first_name || tgUser.username || "Гонщик";
+          await env.DB.prepare("INSERT INTO users (user_id, username, first_name, referrer_id, stars_balance, coins) VALUES (?, ?, ?, 0, 0, 0)")
+            .bind(tgUser.id, tgUser.username || "", hostName)
+            .run();
+          user = { selected_car: "priora" };
+        }
 
         if (safeBet > 0) {
           const okDebit = await debitBet(env.DB, tgUser.id, cur, safeBet);
@@ -950,8 +956,14 @@ export default {
 
         const cur = currency === "stars" ? "stars" : "coins";
         const safeBet = Math.max(0, Math.min(Math.floor(Number(bet) || 0), 5000));
-        const user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
-        if (!user) return jsonResponse({ error: "Профиль не найден" }, 400);
+        let user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
+        if (!user) {
+          const hostName = tgUser.first_name || tgUser.username || "Игрок";
+          await env.DB.prepare("INSERT INTO users (user_id, username, first_name, referrer_id, stars_balance, coins) VALUES (?, ?, ?, 0, 0, 0)")
+            .bind(tgUser.id, tgUser.username || "", hostName)
+            .run();
+          user = { selected_car: "priora" };
+        }
 
         if (safeBet > 0) {
           const okDebit = await debitBet(env.DB, tgUser.id, cur, safeBet);
