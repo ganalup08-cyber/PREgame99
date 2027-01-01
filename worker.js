@@ -1326,9 +1326,17 @@ export default {
             return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: me.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
           }
           if (st.board.every((c) => c)) {
-            st.log = "Ничья! Клетки кончились";
+            st.log = "Ничья! Клетки кончились — ставки возвращены";
             st.turnId = 0;
-            await env.DB.prepare("UPDATE card_rooms SET status = 'finished', winner_name = 'Ничья', state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+            const balanceColumn = room.currency === "stars" ? "stars_balance" : "coins";
+            await env.DB.batch([
+              env.DB.prepare("UPDATE card_rooms SET status = 'finished', winner_name = 'Ничья', state_json = ?, updated_at = ? WHERE id = ?")
+                .bind(JSON.stringify(st), now, room.id),
+              env.DB.prepare(`UPDATE users SET ${balanceColumn} = COALESCE(${balanceColumn}, 0) + ? WHERE user_id = ?`)
+                .bind(room.bet || 0, st.players[0].id),
+              env.DB.prepare(`UPDATE users SET ${balanceColumn} = COALESCE(${balanceColumn}, 0) + ? WHERE user_id = ?`)
+                .bind(room.bet || 0, st.players[1].id)
+            ]);
             return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: "Ничья" }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
           }
           st.turnId = opp.id;
