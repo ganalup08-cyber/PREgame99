@@ -977,12 +977,15 @@ export default {
         const tgUser=await verifyTelegramInitData(initData,env.BOT_TOKEN);
         if(!tgUser)return jsonResponse({error:"Auth error"},401);
         const catalog=[
-          {id:"classic",name:"Классика",type:"back",price:0,pattern:"blue"},
-          {id:"royal",name:"Королевская",type:"back",price:45,pattern:"gold"},
-          {id:"neon",name:"Неон",type:"back",price:65,pattern:"neon"},
-          {id:"ruby",name:"Рубин",type:"back",price:85,pattern:"ruby"},
-          {id:"emoji",name:"Эмоции",type:"stickers",price:35,emojis:["😂","🔥","😎","👏","😭","🤡"]},
-          {id:"party",name:"Вечеринка",type:"stickers",price:55,emojis:["🎉","🥳","💎","❤️","💀","👑"]}
+          {id:"classic",name:"Классика 36",type:"back",price:0,pattern:"blue",description:"Традиционная колода с чистой типографикой"},
+          {id:"royal",name:"Имперский двор",type:"back",price:55,pattern:"gold",description:"Золото, гербы и королевские орнаменты"},
+          {id:"neon",name:"Неоновый клуб",type:"back",price:65,pattern:"neon",description:"Холодное свечение и геометрия кибер-клуба"},
+          {id:"ruby",name:"Рубиновый бархат",type:"back",price:75,pattern:"ruby",description:"Бордовый лак, тонкая филигрань и розовое золото"},
+          {id:"baroque",name:"Барочная гравюра",type:"back",price:95,pattern:"baroque",description:"Винтажная гравюра, кремовая бумага и медь"},
+          {id:"emoji",name:"Мемы и эмоции",type:"stickers",price:35,emojis:["😂","🔥","😎","👏","😭","🤡"]},
+          {id:"party",name:"Вечеринка",type:"stickers",price:55,emojis:["🎉","🥳","💎","❤️","💀","👑"]},
+          {id:"animals",name:"Зверский набор",type:"stickers",price:45,emojis:["🐸","🦊","🐼","🐵","🐱","🐺"]},
+          {id:"chaos",name:"Полный хаос",type:"stickers",price:65,emojis:["💣","👀","🫠","🤯","🗿","💸"]}
         ];
         if(action==="list"){
           const owned=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=?").bind(tgUser.id).all();
@@ -992,7 +995,7 @@ export default {
           return jsonResponse({items:catalog,owned:(owned.results||[]).map(x=>x.cosmetic_id),balance:user?.stars_balance||0,settings:settings||{card_style:"classic",sticker_pack:"emoji"}});
         }
         if(action==="equip"){
-          const allowed=["classic","royal","neon","ruby","emoji","party"];
+          const allowed=["classic","royal","neon","ruby","baroque","emoji","party","animals","chaos"];
           if(!allowed.includes(cosmeticId))return jsonResponse({error:"Стиль не найден"},400);
           if(cosmeticId==="emoji"||cosmeticId==="party"){const ownedPack=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=? AND cosmetic_id=?").bind(tgUser.id,cosmeticId).first();if(!ownedPack)return jsonResponse({error:"Сначала купи этот набор"},403);await env.DB.prepare("INSERT OR IGNORE INTO durak_user_settings(user_id,card_style,sticker_pack) VALUES(?,?,?)").bind(tgUser.id,"classic","emoji").run();await env.DB.prepare("UPDATE durak_user_settings SET sticker_pack=? WHERE user_id=?").bind(cosmeticId,tgUser.id).run();return jsonResponse({ok:true,stickerPack:cosmeticId});}
           if(cosmeticId!=="classic"){
