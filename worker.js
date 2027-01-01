@@ -1331,7 +1331,7 @@ export default {
               const winner=out||players.find(p=>p.id!==alive[0]?.id)||me;
               st.log=alive.length===1?`${alive[0].name} остался с картами — дурак!`:`${winner.name} победил!`;
               await env.DB.prepare("UPDATE card_rooms SET state_json=? WHERE id=?").bind(JSON.stringify(st),room.id).run();
-              await payoutCardWinner(room,winner.id,winner.name,alive[0]?.id||me.id);
+              await payoutCardWinner(room,winner.id,winner.name,alive[0]?.id||me.id,players.length);
               return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:winner.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});
             }
           }
