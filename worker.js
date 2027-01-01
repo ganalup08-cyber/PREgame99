@@ -45,6 +45,24 @@ async function addColumn(db, table, column, ddl) {
   }
 }
 
+async function fixColumnType(db, table, column, expectedType) {
+  const info = await db.prepare(`PRAGMA table_info(${table})`).all();
+  const col = info.find(c => c.name === column);
+  if (col && col.type.toLowerCase() !== expectedType.toLowerCase()) {
+    const all = await db.prepare(`SELECT * FROM ${table}`).all();
+    const cols = all[0] ? Object.keys(all[0]) : [];
+    const newCols = cols.map(c => c === column ? `"${column}" ${expectedType}` : `"${c}"`).join(", ");
+    const tmp = `${table}_tmp`;
+    await db.prepare(`CREATE TABLE ${tmp} (${newCols})`).run();
+    if (all.length) {
+      const vals = all.map(r => "(" + cols.map(c => JSON.stringify(r[c])).join(", ") + ")").join(", ");
+      await db.prepare(`INSERT INTO ${tmp} SELECT ${cols.join(", ")} FROM ${table}`).run();
+    }
+    await db.prepare(`DROP TABLE ${table}`).run();
+    await db.prepare(`ALTER TABLE ${tmp} RENAME TO ${table}`).run();
+  }
+}
+
 // Схема создаётся один раз на изолят: повторные ALTER на каждый запрос не нужны.
 let schemaPromise = null;
 
@@ -155,7 +173,8 @@ async function ensureSchema(db) {
   await addColumn(db, "mp_rooms", "currency", "TEXT DEFAULT 'coins'");
   await addColumn(db, "mp_rooms", "bet", "INTEGER DEFAULT 0");
   await addColumn(db, "mp_rooms", "extra_json", "TEXT DEFAULT '{}'");
-  await addColumn(db, "mp_rooms", "pot", "INTEGER DEFAULT 0");
+  await addColumn(db, "mp_rooms", "pot", "TEXT DEFAULT '{\"coins\":0,\"stars\":0}'");
+  await fixColumnType(db, "mp_rooms", "pot", "TEXT");
   await addColumn(db, "mp_rooms", "max_players", "INTEGER DEFAULT 4");
   await addColumn(db, "bot_treasury", "coins_earned", "INTEGER DEFAULT 0");
   })().catch((e) => {
