@@ -190,7 +190,7 @@ async function ensureSchema(db) {
 }
 
 /**
- * Единый расчёт банка: 10% комиссии клуба ВСЕГДА в валюте банка.
+ * Единый расчёт банка: 1% комиссии клуба с банка каждой платной игры.
  * Бесплатные столы/комнаты (bet=0) не трогают казну и не начисляют монеты.
  */
 function settlePot(db, { currency, totalPot, winnerId }) {
@@ -582,7 +582,7 @@ export default {
       return jsonResponse({ leaderboard: rows.results || [] });
     }
 
-    // === ОНЛАЙН АРЕНЫ (ЦАРЬ ГОРЫ, ТОЛКУЧКИ, ДРАГ, НЕБОСКРЁБ) — 10% КОМИССИЯ КЛУБА ===
+    // === ОНЛАЙН АРЕНЫ (ЦАРЬ ГОРЫ, ТОЛКУЧКИ, ДРАГ, НЕБОСКРЁБ) — 1% КОМИССИЯ КЛУБА ===
     if (url.pathname.startsWith("/api/rooms")) {
       const now = Math.floor(Date.now() / 1000);
       await env.DB.prepare("DELETE FROM mp_rooms WHERE created_at < ?").bind(now - 1800).run();
@@ -860,7 +860,7 @@ export default {
       return jsonResponse({ error: "Unknown room endpoint" }, 404);
     }
 
-    // === КАРТОЧНЫЙ КЛУБ (ДУРАК, 21, ПОКЕР) С СЕРВЕРНОЙ КОЛОДОЙ И 10% КОМИССИЕЙ БОТА ===
+    // === КАРТОЧНЫЙ КЛУБ (ДУРАК, 21, ПОКЕР) С СЕРВЕРНОЙ КОЛОДОЙ И 1% КОМИССИЕЙ БОТА ===
     if (url.pathname.startsWith("/api/cards")) {
       const now = Math.floor(Date.now() / 1000);
       await env.DB.prepare("DELETE FROM card_rooms WHERE created_at < ?").bind(now - 1800).run();
