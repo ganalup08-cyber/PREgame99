@@ -609,7 +609,7 @@
         } else {
           const stRes = await api("/api/cards/state", { roomId });
           if (stRes.error) { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); return; }
-          $("waitRoomInfo").textContent = `${GAME_TITLES[stRes.room.game_type]} • Ставка: ${stRes.room.bet || "Бесплатно"}`;
+          $("waitRoomInfo").textContent = `${GAME_TITLES[stRes.room.game_type]} • Игроков: ${(stRes.state.players||[]).length}/${stRes.state.maxPlayers||2} • Ставка: ${stRes.room.bet || "Бесплатно"}`;
           $("waitPlayersList").innerHTML = (stRes.state.players || []).map((p) => `<div>👤 ${p.name}</div>`).join("");
           if (stRes.room.status === "playing") { clearInterval(STATE.pollTimer); $("waitingModal").classList.add("hidden"); openCardTable(stRes.room, stRes.state, stRes.myId); }
         }
@@ -651,7 +651,7 @@
     }
     function renderCardState(room, st, myId) {
       const sym = room.currency === "stars" ? "⭐" : "🪙";
-      $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`;
+      $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`; $("btnDurakMenu").classList.toggle("hidden",room.game_type!=="durak");
       $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${sym}`;
       $("cardStatusLog").textContent = st.log || ""; $("durakStickerBar").classList.toggle("hidden",room.game_type!=="durak"); if(room.game_type==="durak"){const set=STATE.durakStickerPack==="party"?["🎉","🥳","💎","❤️","💀","👑"]:["😂","🔥","😎","👏","😭","🤡"];$("durakStickerBar").innerHTML="";set.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>sendDurakSticker(e);$("durakStickerBar").appendChild(b);});} if(room.game_type==="durak" && st.lastSticker && Number(st.lastSticker.at)>Number(window.__lastDurakStickerAt||0)){window.__lastDurakStickerAt=Number(st.lastSticker.at);const toast=$("durakStickerToast");toast.textContent=st.lastSticker.emoji;toast.classList.remove("hidden");setTimeout(()=>toast.classList.add("hidden"),900);}
       const me = (st.players || []).find((p) => Number(p.id) === Number(myId)) || { hand: [] };
@@ -660,7 +660,7 @@
       if(room.game_type==="durak"){ $("classicOpponent").classList.add("hidden"); $("durakSeats").classList.remove("hidden"); $("durakSeats").innerHTML=(st.players||[]).filter(p=>Number(p.id)!==Number(myId)).map(p=>"<div class='durak-seat "+(Number(st.turnId)===Number(p.id)?"active":"")+"'><b>"+p.name+"</b><span>🂠 "+p.handCount+" карт</span>"+(Number(p.id)===Number(st.defenderId)?"<small>🛡 Защита</small>":"")+"</div>").join(""); } else { $("classicOpponent").classList.remove("hidden"); $("durakSeats").classList.add("hidden"); }
       $("oppName").textContent = opp.name || "Соперник";
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
-      $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back">★</div>`).join("");
+      $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back style-${STATE.durakStyle || "classic"}">★</div>`).join("");
       const myTurn = Number(st.turnId) === Number(myId);
       $("myHandCards").innerHTML = (me.hand || []).map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,myTurn && room.game_type==="durak").replace('class="playing-card ','style="--fan-r:'+d*4.2+'deg;--fan-y:'+Math.abs(d)*2+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join("");
       $("myScore21").classList.toggle("hidden", room.game_type !== "21");
