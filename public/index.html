@@ -544,7 +544,7 @@
       const list = STATE.lobbyGame === "race" ? (res.rooms || []) : (res.rooms || []).filter((r) => r.game_type === STATE.lobbyGame);
       $("openRoomsList").innerHTML = list.length ? list.map((r) => `
         <div class="room-item">
-          <div><b>#${r.id}</b> • ${r.host_name}<br><span style="color:#94a3b8">${r.bet > 0 ? r.bet + (r.currency === "stars" ? " ⭐" : " 🪙") : "Бесплатно"}</span></div>
+          <div><b>#${r.id}</b> • ${r.host_name}<br><span style="color:#94a3b8">${r.players || 1}/${r.max_players || 2} игроков • ${r.bet > 0 ? r.bet + (r.currency === "stars" ? " ⭐" : " 🪙") : "Бесплатно"}</span></div>
           <button class="btn-mini" onclick="${STATE.lobbyGame === "race" ? `joinRaceRoom('${r.id}')` : `joinCardRoom('${r.id}')`}">Войти</button>
         </div>`).join("") : "<p style='font-size:12px;color:#64748b;'>Нет открытых комнат</p>";
     }
@@ -589,7 +589,7 @@
       const res = await api("/api/cards/join", { roomId });
       if (res.error) return alert(res.error);
       $("lobbyModal").classList.add("hidden"); $("waitingModal").classList.add("hidden");
-      openCardTable(res.room, res.state, res.myId);
+      if(res.room.status==="waiting") openWaitingRoom("card",roomId,false); else openCardTable(res.room, res.state, res.myId);
     };
 
     function openWaitingRoom(type, roomId, isHost) {
