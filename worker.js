@@ -1169,7 +1169,8 @@ export default {
         }
 
         if (room.game_type === "durak" && move === "sticker") {
-          const allowed = ["😂","🔥","😎","👏","😭","🤡"];
+          const prefs = await env.DB.prepare("SELECT sticker_pack FROM durak_user_settings WHERE user_id = ?").bind(tgUser.id).first();
+          const allowed = prefs?.sticker_pack === "party" ? ["🎉","🥳","💎","❤️","💀","👑"] : ["😂","🔥","😎","👏","😭","🤡"];
           if (!allowed.includes(sticker)) return jsonResponse({ error: "Стикер недоступен" }, 400);
           st.lastSticker = { emoji: sticker, userId: me.id, at: Date.now() };
           await env.DB.prepare("UPDATE card_rooms SET state_json = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(st), now, room.id).run();
