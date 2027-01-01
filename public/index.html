@@ -176,6 +176,58 @@
 #durakStickerBar button{width:39px;height:36px;border:1px solid #b18a4366;border-radius:12px;background:#061b16;font-size:21px}
 #cardTableScreen.durak-no-anim .durak-pair,#cardTableScreen.durak-no-anim .playing-card{animation:none!important;transition:none!important}#durakStickerToast{position:absolute;z-index:12;left:50%;top:40%;transform:translate(-50%,-50%);font-size:52px;pointer-events:none;filter:drop-shadow(0 5px 8px #000)}
 #durakSeats{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:4px 6px}.durak-seat{min-width:72px;max-width:31%;padding:6px 8px;border:1px solid #ffffff22;border-radius:12px;background:#071c17;text-align:center;font-size:11px;color:#e8f5ed}.durak-seat.active{border-color:#f5cf73;box-shadow:0 0 12px #f5cf7355}#durakMaxPlayers{width:100%;padding:10px;border-radius:12px;background:#10251f;color:#fff;border:1px solid #b18a43;margin:5px 0 10px}.durak-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.durak-menu-grid button,.durak-shop-item button{padding:10px;border-radius:12px;border:1px solid #ffffff22;background:#10251f;color:#fff;font-weight:800}#durakShopItems{display:grid;gap:8px}.durak-shop-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:12px;background:#10251f;font-size:12px}#cardTableScreen .playing-card.style-royal{border:2px solid #d7a83f;background:linear-gradient(145deg,#fff7d7,#e7bd62)}#cardTableScreen .playing-card.style-neon{border:2px solid #35e6d4;background:linear-gradient(145deg,#f4ffff,#b5fff6)}#cardTableScreen .playing-card.style-ruby{border:2px solid #a52345;background:linear-gradient(145deg,#fff0f3,#efb0c1)}
+
+/* ДУРАК — polished tabletop presentation */
+#cardTableScreen{background:radial-gradient(ellipse at 50% 35%,#123b32 0%,#071b19 58%,#050b12 100%)}
+#cardTableScreen .table-topbar{background:linear-gradient(180deg,rgba(8,18,28,.98),rgba(12,27,34,.94));border-bottom:1px solid rgba(214,177,101,.35);box-shadow:0 5px 18px #0005}
+#cardTableScreen .opp-zone{min-height:82px;padding:8px 12px 2px}
+#cardTableScreen #durakSeats{gap:8px;align-items:center}
+#cardTableScreen .durak-seat{min-width:82px;padding:8px 10px;background:linear-gradient(145deg,#15382e,#071a17);border:1px solid #d7b66a44;box-shadow:0 5px 12px #0004}
+#cardTableScreen .durak-seat b{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff1c8}
+#cardTableScreen .durak-seat span,#cardTableScreen .durak-seat small{display:block;margin-top:3px;color:#b9d8c7;font-size:10px}
+#cardTableScreen .durak-seat.active{background:linear-gradient(145deg,#5b431d,#172b20);border-color:#f6d77b;box-shadow:0 0 0 1px #f6d77b55,0 0 20px #eabf5b33}
+#cardTableScreen .table-center{flex:1;min-height:220px;margin:5px 9px 3px;padding:12px 8px 10px;border:7px solid #684522;border-radius:34px;background:radial-gradient(ellipse at 50% 42%,#16865c 0%,#086344 48%,#03432f 100%);box-shadow:inset 0 0 0 2px #e6bd6b55,inset 0 12px 35px #ffffff0a,0 12px 28px #0008}
+#cardTableScreen .table-center:before{content:"";position:absolute;inset:7px;border:1px solid #d6b46b35;border-radius:23px;pointer-events:none}
+#cardTableScreen .deck-display{height:102px;min-height:102px;width:100%;justify-content:center;gap:0;isolation:isolate}
+#cardTableScreen .deck-stack{width:62px;height:84px;transform:translateX(19px);z-index:4}
+#cardTableScreen .deck-stack .playing-card{width:52px;min-width:52px;height:74px;border-radius:8px}
+#cardTableScreen .deck-stack .deck-under{left:7px;top:0;transform:rotate(8deg);box-shadow:0 4px 9px #0007}
+#cardTableScreen .deck-stack .deck-top{left:1px;top:4px;display:grid;place-items:center;font-size:23px;transform:rotate(-2deg);box-shadow:0 6px 13px #0008,inset 0 0 0 3px #ffffff20}
+#cardTableScreen .deck-stack span{top:77px;left:-15px;width:86px;color:#fff0c4;text-shadow:0 2px 3px #000;font-size:10px}
+#cardTableScreen .trump-card-slot{left:calc(50% - 62px);top:9px;width:65px;height:82px;z-index:2;overflow:visible}
+#cardTableScreen .trump-card-slot .playing-card{left:15px;top:4px;width:54px;min-width:54px;height:78px;transform:rotate(90deg);transform-origin:50% 50%;box-shadow:0 5px 13px #0009}
+#cardTableScreen #trumpBadge{display:inline-block;padding:4px 10px;border:1px solid #f6d77b55;border-radius:20px;background:#062d20aa;color:#fff0b9;font-weight:800;letter-spacing:.3px}
+#cardTableScreen #tableBoardCards{width:100%;min-height:130px;max-height:34vh;align-items:center;justify-content:center;gap:clamp(0px,1vw,8px);overflow-x:auto;overflow-y:visible;padding:10px 8px 14px;scrollbar-width:none}
+#cardTableScreen #tableBoardCards::-webkit-scrollbar,#cardTableScreen #myHandCards::-webkit-scrollbar{display:none}
+#cardTableScreen .durak-pair{flex:0 0 78px;width:78px;height:112px;margin:0 1px;animation:durakCardLand .38s cubic-bezier(.18,.78,.25,1.15) both;filter:drop-shadow(0 8px 7px #001b12aa)}
+#cardTableScreen .durak-pair:nth-child(2n){animation-delay:.035s}
+#cardTableScreen .durak-pair .playing-card{width:58px;min-width:58px;height:84px;border-radius:9px;box-shadow:0 5px 12px #001b12aa}
+#cardTableScreen .durak-pair .defense-card{left:23px;top:17px;transform:rotate(9deg);z-index:2;box-shadow:0 7px 14px #001b12cc}
+@keyframes durakCardLand{0%{opacity:0;transform:translateY(-58px) scale(.72) rotate(-8deg)}72%{opacity:1;transform:translateY(5px) scale(1.035) rotate(1deg)}100%{transform:translateY(0) scale(1) rotate(0)}}
+#cardTableScreen #myHandCards{height:clamp(135px,25vh,184px);min-height:135px;width:100%;align-items:flex-end;justify-content:center;overflow:visible;padding:12px 7px 8px;gap:0;perspective:850px}
+#cardTableScreen #myHandCards .playing-card{flex:0 0 clamp(43px,12vw,58px);width:clamp(43px,12vw,58px);min-width:clamp(43px,12vw,58px);height:clamp(68px,19vw,88px);margin-left:clamp(-19px,-4vw,-12px);transform:translateY(var(--fan-y,0)) rotate(var(--fan-r,0));transform-origin:50% 115%;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s;z-index:var(--fan-z,1);box-shadow:0 8px 17px #0008, inset 0 0 0 1px #ffffff70}
+#cardTableScreen #myHandCards .playing-card:first-child{margin-left:0}
+#cardTableScreen #myHandCards .playing-card.playable{cursor:pointer}
+#cardTableScreen #myHandCards .playing-card.playable:active{transform:translateY(-29px) rotate(0deg) scale(1.09);z-index:40;filter:brightness(1.08)}
+#cardTableScreen .playing-card{overflow:hidden;border:1px solid #fff5d8;border-radius:10px;background:linear-gradient(145deg,#fffefb 0%,#f5f0e5 58%,#ded5c3 100%);box-shadow:0 5px 13px #0006;color:#172033;text-shadow:0 1px #fff;font-family:Georgia,'Times New Roman',serif}
+#cardTableScreen .playing-card:after{content:"";position:absolute;inset:4px;border:1px solid #b8a98b55;border-radius:6px;pointer-events:none}
+#cardTableScreen .playing-card .pc-corner{font-family:Georgia,serif;font-size:clamp(10px,2.8vw,13px);font-weight:900;line-height:1}
+#cardTableScreen .playing-card .pc-tl{top:6px;left:6px}
+#cardTableScreen .playing-card .pc-br{bottom:6px;right:6px}
+#cardTableScreen .playing-card .pc-suit{font-size:clamp(25px,7vw,34px);text-shadow:0 1px 1px #0002}
+#cardTableScreen .playing-card.red{color:#c51e35}
+#cardTableScreen .playing-card.back{border:2px solid #e5c77e;background:repeating-linear-gradient(45deg,#163f73 0 5px,#1d5790 5px 10px);color:#f8e4a6;box-shadow:inset 0 0 0 4px #ffffff20,0 5px 12px #0008}
+#cardTableScreen .playing-card.style-royal{background:linear-gradient(145deg,#fff7d7,#e7bd62);border-color:#f3d27d}
+#cardTableScreen .playing-card.style-neon{background:linear-gradient(145deg,#f4ffff,#b5fff6);border-color:#35e6d4}
+#cardTableScreen .playing-card.style-ruby{background:linear-gradient(145deg,#fff0f3,#efb0c1);border-color:#a52345}
+#cardTableScreen #cardStatusLog{max-width:95%;min-height:19px;color:#fff1c2;text-align:center;text-shadow:0 2px 4px #002416;line-height:1.35}
+#cardTableScreen #cardActionBtns{padding:5px 12px 3px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+#cardTableScreen #cardActionBtns button{min-height:43px;border-radius:14px;box-shadow:0 5px 13px #0004}
+#durakStickerBar{padding:3px 8px 6px}
+#durakStickerBar button{background:linear-gradient(145deg,#174b38,#09281f);border-color:#d7b66a66;box-shadow:0 4px 9px #0004;transition:transform .12s}
+#durakStickerBar button:active{transform:scale(.88)}
+@media(max-width:380px){#cardTableScreen .table-center{margin-left:5px;margin-right:5px;padding-left:3px;padding-right:3px}#cardTableScreen .durak-pair{flex-basis:68px;width:68px}#cardTableScreen .durak-pair .playing-card{width:53px;min-width:53px;height:78px}#cardTableScreen .durak-pair .defense-card{left:19px;top:15px}#cardTableScreen #myHandCards .playing-card{margin-left:-15px}}
+
   </style>
 </head>
 <body>
