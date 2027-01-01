@@ -145,7 +145,8 @@ async function ensureSchema(db) {
       PRIMARY KEY (room_id, user_id)
     )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS durak_cosmetics (user_id INTEGER NOT NULL, cosmetic_id TEXT NOT NULL, purchased_at INTEGER DEFAULT 0, PRIMARY KEY(user_id,cosmetic_id))`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS durak_user_settings (user_id INTEGER PRIMARY KEY, card_style TEXT DEFAULT "classic", sticker_pack TEXT DEFAULT "emoji")`),\n    db.prepare(`CREATE TABLE IF NOT EXISTS card_rooms (
+    db.prepare(`CREATE TABLE IF NOT EXISTS durak_user_settings (user_id INTEGER PRIMARY KEY, card_style TEXT DEFAULT "classic", sticker_pack TEXT DEFAULT "emoji")`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS card_rooms (
       id TEXT PRIMARY KEY,
       game_type TEXT,
       host_id INTEGER,
@@ -942,7 +943,8 @@ export default {
           return {
             id: p.id,
             name: p.name,
-            handCount: (p.hand || []).length,\n            isDefender: Number(p.id) === Number(st.defenderId),
+            handCount: (p.hand || []).length,
+            isDefender: Number(p.id) === Number(st.defenderId),
             hand: isMe || isFinished ? p.hand : [],
             stand: !!p.stand,
             score21: isMe || isFinished ? card21Score(p.hand || []) : null
@@ -1047,7 +1049,8 @@ export default {
         const hostName = tgUser.first_name || tgUser.username || "Игрок";
         const ALL_GAMES = ["durak", "21", "poker", "tictactoe", "battleship", "reaction"];
         const gType = ALL_GAMES.includes(gameType) ? gameType : "durak";
-        const seats = gType === "durak" ? Math.max(2, Math.min(4, Number(maxPlayers) || 2)) : 2;\n        const initState = { gameType: gType, maxPlayers: seats, players: [{ id: tgUser.id, name: hostName, hand: [] }], log: `Ожидание игроков: 1/${seats}` };
+        const seats = gType === "durak" ? Math.max(2, Math.min(4, Number(maxPlayers) || 2)) : 2;
+        const initState = { gameType: gType, maxPlayers: seats, players: [{ id: tgUser.id, name: hostName, hand: [] }], log: `Ожидание игроков: 1/${seats}` };
 
         await env.DB.prepare(
           "INSERT INTO card_rooms (id, game_type, host_id, host_name, currency, bet, status, state_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'waiting', ?, ?, ?)"
