@@ -649,7 +649,7 @@
     $("btnDurakCreateLobby").onclick = () => window.openDurakLobby("create");
     $("btnDurakFindLobby").onclick = () => window.openDurakLobby("find");
     $("btnDurakQuickFree").onclick = () => window.openDurakLobby("create");
-    $("btnDurakHubShop").onclick = openDurakShop;
+    $("btnDurakHubShop").onclick = () => window.openDurakShop?.();
     async function loadDurakHub(){
       const host=$("durakHubPreview");
       try{
