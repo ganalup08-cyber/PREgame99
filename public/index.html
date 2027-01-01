@@ -513,7 +513,7 @@
     function openLobbyModal(g) {
       STATE.lobbyGame = g;
       $("lobbyTitle").textContent = GAME_TITLES[g] || "🌐 Лобби";
-      $("raceSubModes").classList.toggle("hidden", g !== "race");
+      $("raceSubModes").classList.toggle("hidden", g !== "race"); $("durakSeatsWrap").classList.toggle("hidden",g!=="durak");
       $("lobbyModal").classList.remove("hidden");
       refreshOpenRooms();
     }
@@ -557,7 +557,7 @@
       const bet = STATE.lobbyCur === "free" ? 0 : Math.max(0, Number(STATE.lobbyBet) || 0);
       const isRace = STATE.lobbyGame === "race";
       const endpoint = isRace ? "/api/rooms/create" : "/api/cards/create";
-      const payload = isRace ? { mode: STATE.mpSubMode, currency, bet } : { gameType: STATE.lobbyGame, currency, bet };
+      const payload = isRace ? { mode: STATE.mpSubMode, currency, bet } : { gameType: STATE.lobbyGame, currency, bet, maxPlayers: STATE.lobbyGame === "durak" ? Number($("durakMaxPlayers").value) : 2 };
       button.disabled = true;
       button.textContent = "⏳ Создаём комнату...";
       try {
@@ -633,7 +633,7 @@
     function renderCardHtml(c, idx = null, clickable = false) {
       const isRed = c.s === "♥" || c.s === "♦";
       const rank = RANK_MAP[c.r] || c.r;
-      return `<div class="playing-card ${isRed ? "red" : ""} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
+      return `<div class="playing-card style-${STATE.durakStyle || "classic"} ${isRed ? "red" : ""} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
         <span class="pc-corner pc-tl">${rank}<i>${c.s}</i></span>
         <span class="pc-suit">${c.s}</span>
         <span class="pc-corner pc-br">${rank}<i>${c.s}</i></span>
@@ -720,6 +720,11 @@
       }
       if (room.status === "finished") { clearInterval(STATE.pollTimer); $("cardTableScreen").classList.add("hidden"); showFinishModal(room.winner_name, false); initApp(); }
     }
+    $("btnDurakMenu").onclick=()=>{$("durakMenuModal").classList.remove("hidden");};
+    window.showDurakRules=()=>{$("durakMenuModal").classList.add("hidden");$("durakInfoTitle").textContent="📖 Правила";$("durakInfoBody").textContent="Цель — избавиться от карт. Бей карту старшей картой той же масти или козырем. Другие игроки могут подкидывать совпадающий номинал. Защитник может забрать карты. Когда все атакующие пропустили и все карты побиты — нажимается «Бито». Последний с картами проигрывает.";$("durakInfoModal").classList.remove("hidden");};
+    window.showDurakCollection=async()=>{const x=await api("/api/durak/shop",{action:"list"});$("durakMenuModal").classList.add("hidden");$("durakInfoTitle").textContent="🎴 Коллекция";$("durakInfoBody").textContent=(x.items||[]).filter(i=>(x.owned||[]).includes(i.id)||i.price===0).map(i=>i.name).join(", ")||"Пока пусто";$("durakInfoModal").classList.remove("hidden");};
+    window.openDurakShop=async()=>{$("durakMenuModal").classList.add("hidden");$("durakShopModal").classList.remove("hidden");const x=await api("/api/durak/shop",{action:"list"});if(x.error)return alert(x.error);STATE.durakStyle=x.settings?.card_style||"classic";$("durakShopBalance").textContent=x.balance||0;$("durakShopItems").innerHTML="";(x.items||[]).forEach(i=>{const row=document.createElement("div");row.className="durak-shop-item";const label=document.createElement("span");label.textContent=i.name+" — "+i.price+" ⭐";const btn=document.createElement("button");btn.textContent=(x.owned||[]).includes(i.id)?"Выбрать":"Купить";btn.onclick=()=>durakShopAction(i.id,i.type==="back"?"equip":"buy");row.append(label,btn);$("durakShopItems").append(row);});};
+    window.durakShopAction=async(id,action)=>{const x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)return alert(x.error);if(action==="equip")STATE.durakStyle=id;if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}openDurakShop();};
     window.sendDurakSticker = async (sticker) => { const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"sticker",sticker}); if(res.error)return alert(res.error); renderCardState(res.room,res.state,res.myId); };
     window.sendCardMove = async (move, cardIndex = null) => {
       const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex });
