@@ -79,7 +79,6 @@ async function ensureSchema(db) {
       stars_earned INTEGER DEFAULT 0,
       coins_earned INTEGER DEFAULT 0
     )`),
-    db.prepare(`INSERT OR IGNORE INTO bot_treasury (id, stars_earned, coins_earned) VALUES (1, 0, 0)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS users (
       user_id INTEGER PRIMARY KEY,
       username TEXT DEFAULT '',
@@ -160,6 +159,9 @@ async function ensureSchema(db) {
     )`)
   ]);
   // Миграции для баз, созданных до текущей схемы.
+  // Сначала добавляем колонку в существующей базе, и только потом используем её в INSERT.
+  await addColumn(db, "bot_treasury", "coins_earned", "INTEGER DEFAULT 0");
+  await db.prepare("INSERT OR IGNORE INTO bot_treasury (id, stars_earned, coins_earned) VALUES (1, 0, 0)").run();
   await addColumn(db, "users", "stars_balance", "INTEGER DEFAULT 0");
   await addColumn(db, "users", "wins", "INTEGER DEFAULT 0");
   await addColumn(db, "users", "losses", "INTEGER DEFAULT 0");
@@ -180,7 +182,6 @@ async function ensureSchema(db) {
   await addColumn(db, "mp_rooms", "pot", "TEXT DEFAULT '{\"coins\":0,\"stars\":0}'");
   await fixColumnType(db, "mp_rooms", "pot", "TEXT");
   await addColumn(db, "mp_rooms", "max_players", "INTEGER DEFAULT 4");
-  await addColumn(db, "bot_treasury", "coins_earned", "INTEGER DEFAULT 0");
   })().catch((e) => {
     // Сбой миграции не должен ронять Worker — сброс кэша позволит повторить попытку.
     schemaPromise = null;
