@@ -1306,7 +1306,7 @@ export default {
           } else if(move==="pass" && !isDefender){
             if(!st.passedIds.includes(Number(me.id)))st.passedIds.push(Number(me.id));
             const next=nextAttacker(me.id);
-            st.turnId=next?next.id:defenderId;
+            st.turnId=next?next.id:(attackers.every(p=>st.passedIds.includes(Number(p.id))) && st.table.every(p=>p.defense) ? st.attackerId : defenderId);
             st.log=`${me.name} пропускает`;
           } else if(move==="take" && isDefender && st.table.length){
             for(const pair of st.table){defender.hand.push(pair.attack);if(pair.defense)defender.hand.push(pair.defense);}
