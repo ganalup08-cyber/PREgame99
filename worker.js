@@ -997,7 +997,7 @@ export default {
         if(action==="equip"){
           const allowed=["classic","royal","neon","ruby","baroque","emoji","party","animals","chaos"];
           if(!allowed.includes(cosmeticId))return jsonResponse({error:"Стиль не найден"},400);
-          if(cosmeticId==="emoji"||cosmeticId==="party"){const ownedPack=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=? AND cosmetic_id=?").bind(tgUser.id,cosmeticId).first();if(!ownedPack)return jsonResponse({error:"Сначала купи этот набор"},403);await env.DB.prepare("INSERT OR IGNORE INTO durak_user_settings(user_id,card_style,sticker_pack) VALUES(?,?,?)").bind(tgUser.id,"classic","emoji").run();await env.DB.prepare("UPDATE durak_user_settings SET sticker_pack=? WHERE user_id=?").bind(cosmeticId,tgUser.id).run();return jsonResponse({ok:true,stickerPack:cosmeticId});}
+          if(["emoji","party","animals","chaos"].includes(cosmeticId)){const ownedPack=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=? AND cosmetic_id=?").bind(tgUser.id,cosmeticId).first();if(!ownedPack)return jsonResponse({error:"Сначала купи этот набор"},403);await env.DB.prepare("INSERT OR IGNORE INTO durak_user_settings(user_id,card_style,sticker_pack) VALUES(?,?,?)").bind(tgUser.id,"classic","emoji").run();await env.DB.prepare("UPDATE durak_user_settings SET sticker_pack=? WHERE user_id=?").bind(cosmeticId,tgUser.id).run();return jsonResponse({ok:true,stickerPack:cosmeticId});}
           if(cosmeticId!=="classic"){
             const ownedStyle=await env.DB.prepare("SELECT cosmetic_id FROM durak_cosmetics WHERE user_id=? AND cosmetic_id=?").bind(tgUser.id,cosmeticId).first();
             if(!ownedStyle)return jsonResponse({error:"Сначала купи это оформление"},403);
