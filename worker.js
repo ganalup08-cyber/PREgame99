@@ -612,6 +612,7 @@ export default {
       }
 
       if (url.pathname === "/api/rooms/create" && request.method === "POST") {
+        try {
         const { initData, mode, currency, bet, friendMode } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
@@ -651,6 +652,9 @@ export default {
         ]);
 
         return jsonResponse({ ok: true, roomId, maxPlayers });
+        } catch (e) {
+          return jsonResponse({ error: "Ошибка создания комнаты: " + String(e?.message || e) }, 500);
+        }
       }
 
       if (url.pathname === "/api/rooms/join" && request.method === "POST") {
@@ -963,6 +967,7 @@ export default {
       }
 
       if (url.pathname === "/api/cards/create" && request.method === "POST") {
+        try {
         const { initData, gameType, currency, bet } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
@@ -996,6 +1001,9 @@ export default {
           .run();
 
         return jsonResponse({ ok: true, roomId });
+        } catch (e) {
+          return jsonResponse({ error: "Ошибка создания стола: " + String(e?.message || e) }, 500);
+        }
       }
       if (url.pathname === "/api/cards/join" && request.method === "POST") {
         const { initData, roomId } = await request.json();
