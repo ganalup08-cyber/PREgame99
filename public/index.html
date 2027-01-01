@@ -653,7 +653,7 @@
       const sym = room.currency === "stars" ? "⭐" : "🪙";
       $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`;
       $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${sym}`;
-      $("cardStatusLog").textContent = st.log || ""; $("durakStickerBar").classList.toggle("hidden",room.game_type!=="durak"); if(room.game_type==="durak" && st.lastSticker && Number(st.lastSticker.at)>Number(window.__lastDurakStickerAt||0)){window.__lastDurakStickerAt=Number(st.lastSticker.at);const toast=$("durakStickerToast");toast.textContent=st.lastSticker.emoji;toast.classList.remove("hidden");setTimeout(()=>toast.classList.add("hidden"),900);}
+      $("cardStatusLog").textContent = st.log || ""; $("durakStickerBar").classList.toggle("hidden",room.game_type!=="durak"); if(room.game_type==="durak"){const set=STATE.durakStickerPack==="party"?["🎉","🥳","💎","❤️","💀","👑"]:["😂","🔥","😎","👏","😭","🤡"];$("durakStickerBar").innerHTML="";set.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>sendDurakSticker(e);$("durakStickerBar").appendChild(b);});} if(room.game_type==="durak" && st.lastSticker && Number(st.lastSticker.at)>Number(window.__lastDurakStickerAt||0)){window.__lastDurakStickerAt=Number(st.lastSticker.at);const toast=$("durakStickerToast");toast.textContent=st.lastSticker.emoji;toast.classList.remove("hidden");setTimeout(()=>toast.classList.add("hidden"),900);}
       const me = (st.players || []).find((p) => Number(p.id) === Number(myId)) || { hand: [] };
       const opp = (st.players || []).find((p) => Number(p.id) !== Number(myId)) || { name: "Соперник", handCount: 0 };
       $("myName").textContent = me.name || "Вы";
