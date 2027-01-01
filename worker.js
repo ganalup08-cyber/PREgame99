@@ -1015,10 +1015,9 @@ export default {
         return jsonResponse({ok:true,balance:fresh?.stars_balance||0,owned:true});
       }
       if (url.pathname === "/api/cards/list" && request.method === "GET") {
-        const rows = await env.DB.prepare(
-          "SELECT id, game_type, host_name, currency, bet, status FROM card_rooms WHERE status = 'waiting' ORDER BY created_at DESC LIMIT 20"
-        ).all();
-        return jsonResponse({ rooms: rows.results || [] });
+        const rows = await env.DB.prepare("SELECT id, game_type, host_name, currency, bet, status, state_json FROM card_rooms WHERE status = 'waiting' ORDER BY created_at DESC LIMIT 20").all();
+        const rooms = (rows.results || []).map(r => { let st = {}; try { st = JSON.parse(r.state_json || "{}"); } catch (e) {} return { id:r.id, game_type:r.game_type, host_name:r.host_name, currency:r.currency, bet:r.bet, status:r.status, players:(st.players||[]).length, max_players:st.maxPlayers||2 }; });
+        return jsonResponse({ rooms });
       }
 
       if (url.pathname === "/api/cards/create" && request.method === "POST") {
