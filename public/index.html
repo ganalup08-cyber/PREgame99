@@ -261,6 +261,37 @@
     .durak-shop-item button{border:0;border-radius:9px;padding:8px 11px;background:#d5a94d;color:#201708;font-size:11px;font-weight:900}
     @media(max-width:360px){.durak-hero{padding:17px 12px}.durak-hero h1{font-size:24px}.durak-feature{padding:10px}}
 
+
+    /* Durak cosmetic catalogue — detailed, clearly differentiated card faces */
+    #cardTableScreen .playing-card.style-classic{background:linear-gradient(135deg,#fffef7,#e9e1cb);border:2px solid #d7c9a8;color:#18243a;box-shadow:inset 0 0 0 2px #fff,0 4px 10px #0005}
+    #cardTableScreen .playing-card.style-royal{background:radial-gradient(circle at center,#fff7d7 0 28%,transparent 29%),repeating-linear-gradient(45deg,#f9e8b5 0 4px,#e5c36d 4px 6px);border:3px double #9b6b20;color:#593b12;box-shadow:inset 0 0 0 3px #fff5d5,0 4px 12px #0006}
+    #cardTableScreen .playing-card.style-royal:after{content:"♛";position:absolute;font-size:21px;opacity:.22}
+    #cardTableScreen .playing-card.style-neon{background:linear-gradient(145deg,#f1ffff,#a7fff0 48%,#d8eaff);border:2px solid #18cdbd;color:#073d50;box-shadow:inset 0 0 0 2px #fff,0 0 9px #2af5df99}
+    #cardTableScreen .playing-card.style-neon:after{content:"✧";position:absolute;font-size:24px;color:#00a99b;opacity:.25}
+    #cardTableScreen .playing-card.style-ruby{background:radial-gradient(ellipse at 50% 50%,#fff5f5,#f2c0c9 70%,#d77c91);border:3px double #8d1e3c;color:#66152e;box-shadow:inset 0 0 0 3px #fff1e8,0 4px 12px #0006}
+    #cardTableScreen .playing-card.style-ruby:after{content:"❖";position:absolute;font-size:23px;color:#9f274b;opacity:.2}
+    #cardTableScreen .playing-card.style-baroque{background:radial-gradient(circle at 50% 50%,#fff9e8,#e9d7ad);border:3px double #95652d;color:#54351d;box-shadow:inset 0 0 0 3px #fff9e8,0 4px 12px #0006}
+    #cardTableScreen .playing-card.style-baroque:after{content:"❦";position:absolute;font-size:24px;color:#8c5b28;opacity:.28}
+    #cardTableScreen .playing-card.style-royal .pc-corner,#cardTableScreen .playing-card.style-baroque .pc-corner{text-shadow:0 1px #fff}
+    .durak-shop-shell{max-height:82vh;overflow:auto}
+    .durak-shop-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+    .durak-shop-tabs button{padding:11px;border:1px solid #456052;border-radius:12px;background:#10251f;color:#dcebe2;font-weight:900}
+    .durak-shop-tabs button.active{background:linear-gradient(135deg,#d9b35c,#9b6b25);color:#201708;border-color:#f2d58a}
+    .durak-shop-feature{padding:12px;border-radius:15px;background:linear-gradient(145deg,#172f28,#0b1718);border:1px solid #c6a45b55;margin:8px 0}
+    .durak-shop-preview{display:flex;justify-content:center;align-items:center;gap:12px;min-height:142px}
+    .durak-demo-card{position:relative;width:88px;height:126px;border-radius:11px;background:#fff9e9;border:3px double #b99b66;color:#172033;box-shadow:0 8px 16px #0008;display:flex;align-items:center;justify-content:center;font:900 30px Georgia}
+    .durak-demo-card:before{content:"A ♥";position:absolute;left:6px;top:5px;font:900 11px Georgia}
+    .durak-demo-card:after{content:"❦";position:absolute;right:7px;bottom:4px;font-size:23px;opacity:.35}
+    .durak-demo-card.royal{background:radial-gradient(circle,#fff5cf 0 30%,transparent 31%),repeating-linear-gradient(45deg,#f9e8b5 0 4px,#dfb95f 4px 6px);border:4px double #94631c}
+    .durak-demo-card.neon{background:linear-gradient(145deg,#efffff,#79eddf);border:3px solid #14cdbb;box-shadow:0 0 17px #31e9dc88}
+    .durak-demo-card.ruby{background:radial-gradient(circle,#fff0f2,#d98299);border:4px double #8d1e3c}
+    .durak-demo-card.baroque{background:radial-gradient(circle,#fff8e5,#d9bd85);border:4px double #8d5c29}
+    .durak-demo-card.back{background:repeating-linear-gradient(45deg,#164777 0 5px,#28649a 5px 10px);color:#f5df9a}
+    .durak-shop-description{font-size:11px;color:#a9c1b4;line-height:1.45;margin:6px 0 10px}
+    .durak-shop-item{background:linear-gradient(145deg,#172c25,#0c1919)!important;border:1px solid #ffffff18}
+    .durak-shop-item button{background:linear-gradient(135deg,#e0bd6b,#a9782d)!important;color:#201708!important;border:0!important;min-width:88px}
+    .durak-shop-item button:disabled{opacity:.55}
+
   </style>
 </head>
 <body>
@@ -348,7 +379,7 @@
             <div class="durak-hub-head"><h3>✨ Разделы клуба</h3><span>Кастомизация</span></div>
             <div class="durak-feature-grid">
               <button class="durak-feature" id="btnDurakHubShop"><span class="emoji">🛍️</span><b>Магазин паков</b><small>Новые рубашки, стили карт и стикеры за Stars</small></button>
-              <button class="durak-feature" id="btnDurakHubCollection"><span class="emoji">🎒</span><b>Мои предметы</b><small>Просмотр купленных паков и выбор активного</small></button>
+              <button class="durak-feature" id="btnDurakHubCollection"><span class="emoji">🪄</span><b>Мои оформления</b><small>Просмотр установленных дизайнов и стикеров</small></button>
             </div>
           </section>
           <section class="durak-hub-section">
@@ -426,7 +457,13 @@
       <div class="my-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span></div><div id="myHandCards" class="cards-row"></div><div id="cardActionBtns" class="card-controls"></div><div id="durakStickerBar" class="hidden"><button onclick="sendDurakSticker('😂')">😂</button><button onclick="sendDurakSticker('🔥')">🔥</button><button onclick="sendDurakSticker('😎')">😎</button><button onclick="sendDurakSticker('👏')">👏</button><button onclick="sendDurakSticker('😭')">😭</button><button onclick="sendDurakSticker('🤡')">🤡</button></div></div>
     </div>
 
-    <div id="durakMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakMenuTitle">Меню игры</h2><button onclick="showDurakRules()">📖 Правила</button><button onclick="openDurakShop()">⭐ Магазин</button><button onclick="showDurakCollection()">🎴 Коллекция</button><button onclick="showDurakSettings()">⚙️ Настройки</button></div></div><div id="durakShopModal" class="modal-overlay hidden"><div class="modal-card"><h2>⭐ Магазин карт</h2><b id="durakShopBalance">0</b> ⭐<div id="durakShopItems"></div></div></div><div id="durakInfoModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakInfoTitle"></h2><div id="durakInfoBody"></div></div></div><div id="raceMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2>🏁 Меню заезда</h2><button id="btnRaceResume" class="btn-primary full-w">▶ Продолжить</button><button id="btnRaceRules" class="btn-secondary full-w">📖 Правила режима</button><button id="btnRaceExit" class="btn-danger full-w">🚪 Выйти из игры</button></div></div><div id="raceScreen" class="fullscreen-game hidden">
+    <div id="durakMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakMenuTitle">Меню игры</h2><button onclick="showDurakRules()">📖 Правила</button><button onclick="openDurakShop()">⭐ Магазин</button><button onclick="showDurakCollection()">🎴 Коллекция</button><button onclick="showDurakSettings()">⚙️ Настройки</button></div></div><div id="durakShopModal" class="modal-overlay hidden"><div class="modal-card durak-shop-shell">
+      <div class="modal-head"><h2>🎨 Кастомизация</h2><button class="close-x" onclick="$('durakShopModal').classList.add('hidden')">✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b9d1c4"><span>Выбери свой стиль игры</span><b>Баланс: <span id="durakShopBalance">0</span> ⭐</b></div>
+      <div class="durak-shop-tabs"><button id="durakTabCards" class="active">🂠 Дизайн карт</button><button id="durakTabStickers">💬 Стикеры</button></div>
+      <div id="durakShopCardsPanel"><div class="durak-shop-feature"><div class="durak-shop-preview" id="durakShopPreview"></div><b id="durakShopSelectedName">Выбери дизайн</b><p id="durakShopSelectedDesc" class="durak-shop-description">Каждый вариант имеет собственный рисунок и оформление.</p></div><div id="durakShopCardsItems"></div></div>
+      <div id="durakShopStickersPanel" class="hidden"><p class="durak-shop-description">Паки открывают отдельные наборы быстрых реакций, доступных прямо за игровым столом.</p><div id="durakShopStickerItems"></div></div>
+    </div></div><div id="durakInfoModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakInfoTitle"></h2><div id="durakInfoBody"></div></div></div><div id="raceMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2>🏁 Меню заезда</h2><button id="btnRaceResume" class="btn-primary full-w">▶ Продолжить</button><button id="btnRaceRules" class="btn-secondary full-w">📖 Правила режима</button><button id="btnRaceExit" class="btn-danger full-w">🚪 Выйти из игры</button></div></div><div id="raceScreen" class="fullscreen-game hidden">
       <canvas id="gameCanvas"></canvas>
       <div class="race-hud">
         <div style="display:flex;gap:12px;font-size:13px;"><div>ОЧКИ: <b id="hudScore">0</b></div><div>КОМБО: <b id="hudCombo">x1</b></div><div>🪙 <b id="hudCoins">0</b></div></div>
@@ -589,8 +626,20 @@
     });
     $("btnBackToHub").onclick = () => { $("raceHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
     $("btnBackFromDurak").onclick = () => { $("durakHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
-    $("btnDurakCreateLobby").onclick = () => openLobbyModal("durak");
-    $("btnDurakFindLobby").onclick = () => { openLobbyModal("durak"); refreshOpenRooms(); };
+    window.openDurakLobby = (mode) => {
+      STATE.lobbyGame="durak";STATE.lobbyCur="free";STATE.lobbyBet=25;
+      document.querySelectorAll("[data-cur]").forEach(b=>b.classList.toggle("active",b.dataset.cur==="free"));
+      $("betAmountGroup").classList.add("hidden");$("feeNotice").classList.add("hidden");
+      $("lobbyTitle").textContent=mode==="find"?"🔎 Найти соперников":"🃏 Создать лобби";
+      $("raceSubModes").classList.add("hidden");$("durakSeatsWrap").classList.remove("hidden");
+      $("openRoomsList").innerHTML='<p style="color:#a8c8b5;font-size:12px">Загружаем открытые комнаты…</p>';
+      $("lobbyModal").classList.remove("hidden");
+      refreshOpenRooms().catch(e=>{$("openRoomsList").innerHTML='<p style="color:#fca5a5;font-size:12px">Ошибка загрузки: '+String(e.message).replace(/[<>&]/g,'')+'</p>';});
+      if(mode==="find")setTimeout(()=>$("openRoomsList").scrollIntoView({behavior:"smooth",block:"center"}),120);
+    };
+    $("btnDurakCreateLobby").onclick = () => window.openDurakLobby("create");
+    $("btnDurakFindLobby").onclick = () => window.openDurakLobby("find");
+    $("btnDurakQuickFree").onclick = () => window.openDurakLobby("create");
     $("btnDurakQuickFree").onclick = () => { STATE.lobbyCur="free"; document.querySelectorAll("[data-cur]").forEach(b=>b.classList.toggle("active",b.dataset.cur==="free")); $("betAmountGroup").classList.add("hidden"); openLobbyModal("durak"); };
     $("btnDurakHubShop").onclick = openDurakShop;
     $("btnDurakHubCollection").onclick = showDurakCollection;
@@ -794,7 +843,7 @@
       const sym = room.currency === "stars" ? "⭐" : "🪙";
       $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`; $("durakMenuTitle").textContent="Меню: "+(GAME_TITLES[room.game_type]||"Игра");
       $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${sym}`;
-      $("cardStatusLog").textContent = st.log || ""; $("durakStickerBar").classList.toggle("hidden",room.game_type!=="durak"); if(room.game_type==="durak"){const set=STATE.durakStickerPack==="party"?["🎉","🥳","💎","❤️","💀","👑"]:["😂","🔥","😎","👏","😭","🤡"];$("durakStickerBar").innerHTML="";set.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>sendDurakSticker(e);$("durakStickerBar").appendChild(b);});} if(room.game_type==="durak" && st.lastSticker && Number(st.lastSticker.at)>Number(window.__lastDurakStickerAt||0)){window.__lastDurakStickerAt=Number(st.lastSticker.at);const toast=$("durakStickerToast");toast.textContent=st.lastSticker.emoji;toast.classList.remove("hidden");setTimeout(()=>toast.classList.add("hidden"),900);}
+      $("cardStatusLog").textContent = st.log || ""; $("durakStickerBar").classList.toggle("hidden",room.game_type!=="durak"); if(room.game_type==="durak"){const stickerSets={emoji:["😂","🔥","😎","👏","😭","🤡"],party:["🎉","🥳","💎","❤️","💀","👑"],animals:["🐸","🦊","🐼","🐵","🐱","🐺"],chaos:["💣","👀","🫠","🤯","🗿","💸"]};const set=stickerSets[STATE.durakStickerPack]||stickerSets.emoji;$("durakStickerBar").innerHTML="";set.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>sendDurakSticker(e);$("durakStickerBar").appendChild(b);});} if(room.game_type==="durak" && st.lastSticker && Number(st.lastSticker.at)>Number(window.__lastDurakStickerAt||0)){window.__lastDurakStickerAt=Number(st.lastSticker.at);const toast=$("durakStickerToast");toast.textContent=st.lastSticker.emoji;toast.classList.remove("hidden");setTimeout(()=>toast.classList.add("hidden"),900);}
       const me = (st.players || []).find((p) => Number(p.id) === Number(myId)) || { hand: [] };
       const opp = (st.players || []).find((p) => Number(p.id) !== Number(myId)) || { name: "Соперник", handCount: 0 };
       $("myName").textContent = me.name || "Вы";
@@ -809,7 +858,7 @@
       if (room.game_type === "durak") {
         $("trumpBadge").textContent = st.trump ? `Козырь: ${RANK_MAP[st.trump.r]}${st.trump.s}` : "";
         $("deckCountBadge").textContent = `Колода: ${st.deckCount}`;
-        document.querySelectorAll("#cardTableScreen .deck-stack .playing-card").forEach(c=>{c.classList.remove("style-classic","style-royal","style-neon","style-ruby");c.classList.add("style-"+(STATE.durakStyle||"classic"));});
+        document.querySelectorAll("#cardTableScreen .deck-stack .playing-card").forEach(c=>{c.classList.remove("style-classic","style-royal","style-neon","style-ruby","style-baroque");c.classList.add("style-"+(STATE.durakStyle||"classic"));});
         $("trumpCardVisual").innerHTML = st.trump ? renderCardHtml(st.trump) : "";
         $("trumpCardVisual").classList.toggle("hidden", !st.trump); $("durakStickerBar").classList.remove("hidden");
         $("tableBoardCards").innerHTML = (st.table || []).map((p) => `<div class="durak-pair">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense).replace('class="playing-card','class="playing-card defense-card') : ""}</div>`).join("");
@@ -895,8 +944,43 @@
       });
       $("durakInfoModal").classList.remove("hidden");
     };
-    window.openDurakShop=async()=>{$("durakMenuModal").classList.add("hidden");$("durakShopModal").classList.remove("hidden");const x=await api("/api/durak/shop",{action:"list"});if(x.error)return alert(x.error);STATE.durakStyle=x.settings?.card_style||"classic"; STATE.durakStickerPack=x.settings?.sticker_pack||"emoji";$("durakShopBalance").textContent=x.balance||0;$("durakShopItems").innerHTML="";(x.items||[]).forEach(i=>{const row=document.createElement("div");row.className="durak-shop-item";const label=document.createElement("span");label.textContent=i.name+" — "+i.price+" ⭐";const btn=document.createElement("button");btn.textContent=(x.owned||[]).includes(i.id)?"Выбрать":"Купить";btn.onclick=()=>durakShopAction(i.id,(i.type==="back"||(x.owned||[]).includes(i.id))?"equip":"buy");row.append(label,btn);$("durakShopItems").append(row);});};
-    window.durakShopAction=async(id,action)=>{const x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)return alert(x.error);if(action==="equip"){if(["classic","royal","neon","ruby"].includes(id))STATE.durakStyle=id;else STATE.durakStickerPack=id;}if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}openDurakShop();};
+    let DURAK_SHOP_DATA=null, DURAK_SELECTED_ITEM=null;
+    function durakSelectShopTab(tab){$("durakTabCards").classList.toggle("active",tab==="cards");$("durakTabStickers").classList.toggle("active",tab==="stickers");$("durakShopCardsPanel").classList.toggle("hidden",tab!=="cards");$("durakShopStickersPanel").classList.toggle("hidden",tab!=="stickers");}
+    function durakRenderShop(){
+      const x=DURAK_SHOP_DATA;if(!x)return;
+      $("durakShopBalance").textContent=x.balance||0;
+      const owned=x.owned||[], styles=x.items.filter(i=>i.type==="back"), stickers=x.items.filter(i=>i.type==="stickers");
+      const current=x.settings?.card_style||"classic";
+      const selected=styles.find(i=>i.id===DURAK_SELECTED_ITEM)||styles.find(i=>i.id===current)||styles[0];
+      if(selected){
+        DURAK_SELECTED_ITEM=selected.id;
+        $("durakShopSelectedName").textContent=selected.name+(current===selected.id?" • Установлено":"");
+        $("durakShopSelectedDesc").textContent=selected.description||"Авторский дизайн игральных карт.";
+        $("durakShopPreview").innerHTML='<div class="durak-demo-card '+selected.id+'">A ♥</div><div class="durak-demo-card back '+selected.id+'">✦</div>';
+      }
+      $("durakShopCardsItems").innerHTML="";
+      styles.forEach(i=>{
+        const row=document.createElement("div");row.className="durak-shop-item";
+        const label=document.createElement("span");label.textContent=(i.id===current?"✓ ":"")+i.name+" · "+(i.price===0?"Бесплатно":i.price+" ⭐");
+        const btn=document.createElement("button");
+        const has=owned.includes(i.id)||i.price===0;
+        btn.textContent=i.id===current?"Надето":has?"Применить":"Купить";
+        btn.onclick=()=>{DURAK_SELECTED_ITEM=i.id;durakRenderShop();if(has)durakShopAction(i.id,"equip");else durakShopAction(i.id,"buy");};
+        row.append(label,btn);$("durakShopCardsItems").append(row);
+      });
+      $("durakShopStickerItems").innerHTML="";
+      stickers.forEach(i=>{
+        const row=document.createElement("div");row.className="durak-shop-item";
+        const label=document.createElement("span");label.textContent=(x.settings?.sticker_pack===i.id?"✓ ":"")+i.name+" · "+(i.price===0?"Бесплатно":i.price+" ⭐");
+        const btn=document.createElement("button");const has=owned.includes(i.id)||i.price===0;
+        btn.textContent=x.settings?.sticker_pack===i.id?"Активен":has?"Выбрать":"Купить";
+        btn.onclick=()=>durakShopAction(i.id,has?"equip":"buy");
+        row.append(label,btn);$("durakShopStickerItems").append(row);
+      });
+    }
+    window.openDurakShop=async()=>{ $("durakMenuModal").classList.add("hidden");$("durakShopModal").classList.remove("hidden");try{DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});if(DURAK_SHOP_DATA.error)throw new Error(DURAK_SHOP_DATA.error);DURAK_SELECTED_ITEM=DURAK_SHOP_DATA.settings?.card_style||"classic";durakRenderShop();}catch(e){alert("Не удалось открыть кастомизацию: "+e.message);} };
+    $("durakTabCards").onclick=()=>durakSelectShopTab("cards");$("durakTabStickers").onclick=()=>durakSelectShopTab("stickers");
+    window.durakShopAction=async(id,action)=>{try{const x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)return alert(x.error);if(action==="equip"){if(["classic","royal","neon","ruby","baroque"].includes(id))STATE.durakStyle=id;else STATE.durakStickerPack=id;}if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});durakRenderShop();}catch(e){alert("Не удалось выполнить действие: "+e.message);}};
     window.sendDurakSticker = async (sticker) => { const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"sticker",sticker}); if(res.error)return alert(res.error); renderCardState(res.room,res.state,res.myId); };
     window.sendCardMove = async (move, cardIndex = null) => {
       const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex });
