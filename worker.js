@@ -196,7 +196,7 @@ async function ensureSchema(db) {
 function settlePot(db, { currency, totalPot, winnerId }) {
   const pot = Math.max(0, Math.floor(Number(totalPot) || 0));
   if (!winnerId || pot <= 0) return [];
-  const fee = Math.floor(pot * 0.10);
+  const fee = Math.floor(pot * 0.01);
   const prize = pot - fee;
   const queries = [];
   if (currency === "stars") {
@@ -318,17 +318,23 @@ export default {
 
           if (!exists && user) {
             if (payload.type === "topup") {
-              const starsAmount = Number(payload.stars) || payment.total_amount;
-              await env.DB.batch([
-                env.DB.prepare("INSERT INTO star_payments (charge_id, user_id, car_id, amount) VALUES (?, ?, 'topup', ?)")
-                  .bind(payment.telegram_payment_charge_id, user.id, starsAmount),
-                env.DB.prepare("UPDATE users SET stars_balance = COALESCE(stars_balance, 0) + ? WHERE user_id = ?")
-                  .bind(starsAmount, user.id)
-              ]);
+              const paidStars = Math.max(0, Math.floor(Number(payment.total_amount) || 0));
+              const playerStars = Math.floor(paidStars * 0.90);
+              const reserveStars = paidStars - playerStars;
+              if (paidStars > 0) {
+                await env.DB.batch([
+                  env.DB.prepare("INSERT INTO star_payments (charge_id, user_id, car_id, amount) VALUES (?, ?, 'topup', ?)")
+                    .bind(payment.telegram_payment_charge_id, user.id, paidStars),
+                  env.DB.prepare("UPDATE users SET stars_balance = COALESCE(stars_balance, 0) + ? WHERE user_id = ?")
+                    .bind(playerStars, user.id),
+                  env.DB.prepare("UPDATE bot_treasury SET stars_earned = COALESCE(stars_earned, 0) + ? WHERE id = 1")
+                    .bind(reserveStars)
+                ]);
+              }
 
               await tgApi(env.BOT_TOKEN, "sendMessage", {
                 chat_id: user.id,
-                text: `⭐ Баланс пополнен на <b>+${starsAmount} Stars</b>! Теперь можно играть в онлайн-гонки и карты на звёзды.`,
+                text: `⭐ Оплата ${paidStars} Stars получена! На игровой баланс зачислено <b>${playerStars} ⭐</b>; <b>${reserveStars} ⭐</b> остаются в резерве клуба и недоступны для вывода.`,
                 parse_mode: "HTML"
               });
             } else {
@@ -1410,44 +1416,42 @@ export default {
     }
 
     if (url.pathname === "/api/gifts/withdraw" && request.method === "POST") {
-      const { initData, giftId, starCost } = await request.json();
+      const { initData, giftId } = await request.json();
       const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
       if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+      if (!giftId) return jsonResponse({ error: "Не выбран подарок" }, 400);
 
-      const cost = Math.floor(Number(starCost) || 0);
-      if (!giftId || cost < 15) return jsonResponse({ error: "Неверный подарок" }, 400);
+      const available = await tgApi(env.BOT_TOKEN, "getAvailableGifts", {});
+      if (!available.ok) return jsonResponse({ error: "Не удалось проверить цену подарка" }, 502);
+      const gift = (available.result?.gifts || []).find((g) => String(g.id) === String(giftId));
+      if (!gift || (gift.total_count && Number(gift.remaining_count) <= 0)) {
+        return jsonResponse({ error: "Подарок закончился или больше недоступен" }, 400);
+      }
+      const cost = Math.floor(Number(gift.star_count) || 0);
+      if (cost < 1) return jsonResponse({ error: "У подарка некорректная цена" }, 400);
 
-      const user = await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id = ?").bind(tgUser.id).first();
-      if (!user || (user.stars_balance || 0) < cost) {
-        return jsonResponse({ error: "Недостаточно Stars ⭐ для вывода этого подарка" }, 400);
+      const debit = await env.DB.prepare(
+        "UPDATE users SET stars_balance = stars_balance - ? WHERE user_id = ? AND COALESCE(stars_balance, 0) >= ?"
+      ).bind(cost, tgUser.id, cost).run();
+      if (!(debit.meta?.changes > 0)) {
+        return jsonResponse({ error: "Недостаточно доступных Stars ⭐ для этого подарка" }, 400);
       }
 
-      // 1. Списываем Stars с баланса игрока перед отправкой
-      await env.DB.prepare("UPDATE users SET stars_balance = stars_balance - ? WHERE user_id = ?")
-        .bind(cost, tgUser.id)
-        .run();
-
-      // 2. Отправляем подарок со счёта бота
       const sendRes = await tgApi(env.BOT_TOKEN, "sendGift", {
         user_id: tgUser.id,
         gift_id: String(giftId),
         text: "🎁 Вывод выигрыша из PRE×GAME!"
       });
-
       if (!sendRes.ok) {
-        // Если подарок раскупили или не хватило звёзд на балансе бота — возвращаем баланс игроку
         await env.DB.prepare("UPDATE users SET stars_balance = stars_balance + ? WHERE user_id = ?")
-          .bind(cost, tgUser.id)
-          .run();
+          .bind(cost, tgUser.id).run();
         return jsonResponse({
-          error: "Подарок временно недоступен или пополняется резерв бота. Звёзды возвращены на баланс!"
+          error: "Telegram не отправил подарок. Списанные Stars возвращены на игровой баланс."
         }, 400);
       }
 
-      return jsonResponse({
-        ok: true,
-        newStars: (user.stars_balance || 0) - cost
-      });
+      const user = await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id = ?").bind(tgUser.id).first();
+      return jsonResponse({ ok: true, newStars: user?.stars_balance || 0, spentStars: cost });
     }
 
     if (env.ASSETS) {
