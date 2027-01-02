@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
-  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     // Ранний перехват ошибок: выполняется ДО большого скрипта приложения.
     (function () {
@@ -2371,11 +2371,9 @@
 
     // Telegram WebView can restore a cached document; do not rely only on
     // DOMContentLoaded, which may already have fired before this code runs.
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", startPreGameApp, { once: true });
-    } else {
-      startPreGameApp();
-    }
+    // Этот скрипт расположен в самом конце body: DOM уже построен.
+    // Запускаем WebApp сразу, не ожидая DOMContentLoaded/всех отложенных ресурсов.
+    startPreGameApp();
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) {
         window.__pregameBootStarted = false;
