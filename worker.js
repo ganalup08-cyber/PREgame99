@@ -1337,13 +1337,13 @@ export default {
           });
         }
 
-        if (room.game_type === "durak" && move === "sticker") {
-          const prefs = await env.DB.prepare("SELECT sticker_pack FROM durak_user_settings WHERE user_id = ?").bind(tgUser.id).first();
-          const allowed = prefs?.sticker_pack === "party" ? ["🎉","🥳","💎","❤️","💀","👑"] : ["😂","🔥","😎","👏","😭","🤡"];
+        if (move === "sticker") {
+          const prefs = room.game_type === "durak" ? await env.DB.prepare("SELECT sticker_pack FROM durak_user_settings WHERE user_id = ?").bind(tgUser.id).first() : null;
+          const allowed = prefs?.sticker_pack === "party" ? ["🎉","🥳","💎","❤️","💀","👑"] : ["😂","🔥","😎","👏","😭","🤡","❤️","💀","🎉","🥳","👑","💸"];
           if (!allowed.includes(sticker)) return jsonResponse({ error: "Стикер недоступен" }, 400);
           st.lastSticker = { emoji: sticker, userId: me.id, at: Date.now() };
           await env.DB.prepare("UPDATE card_rooms SET state_json = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(st), now, room.id).run();
-          return jsonResponse({ ok: true, room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name }, state: sanitizeCardState(st, tgUser.id, false), myId: tgUser.id });
+          return jsonResponse({ ok: true, room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name }, state: sanitizeCardState(st, tgUser.id, room.status === "finished"), myId: tgUser.id });
         }
         if (room.game_type !== "durak" && Number(st.turnId) !== Number(me.id)) {
           return jsonResponse({ error: "Сейчас ход соперника" }, 400);
@@ -1471,7 +1471,7 @@ export default {
             else if(Number(other.roundBet)>=Number(me.roundBet)){st.log=`${me.name} идёт ALL IN`;if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:st.showdown?.winnerName},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
             else {st.log=`${me.name} идёт ALL IN. Сопернику нужно ответить`;st.turnId=other.id;}
           }else if(move==="bet"||move==="raise"){
-            const raiseBy=Math.max(5,Math.floor(Number(amount)||5)/5*5);
+            const raiseBy=Math.max(5,Math.floor((Number(amount)||5)/5)*5);
             if(raiseBy>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
             const target=current+raiseBy,due=target-mine;
             if(due>Number(me.stack))return jsonResponse({error:"Слишком высокая ставка"},400);
