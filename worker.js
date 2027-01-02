@@ -396,6 +396,41 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
       return jsonResponse(result);
     }
 
+    // Переводчик изолирован от игровых API и D1. При недоступности Google Translate
+    // клиент оставляет исходный текст и продолжает работу без блокировки интерфейса.
+    if (url.pathname === "/api/translate" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const target = body?.target === "ru" ? "ru" : "en";
+        const texts = Array.isArray(body?.texts) ? body.texts.slice(0, 20) : [];
+        if (!texts.length || texts.some(value => typeof value !== "string" || value.length > 650)) {
+          return jsonResponse({ error: "Invalid translation payload" }, 400);
+        }
+        const translations = await Promise.all(texts.map(async (value) => {
+          const source = value.trim();
+          if (!source || !/[\\p{L}]/u.test(source)) return value;
+          try {
+            const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+            endpoint.searchParams.set("client", "gtx");
+            endpoint.searchParams.set("sl", "auto");
+            endpoint.searchParams.set("tl", target);
+            endpoint.searchParams.set("dt", "t");
+            endpoint.searchParams.set("q", source);
+            const response = await fetch(endpoint.toString(), { headers: { "Accept": "application/json" } });
+            if (!response.ok) return value;
+            const payload = await response.json();
+            const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || "").join("") : "";
+            return translated || value;
+          } catch (_) {
+            return value;
+          }
+        }));
+        return jsonResponse({ translations });
+      } catch (_) {
+        return jsonResponse({ error: "Translation request failed" }, 400);
+      }
+    }
+
     if (request.method === "OPTIONS") {
       return jsonResponse({ ok: true });
     }
