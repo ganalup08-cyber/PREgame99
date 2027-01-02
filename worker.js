@@ -1076,6 +1076,14 @@ export default {
         return {
           gameType: st.gameType,
           turnId: st.turnId,
+          poker: st.gameType === "poker" ? {
+            stage: st.stage || "preflop",
+            pot: Number(st.pot)||0,
+            currentBet: Number(st.currentBet)||0,
+            minRaise: Number(st.minRaise)||20,
+            players: (st.players||[]).map(p=>({id:p.id,stack:Number(p.stack)||0,roundBet:Number(p.roundBet)||0,checked:!!p.checked,folded:!!p.folded})),
+            handName: st.handNames?.[myId] || ""
+          } : null,
           attackerId: st.attackerId,
           trump: st.trump,
           deckCount: (st.deck || []).length,
@@ -1228,13 +1236,21 @@ export default {
         st.players.push({id:tgUser.id,name:tgUser.first_name||tgUser.username||"Игрок",hand:[]});
         let status="waiting";
         if(st.players.length===maxPlayers){
-          const deck=buildDeck(true);
-          for(const p of st.players)p.hand=deck.splice(0,6);
-          st.trump=deck[deck.length-1];st.deck=deck;st.table=[];st.discardPile=[];
-          st.attackerId=st.players[0].id;st.defenderId=st.players[1].id;
-          st.defenderStartHandCount=st.players[1].hand.length;
-          st.turnId=st.attackerId;st.passedIds=[];st.lastAttackerId=st.attackerId;
-          st.log=`Козырь ${st.trump.s}. ${st.players[0].name} атакует, ${st.players[1].name} защищается`;
+          if(room.game_type==="poker"){
+            const deck=buildDeck(false);
+            for(const p of st.players){p.hand=deck.splice(0,2);p.stack=1000;p.roundBet=0;p.checked=false;p.folded=false;}
+            st.deck=deck;st.community=[];st.stage="preflop";st.pot=0;st.currentBet=0;st.minRaise=20;
+            st.turnId=st.players[0].id;st.handNames={};
+            st.log="Раздача готова. Сделай чек или открой ставку";
+          }else{
+            const deck=buildDeck(true);
+            for(const p of st.players)p.hand=deck.splice(0,6);
+            st.trump=deck[deck.length-1];st.deck=deck;st.table=[];st.discardPile=[];
+            st.attackerId=st.players[0].id;st.defenderId=st.players[1].id;
+            st.defenderStartHandCount=st.players[1].hand.length;
+            st.turnId=st.attackerId;st.passedIds=[];st.lastAttackerId=st.attackerId;
+            st.log=`Козырь ${st.trump.s}. ${st.players[0].name} атакует, ${st.players[1].name} защищается`;
+          }
           status="playing";
         } else {
           st.log=`Игроков за столом: ${st.players.length}/${maxPlayers}. Ждём остальных`;
@@ -1293,7 +1309,7 @@ export default {
       }
 
       if (url.pathname === "/api/cards/action" && request.method === "POST") {
-        const { initData, roomId, move, cardIndex, cardIndices, sticker, targetPairIndex } = await request.json();
+        const { initData, roomId, move, cardIndex, cardIndices, sticker, targetPairIndex, amount } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
@@ -1359,47 +1375,61 @@ export default {
           }
         }
 
-        // --- ИГРА ПОКЕР ---
+        // --- TEXAS HOLD'EM ---
         if (room.game_type === "poker") {
-          if (move === "check") {
-            me.checked = true;
-            if (opp.checked) {
-              me.checked = false;
-              opp.checked = false;
-              if (st.stage === "flop") {
-                st.community.push(st.deck.shift());
-                st.stage = "turn";
-                st.turnId = st.players[0].id;
-                st.log = "Открыт Тёрн! Ваш ход";
-              } else if (st.stage === "turn") {
-                st.community.push(st.deck.shift());
-                st.stage = "river";
-                st.turnId = st.players[0].id;
-                st.log = "Открыт Ривер! Финальный круг";
-              } else {
-                function best5(cards7) {
-                  let best = 0;
-                  for (let i = 0; i < cards7.length; i++) {
-                    for (let j = i + 1; j < cards7.length; j++) {
-                      const five = cards7.filter((_, idx) => idx !== i && idx !== j);
-                      best = Math.max(best, evalPoker5(five));
-                    }
-                  }
-                  return best;
-                }
-                const p1Score = best5([...me.hand, ...st.community]);
-                const p2Score = best5([...opp.hand, ...st.community]);
-                const winner = p1Score >= p2Score ? me : opp;
-                st.log = `Шоудаун! Победил ${winner.name}`;
-                await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
-                await payoutCardWinner(room, winner.id, winner.name, winner.id === me.id ? opp.id : me.id);
-                return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
-              }
-            } else {
-              st.turnId = opp.id;
-              st.log = `${me.name} сказал Чек`;
+          const players=st.players||[];
+          const other=players.find(p=>Number(p.id)!==Number(me.id));
+          if(!Array.isArray(st.community))st.community=[];
+          if(!Array.isArray(st.deck))st.deck=[];
+          if(!Number.isFinite(Number(st.pot)))st.pot=0;
+          if(!Number.isFinite(Number(st.currentBet)))st.currentBet=0;
+          if(!Number.isFinite(Number(me.stack)))me.stack=1000;
+          if(!Number.isFinite(Number(other.stack)))other.stack=1000;
+          if(!Number.isFinite(Number(me.roundBet)))me.roundBet=0;
+          if(!Number.isFinite(Number(other.roundBet)))other.roundBet=0;
+          const closeStreet=async()=>{
+            me.checked=false;other.checked=false;me.roundBet=0;other.roundBet=0;st.currentBet=0;
+            if(st.stage==="preflop"){st.community.push(...st.deck.splice(0,3));st.stage="flop";st.log="Флоп открыт — три общие карты";}
+            else if(st.stage==="flop"){st.community.push(st.deck.shift());st.stage="turn";st.log="Тёрн открыт";}
+            else if(st.stage==="turn"){st.community.push(st.deck.shift());st.stage="river";st.log="Ривер открыт — последняя улица";}
+            else{
+              const best5=(cards)=>{let best=0;for(let a=0;a<cards.length-4;a++)for(let b=a+1;b<cards.length-3;b++)for(let c=b+1;c<cards.length-2;c++)for(let d=c+1;d<cards.length-1;d++)for(let e=d+1;e<cards.length;e++)best=Math.max(best,evalPoker5([cards[a],cards[b],cards[c],cards[d],cards[e]]));return best;};
+              const p1=best5([...me.hand,...st.community]),p2=best5([...other.hand,...st.community]);
+              const winner=p1>=p2?me:other;st.handNames={[me.id]:p1>=p2?"Лучшая комбинация": "",[other.id]:p2>p1?"Лучшая комбинация":""};
+              st.log=p1===p2?"Шоудаун! Ничья по комбинации":`Шоудаун! Победил ${winner.name}`;
+              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st),room.id).run();
+              await payoutCardWinner(room,winner.id,winner.name,winner.id===me.id?other.id:me.id);
+              return true;
             }
-          }
+            st.turnId=players[0].id;
+            return false;
+          };
+          const current=Number(st.currentBet)||0, mine=Number(me.roundBet)||0, theirs=Number(other.roundBet)||0;
+          if(move==="fold"){
+            st.log=`${me.name} сбросил карты. Победил ${other.name}`;
+            await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st),room.id).run();
+            await payoutCardWinner(room,other.id,other.name,me.id);
+            return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:other.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});
+          }else if(move==="check"){
+            if(mine!==current)return jsonResponse({error:"Нужно уравнять ставку или сбросить карты"},400);
+            me.checked=true;
+            if(other.checked&&theirs===current){if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:other.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
+            else st.turnId=other.id;
+          }else if(move==="call"){
+            const due=current-mine;if(due<0)return jsonResponse({error:"Ставка уже перекрыта"},400);
+            if(due>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
+            me.stack-=due;me.roundBet+=due;st.pot+=due;
+            if(Number(me.roundBet)===Number(other.roundBet)){if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:other.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
+            else st.turnId=other.id;
+            st.log=due? `${me.name} уравнял ${due}` : `${me.name} уравнял ставку`;
+          }else if(move==="bet"||move==="raise"){
+            const raiseBy=Math.max(20,Math.floor(Number(amount)||20));
+            if(raiseBy>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
+            const target=current+raiseBy,due=target-mine;
+            if(due>Number(me.stack))return jsonResponse({error:"Слишком высокая ставка"},400);
+            me.stack-=due;me.roundBet=target;st.pot+=due;st.currentBet=target;me.checked=false;other.checked=false;st.turnId=other.id;
+            st.log=`${me.name} ${current>0?"повысил":"поставил"} до ${target}`;
+          }else return jsonResponse({error:"Неизвестное действие покера"},400);
         }
         // --- ПОДКИДНОЙ ДУРАК: 2-4 ИГРОКА ---
         if (room.game_type === "durak") {
