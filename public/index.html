@@ -1019,9 +1019,12 @@
       const isDefenderNow = isDurak && Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
       const alreadyPassed = isDurak && (st.passedIds || []).includes(Number(myId));
       const hasUncoveredAttack = isDurak && (st.table || []).some(p => !p.defense);
-      const canPlayDurakCard = isDurak && myTurn && !alreadyPassed && (!isDefenderNow || hasUncoveredAttack);
+      const maxDurakThrow = Math.min(6, Number(st.defenderStartHandCount) || Number((st.players||[]).find(p=>Number(p.id)===Number(st.defenderId))?.handCount) || 0);
+      const durakRanksOnTable = new Set((st.table||[]).flatMap(p=>[p.attack?.r,p.defense?.r].filter(Boolean)));
+      const canAttackNow = isDurak && !isDefenderNow && !alreadyPassed && (st.table||[]).length < maxDurakThrow && ((st.table||[]).length===0 ? Number(myId)===Number(st.attackerId) : (me.hand||[]).some(c=>durakRanksOnTable.has(c.r)));
+      const canPlayDurakCard = isDurak && (isDefenderNow ? hasUncoveredAttack : canAttackNow);
       const handCards=me.hand||[]; const handWidth=$("myHandCards").clientWidth||window.innerWidth; const cardWidth=window.innerWidth<=430?50:54; const overlap=handCards.length>1?Math.max(8,Math.min(cardWidth-5,(handWidth-cardWidth)/(handCards.length-1))):cardWidth; const fanMargin=-(cardWidth-overlap); $("myHandCards").innerHTML = handCards.map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,canPlayDurakCard).replace('class="playing-card ','style="--fan-overlap:'+fanMargin+'px;--fan-r:'+d*1.15+'deg;--fan-y:'+Math.min(9,Math.abs(d)*.35)+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join(""); if(isDurak) $("myHandCards").querySelectorAll(".playing-card").forEach(c=>c.removeAttribute("onclick"));
-      if(isDurak){const selected=window.__durakSelectedKeys||new Set();$("myHandCards").querySelectorAll(".playing-card").forEach(c=>c.classList.toggle("durak-card-selected",selected.has(c.dataset.cardKey)));}
+      if(isDurak){window.__durakSelectedKeys?.clear();}
       $("myScore21").classList.toggle("hidden", room.game_type !== "21");
       if (room.game_type === "21") $("myScore21").textContent = `Очки: ${me.score21 || 0}`;
       if (room.game_type === "durak") {
@@ -1047,15 +1050,13 @@
         const canBito = allCovered && Number(myId) === Number(st.attackerId) && myTurn && (allPassed || (st.players || []).length === 2);
         const bitoCards = Math.min(3, Math.ceil((st.discardCount || 0) / 2));
         $("durakBitoPile").innerHTML = Array.from({length: bitoCards}, (_,i) => `<div class="playing-card back" style="transform:rotate(${(i-1)*7}deg);left:${i*3}px;top:${i*2}px"></div>`).join("") + `<span>Бито · ${st.discardCount || 0}</span>`;
-        $("cardActionBtns").innerHTML = myTurn
-          ? (isDefender
-              ? (hasUncoveredAttack
-                  ? `<button class="btn-danger full-w" onclick="sendCardMove(&quot;take&quot;)">📥 Беру</button>`
-                  : "")
-              : ((window.__durakSelectedKeys?.size ? `<button id="durakAttackSelected" class="btn-primary full-w" onclick="sendDurakSelected()">⚔️ Подкинуть ${window.__durakSelectedKeys.size} карт</button>` : "") + (canBito
-                  ? `<button class="btn-primary full-w" onclick="sendCardMove(&quot;bito&quot;)">✓ Бито</button>`
-                  : "")))
-          : "";
+        $("cardActionBtns").innerHTML = isDefender
+          ? (hasUncoveredAttack
+              ? `<button class="btn-danger full-w" onclick="sendCardMove(&quot;take&quot;)">📥 Беру</button>`
+              : "")
+          : (canBito
+              ? `<button class="btn-primary full-w" onclick="sendCardMove(&quot;bito&quot;)">✓ Бито</button>`
+              : "");
         const newHandNodes=[...$("myHandCards").querySelectorAll(".playing-card[data-card-key]")];
         const newHandKeys=new Set(newHandNodes.map(c=>c.dataset.cardKey));
         const deckSource=$("cardTableScreen").querySelector(".deck-stack .deck-top")||$("cardTableScreen").querySelector(".deck-stack .playing-card");
@@ -1234,26 +1235,15 @@
         drag.ghost.style.filter=over?"drop-shadow(0 0 14px #ffe08a)":"drop-shadow(0 8px 14px #0009)";
         drag.ghost.style.scale=over?"1.08":"1";
       },{passive:false});
-      const selectHandCard = (cardKey) => {
-        const selected=window.__durakSelectedKeys||(window.__durakSelectedKeys=new Set());
-        if(selected.has(cardKey)) selected.delete(cardKey); else selected.add(cardKey);
-        const current=hand.querySelector(`.playing-card[data-card-key="${CSS.escape(cardKey)}"]`);
-        if(current) current.classList.toggle("durak-card-selected",selected.has(cardKey));
-        let button=$("durakAttackSelected");
-        if(!selected.size){button?.remove();return;}
-        if(!button){button=document.createElement("button");button.id="durakAttackSelected";button.className="btn-primary full-w";button.onclick=()=>window.sendDurakSelected();$("cardActionBtns").prepend(button);}
-        button.textContent="⚔️ Выложить "+selected.size+" карт";
-        window.playDurakCardSound?.("select");
-      };
       window.addEventListener("pointerup",async(e)=>{
         if(!drag||e.pointerId!==drag.pointerId)return;
         const d=drag,z=dropRect(),x=e.clientX,y=e.clientY;
         const dropped=!!(z&&x>=z.left-32&&x<=z.right+32&&y>=z.top-32&&y<=z.bottom+32);
         cleanup();
-        // Перетаскивание на стол только выбирает карту. Ход выполняется
-        // отдельной кнопкой после выбора всех нужных карт.
-        if(d.moved){suppressClickUntil=Date.now()+500;if(dropped)selectHandCard(d.cardKey);}
-        else if(d.cardKey){suppressClickUntil=Date.now()+500;selectHandCard(d.cardKey);}
+        if(d.moved&&!dropped){suppressClickUntil=Date.now()+350;return;}
+        suppressClickUntil=Date.now()+500;
+        const currentIndex=[...hand.querySelectorAll(".playing-card")].findIndex(c=>c.dataset.cardKey===d.cardKey);
+        if(currentIndex>=0) await window.sendCardMove("play",currentIndex);
       },{passive:true});
       const cancel=(e)=>{if(drag&&e.pointerId===drag.pointerId)cleanup();};
       window.addEventListener("pointercancel",cancel,{passive:true});
@@ -1261,22 +1251,7 @@
       window.addEventListener("blur",cleanup);
       hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
     })();
-    window.__durakSelectedKeys = window.__durakSelectedKeys || new Set();
-    window.sendDurakSelected=async()=>{
-      const keys=[...(window.__durakSelectedKeys||[])];
-      if(!keys.length || window.__durakActionPending)return;
-      const cards=[...$("myHandCards").querySelectorAll(".playing-card")];
-      const cardIndices=keys.map(k=>cards.findIndex(c=>c.dataset.cardKey===k)).filter(i=>i>=0);
-      if(!cardIndices.length)return;
-      window.__durakSelectedKeys.clear();
-      window.__durakActionPending=true;
-      try{
-        const res=await api("/api/cards/action",cardIndices.length===1?{roomId:STATE.activeRoomId,move:"play",cardIndex:cardIndices[0]}:{roomId:STATE.activeRoomId,move:"playMany",cardIndices});
-        if(res.error){alert(res.error);return;}
-        renderCardState(res.room,res.state,res.myId);
-      }catch(e){alert("Не удалось выполнить ход: "+e.message);}
-      finally{window.__durakActionPending=false;}
-    };
+    window.__durakSelectedKeys = new Set();
     window.sendCardMove = async (move, cardIndex = null) => {
       if(window.__durakActionPending)return;
       window.__durakActionPending=true;
