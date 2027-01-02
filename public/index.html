@@ -2288,11 +2288,34 @@
       };
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function startPreGameApp() {
+      if (window.__pregameBootStarted) return;
+      window.__pregameBootStarted = true;
       const tgApp = window.Telegram?.WebApp;
-      if (tgApp) { tgApp.ready(); tgApp.expand(); }
-      initApp().catch(showStartupError);
-    }, { once: true });
+      try {
+        if (tgApp) { tgApp.ready(); tgApp.expand(); }
+      } catch (error) {
+        console.warn("[PREGAME TELEGRAM INIT]", error);
+      }
+      Promise.resolve().then(() => initApp()).catch((error) => {
+        window.__pregameBootStarted = false;
+        showStartupError(error);
+      });
+    }
+
+    // Telegram WebView can restore a cached document; do not rely only on
+    // DOMContentLoaded, which may already have fired before this code runs.
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startPreGameApp, { once: true });
+    } else {
+      startPreGameApp();
+    }
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        window.__pregameBootStarted = false;
+        startPreGameApp();
+      }
+    });
 
     window.addEventListener("error", (event) => {
       console.error("[PREGAME SCRIPT ERROR]", event.error || event.message);
@@ -2301,7 +2324,7 @@
       console.error("[PREGAME UNHANDLED]", event.reason);
     });
   
-    (function(){const D={ru:{choose:'🎮 Выбери игру',race:'Ночной Дрифт',raceDesc:'Царь горы, Толкучки, Небоскрёб и онлайн-гонки',durak:'Дурак',durakDesc:'Подкидной 36 карт • Бесплатно или на Stars ⭐',bj:'21 (Очко)',bjDesc:'Набери 21 без перебора • Ставки в 🪙 и ⭐',poker:'Покер Холдем',pokerDesc:'Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐',ttt:'Крестики-нолики',tttDesc:'Дуэль 3×3 с другом • Бесплатно или ⭐',ships:'Морской бой',shipsDesc:'Флот 5×5 • Кто первым потопит соперника',reaction:'Кто быстрее',reactionDesc:'Реакция на 0.01 сек • Спор на ⭐',garage:'🏎 Гараж',invite:'Пригласить',language:'🌐 Язык / Language'},en:{choose:'🎮 Choose a game',race:'Night Drift',raceDesc:'King of the Hill, Sumo, Skyscraper and online races',durak:'Durak',durakDesc:'36-card throw-in • Free or for Stars ⭐',bj:'21 (Blackjack)',bjDesc:'Reach 21 without busting • Bets in 🪙 and ⭐',poker:'Texas Hold’em',pokerDesc:'1v1 duel • Flop, Turn, River for Stars ⭐',ttt:'Tic-Tac-Toe',tttDesc:'3×3 duel with a friend • Free or ⭐',ships:'Battleship',shipsDesc:'5×5 fleet • Sink your opponent first',reaction:'Quick Reaction',reactionDesc:'0.01-second reaction • Play for ⭐',garage:'🏎 Garage',invite:'Invite',language:'🌐 Language'},tg:{choose:'🎮 Бозиро интихоб кун',race:'Дрифти шабона',raceDesc:'Подшоҳи теппа, Сумо, Осмонбӯс ва мусобиқаҳои онлайн',durak:'Дурак',durakDesc:'36 корт • Ройгон ё бо Stars ⭐',bj:'21 (Блэкҷек)',bjDesc:'То 21 рас, бе гузаштан • Қимор бо 🪙 ва ⭐',poker:'Покери Холдем',pokerDesc:'Дуэли 1 ба 1 • Флоп, Тёрн, Ривер бо Stars ⭐',ttt:'Хатчаҳо ва доираҳо',tttDesc:'Дуэли 3×3 бо дӯст • Ройгон ё ⭐',ships:'Ҷанги баҳрӣ',shipsDesc:'Флоти 5×5 • Аввал рақибро ғарқ кун',reaction:'Кӣ тезтар',reactionDesc:'Вокуниш дар 0.01 сония • Барои ⭐',garage:'🏎 Гараж',invite:'Даъват кардан',language:'🌐 Забон'}};function apply(l){const d=D[l]||D.ru;const put=(q,v)=>{const e=document.querySelector(q);if(e)e.textContent=v};put('#hubScreen .section-head h2',d.choose);[[ '.tile-race',d.race,d.raceDesc ],[ '.tile-durak',d.durak,d.durakDesc ],[ '.tile-21',d.bj,d.bjDesc ],[ '.tile-poker',d.poker,d.pokerDesc ],[ '.tile-ttt',d.ttt,d.tttDesc ],[ '.tile-sea',d.ships,d.shipsDesc ],[ '.tile-react',d.reaction,d.reactionDesc ]].forEach(a=>{put(a[0]+' h3',a[1]);put(a[0]+' p',a[2])});put('#tabGarage .section-head h2',d.garage);put('#btnInviteFriend',d.invite);put('#languagePickerWrap label',d.language);document.documentElement.lang=l==='tg'?'tg':l;window.__pregameLanguage=l;}const p=document.getElementById('languagePicker');if(p){const saved=localStorage.getItem('pregame_language')||'ru';p.value=D[saved]?saved:'ru';apply(p.value);p.addEventListener('change',()=>{localStorage.setItem('pregame_language',p.value);apply(p.value)})}})();
+    (function(){const D={ru:{choose:'🎮 Выбери игру',race:'Ночной Дрифт',raceDesc:'Царь горы, Толкучки, Небоскрёб и онлайн-гонки',durak:'Дурак',durakDesc:'Подкидной 36 карт • Бесплатно или на Stars ⭐',bj:'21 (Очко)',bjDesc:'Набери 21 без перебора • Ставки в 🪙 и ⭐',poker:'Покер Холдем',pokerDesc:'Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐',ttt:'Крестики-нолики',tttDesc:'Дуэль 3×3 с другом • Бесплатно или ⭐',ships:'Морской бой',shipsDesc:'Флот 5×5 • Кто первым потопит соперника',reaction:'Кто быстрее',reactionDesc:'Реакция на 0.01 сек • Спор на ⭐',garage:'🏎 Гараж',invite:'Пригласить',language:'🌐 Язык / Language'},en:{choose:'🎮 Choose a game',race:'Night Drift',raceDesc:'King of the Hill, Sumo, Skyscraper and online races',durak:'Durak',durakDesc:'36-card throw-in • Free or for Stars ⭐',bj:'21 (Blackjack)',bjDesc:'Reach 21 without busting • Bets in 🪙 and ⭐',poker:'Texas Hold’em',pokerDesc:'1v1 duel • Flop, Turn, River for Stars ⭐',ttt:'Tic-Tac-Toe',tttDesc:'3×3 duel with a friend • Free or ⭐',ships:'Battleship',shipsDesc:'5×5 fleet • Sink your opponent first',reaction:'Quick Reaction',reactionDesc:'0.01-second reaction • Play for ⭐',garage:'🏎 Garage',invite:'Invite',language:'🌐 Language'},tg:{choose:'🎮 Бозиро интихоб кун',race:'Дрифти шабона',raceDesc:'Подшоҳи теппа, Сумо, Осмонбӯс ва мусобиқаҳои онлайн',durak:'Дурак',durakDesc:'36 корт • Ройгон ё бо Stars ⭐',bj:'21 (Блэкҷек)',bjDesc:'То 21 рас, бе гузаштан • Қимор бо 🪙 ва ⭐',poker:'Покери Холдем',pokerDesc:'Дуэли 1 ба 1 • Флоп, Тёрн, Ривер бо Stars ⭐',ttt:'Хатчаҳо ва доираҳо',tttDesc:'Дуэли 3×3 бо дӯст • Ройгон ё ⭐',ships:'Ҷанги баҳрӣ',shipsDesc:'Флоти 5×5 • Аввал рақибро ғарқ кун',reaction:'Кӣ тезтар',reactionDesc:'Вокуниш дар 0.01 сония • Барои ⭐',garage:'🏎 Гараж',invite:'Даъват кардан',language:'🌐 Забон'}};function apply(l){const d=D[l]||D.ru;const put=(q,v)=>{const e=document.querySelector(q);if(e)e.textContent=v};put('#hubScreen .section-head h2',d.choose);[[ '.tile-race',d.race,d.raceDesc ],[ '.tile-durak',d.durak,d.durakDesc ],[ '.tile-21',d.bj,d.bjDesc ],[ '.tile-poker',d.poker,d.pokerDesc ],[ '.tile-ttt',d.ttt,d.tttDesc ],[ '.tile-sea',d.ships,d.shipsDesc ],[ '.tile-react',d.reaction,d.reactionDesc ]].forEach(a=>{put(a[0]+' h3',a[1]);put(a[0]+' p',a[2])});put('#tabGarage .section-head h2',d.garage);put('#btnInviteFriend',d.invite);put('#languagePickerWrap label',d.language);document.documentElement.lang=l==='tg'?'tg':l;window.__pregameLanguage=l;}const p=document.getElementById('languagePicker');if(p){let saved='ru';try{saved=localStorage.getItem('pregame_language')||'ru'}catch(e){}p.value=D[saved]?saved:'ru';apply(p.value);p.addEventListener('change',()=>{try{localStorage.setItem('pregame_language',p.value)}catch(e){}apply(p.value)})}})();
 
 </script>
 </body>
