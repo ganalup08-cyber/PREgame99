@@ -408,7 +408,7 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
         }
         const translations = await Promise.all(texts.map(async (value) => {
           const source = value.trim();
-          if (!source || !/[\\p{L}]/u.test(source)) return value;
+          if (!source || !/[A-Za-zА-Яа-яЁё]/.test(source)) return value;
           try {
             const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
             endpoint.searchParams.set("client", "gtx");
