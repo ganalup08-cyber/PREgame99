@@ -7,23 +7,35 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
-  <script src="/telegram-web-app.js?v=20270102"></script>
+  <script src="/telegram-web-app.js?v=20270102-3"></script>
   <script>
-    // Снимаем нативную заставку Telegram сразу после SDK, не дожидаясь
-    // разбора и выполнения большого игрового скрипта ниже.
+    // Telegram WebView bridge на некоторых клиентах появляется не одновременно
+    // с документом. Повторяем ready до фактического появления канала связи.
     (function () {
-      try {
-        var webApp = window.Telegram && window.Telegram.WebApp;
-        if (webApp) {
-          webApp.ready();
-          webApp.expand();
-          window.__pregameTelegramReadyAt = Date.now();
-        } else {
-          window.__pregameTelegramSdkMissing = true;
+      var attempts = 0;
+      var timer = window.setInterval(function () {
+        attempts++;
+        try {
+          var webApp = window.Telegram && window.Telegram.WebApp;
+          var bridgeReady = !!(
+            window.TelegramWebviewProxy ||
+            (window.external && typeof window.external.notify === "function") ||
+            (window.parent && window.parent !== window)
+          );
+          if (webApp) {
+            webApp.ready();
+            webApp.expand();
+            window.__pregameTelegramReadyAt = Date.now();
+            window.__pregameTelegramReadyAttempts = attempts;
+            if (bridgeReady || attempts >= 40) window.clearInterval(timer);
+          } else {
+            window.__pregameTelegramSdkMissing = true;
+          }
+        } catch (error) {
+          window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
         }
-      } catch (error) {
-        window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
-      }
+        if (attempts >= 40) window.clearInterval(timer);
+      }, 250);
     })();
   </script>
   <script>
