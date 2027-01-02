@@ -114,6 +114,33 @@
     .playing-card.playable:active{transform:translateY(-9px);box-shadow:0 8px 15px rgba(0,0,0,.3)}
     .playing-card.back{border:1px solid #93c5fd;background:repeating-linear-gradient(45deg,#1d4ed8,#1d4ed8 5px,#1e40af 5px,#1e40af 10px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.16)}
     @media(max-width:380px){.drift-control-deck{gap:7px!important}.drift-steering{gap:5px}.drift-control-deck .pedal-secondary{gap:5px}.drift-control-deck .pedal-brk,.drift-control-deck .pedal-hb{font-size:9px}}
+
+/* Game-specific arenas: shared mechanics, separate visual identity. */
+#cardTableScreen{--arena:#07513d;--edge:#b18a43;--glow:rgba(34,197,94,.22)}
+#cardTableScreen[data-game="21"]{--arena:#123b2d;--edge:#d6ad55;--glow:rgba(234,179,8,.25)}
+#cardTableScreen[data-game="poker"]{--arena:#063b30;--edge:#c49a45;--glow:rgba(234,179,8,.25)}
+#cardTableScreen[data-game="tictactoe"]{--arena:#111d3a;--edge:#5278e8;--glow:rgba(59,130,246,.28)}
+#cardTableScreen[data-game="battleship"]{--arena:#082d46;--edge:#38bdf8;--glow:rgba(14,165,233,.3)}
+#cardTableScreen[data-game="reaction"]{--arena:#261347;--edge:#a855f7;--glow:rgba(168,85,247,.3)}
+#cardTableScreen:not(.durak-live) .table-center{border:2px solid var(--edge);border-radius:26px;background:radial-gradient(ellipse at 50% 35%,var(--arena),#07111e 105%);box-shadow:inset 0 0 34px var(--glow),0 12px 32px #0008;min-height:0;margin:8px 10px;padding:14px;transition:background .35s,border-color .35s}
+#cardTableScreen:not(.durak-live) .deck-display{display:none!important}
+#cardTableScreen:not(.durak-live) .opp-zone,#cardTableScreen:not(.durak-live) .my-zone{background:linear-gradient(180deg,rgba(15,23,42,.96),rgba(7,12,24,.98));border-color:var(--edge);padding:10px 14px}
+#cardTableScreen:not(.durak-live) .opp-zone{border-bottom:1px solid color-mix(in srgb,var(--edge),transparent 55%)}
+#cardTableScreen:not(.durak-live) .my-zone{border-top:1px solid color-mix(in srgb,var(--edge),transparent 55%)}
+#cardTableScreen[data-game="21"] .table-center:before{content:"♠  BLACKJACK  ♥";font-size:11px;letter-spacing:4px;font-weight:900;color:#f5d58a;opacity:.8;margin-bottom:10px}
+#cardTableScreen[data-game="poker"] .table-center:before{content:"♣  TEXAS HOLD’EM  ♦";font-size:11px;letter-spacing:3px;font-weight:900;color:#f5d58a;opacity:.8;margin-bottom:10px}
+#cardTableScreen[data-game="tictactoe"] .table-center{background:radial-gradient(circle at center,#1d3265,#0a1227 78%)}
+#cardTableScreen[data-game="battleship"] .table-center{background:radial-gradient(circle at center,#075477,#061c32 78%)}
+#cardTableScreen[data-game="reaction"] .table-center{background:radial-gradient(circle at center,#55218a,#160b2d 78%)}
+#cardTableScreen:not(.durak-live) .table-topbar{background:linear-gradient(90deg,#111827,#17243a);border-bottom:1px solid var(--edge)}
+#cardTableScreen:not(.durak-live) .pot-pill{background:color-mix(in srgb,var(--edge),transparent 82%);color:#ffe7a3}
+#cardTableScreen:not(.durak-live) .card-controls{width:100%;justify-content:center;flex-wrap:wrap}
+#cardTableScreen:not(.durak-live) .card-controls button{min-width:112px;box-shadow:0 5px 18px #0005;transition:transform .15s,filter .15s}
+#cardTableScreen:not(.durak-live) .card-controls button:active{transform:scale(.96);filter:brightness(1.2)}
+#cardTableScreen[data-game="tictactoe"] #myZone,#cardTableScreen[data-game="battleship"] #myZone{display:none}
+#cardTableScreen:not(.durak-live) .cards-row{justify-content:center;flex-wrap:wrap;overflow:visible}
+@media(max-height:700px){#cardTableScreen:not(.durak-live) .opp-zone{padding:6px 12px}#cardTableScreen:not(.durak-live) .table-center{margin:4px 8px;padding:8px}#cardTableScreen:not(.durak-live) .my-zone{padding:6px 12px}}
+
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; background: #0f172a; border-top: 1px solid #1e293b; padding: 8px 6px; }
     .nav-item { flex: 1; background: none; border: none; color: #64748b; font-size: 12px; font-weight: 700; padding: 6px; cursor: pointer; }
     .nav-item.active { color: #38bdf8; }
@@ -1008,13 +1035,14 @@
     };
     function renderCardState(room, st, myId) {
       const isDurakRender=room.game_type==="durak";
+      $("cardTableScreen").dataset.game=room.game_type||"durak";
       const oldHandRects=new Map(),oldTableRects=new Map();
       if(isDurakRender){
         document.querySelectorAll("#myHandCards .playing-card[data-card-key]").forEach(c=>oldHandRects.set(c.dataset.cardKey,{rect:c.getBoundingClientRect(),node:c.cloneNode(true)}));
         document.querySelectorAll("#tableBoardCards .playing-card[data-card-key]").forEach(c=>oldTableRects.set(c.dataset.cardKey,{rect:c.getBoundingClientRect(),node:c.cloneNode(true)}));
       }
       const sym = room.currency === "stars" ? "⭐" : "🪙";
-      $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`; $("durakMenuTitle").textContent="Меню: "+(GAME_TITLES[room.game_type]||"Игра");
+      $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`; $("durakMenuTitle").textContent="Меню: "+(GAME_TITLES[room.game_type]||"Игра"); $("durakMenuModal").dataset.game=room.game_type||"durak"; $("durakShopModal").dataset.game=room.game_type||"durak";
       $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${sym}`;
       $("cardStatusLog").textContent = st.log || ""; $("durakStickerBar").classList.toggle("hidden",room.game_type!=="durak"); if(room.game_type==="durak"){const stickerSets={emoji:["😂","🔥","😎","👏","😭","🤡"],party:["🎉","🥳","💎","❤️","💀","👑"],animals:["🐸","🦊","🐼","🐵","🐱","🐺"],chaos:["💣","👀","🫠","🤯","🗿","💸"]};const set=stickerSets[STATE.durakStickerPack]||stickerSets.emoji;$("durakStickerBar").innerHTML="";set.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>sendDurakSticker(e);$("durakStickerBar").appendChild(b);});} if(room.game_type==="durak" && st.lastSticker && Number(st.lastSticker.at)>Number(window.__lastDurakStickerAt||0)){window.__lastDurakStickerAt=Number(st.lastSticker.at);const toast=$("durakStickerToast");toast.textContent=st.lastSticker.emoji;toast.classList.remove("hidden");setTimeout(()=>toast.classList.add("hidden"),900);}
       const me = (st.players || []).find((p) => Number(p.id) === Number(myId)) || { hand: [] };
