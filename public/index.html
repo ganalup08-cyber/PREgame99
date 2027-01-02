@@ -8,6 +8,49 @@
   <meta http-equiv="Expires" content="0" />
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    // Ранний перехват ошибок: выполняется ДО большого скрипта приложения.
+    (function () {
+      let shown = false;
+      function reveal(message) {
+        if (shown) return;
+        shown = true;
+        const display = () => {
+          try {
+            const panel = document.createElement("div");
+            panel.id = "pregameEarlyDiagnostic";
+            panel.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#080d18;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font:15px/1.5 system-ui;overflow:auto";
+            const title = document.createElement("h2");
+            title.textContent = "Ошибка запуска PRE×GAME";
+            title.style.marginBottom = "14px";
+            const detail = document.createElement("pre");
+            detail.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:#fca5a5;max-width:100%;font:12px/1.5 monospace";
+            detail.textContent = String(message || "Причина не определена").slice(0, 1800);
+            const hint = document.createElement("p");
+            hint.style.cssText = "margin-top:16px;color:#cbd5e1";
+            hint.textContent = "Пришли скриншот этого экрана — по сообщению ошибки исправлю конкретное место.";
+            panel.append(title, detail, hint);
+            (document.body || document.documentElement).appendChild(panel);
+          } catch (_) {}
+          try { window.Telegram?.WebApp?.ready(); window.Telegram?.WebApp?.expand(); } catch (_) {}
+        };
+        if (document.body) display();
+        else document.addEventListener("DOMContentLoaded", display, { once: true });
+      }
+      window.addEventListener("error", function (event) {
+        reveal("JavaScript: " + (event.message || "ошибка") + "\\nФайл: " + (event.filename || "?") + "\\nСтрока: " + (event.lineno || "?") + ":" + (event.colno || "?"));
+      }, true);
+      window.addEventListener("unhandledrejection", function (event) {
+        const reason = event.reason;
+        reveal("Promise: " + (reason && (reason.stack || reason.message) || String(reason)));
+      });
+      window.setTimeout(function () {
+        if (!window.__pregameBootStarted && !document.getElementById("pregameEarlyDiagnostic")) {
+          reveal("Главный скрипт не запустил приложение за 12 секунд. Возможно, ошибка произошла до функции запуска или Telegram SDK не загрузился. SDK: " + (window.Telegram?.WebApp ? "загружен" : "не загружен") + "; readyState: " + document.readyState);
+        }
+      }, 12000);
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f8fafc; min-height: 100vh; padding-bottom: 78px; user-select: none; overflow-x: hidden; }
