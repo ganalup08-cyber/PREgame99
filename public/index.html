@@ -970,11 +970,19 @@
       renderCardState(room, state, myId);
       if(room.game_type==="durak") api("/api/durak/shop",{action:"list"}).then(x=>{if(!x.error){STATE.durakStyle=x.settings?.card_style||"classic";STATE.durakStickerPack=x.settings?.sticker_pack||"emoji";renderCardState(room,state,myId);}});
       clearInterval(STATE.pollTimer);
+      let statePollBusy = false;
       STATE.pollTimer = setInterval(async () => {
-        if(window.__durakActionPending||window.__durakDragActive)return;
-        const res = await api("/api/cards/state", { roomId: room.id });
-        if (res.ok&&!window.__durakActionPending&&!window.__durakDragActive) renderCardState(res.room, res.state, res.myId);
-      }, 1500);
+        if(statePollBusy||window.__durakActionPending||window.__durakDragActive)return;
+        statePollBusy = true;
+        try {
+          const res = await api("/api/cards/state", { roomId: room.id });
+          if (res.ok&&!window.__durakActionPending&&!window.__durakDragActive) renderCardState(res.room, res.state, res.myId);
+        } catch (_) {
+          // Кратковременный обрыв сети не должен останавливать синхронизацию стола.
+        } finally {
+          statePollBusy = false;
+        }
+      }, 650);
     }
     window.playDurakCardSound=(kind="move")=>{
       try{
@@ -995,7 +1003,7 @@
       const ghost=card.cloneNode(true);Object.assign(ghost.style,{position:"fixed",left:fromRect.left+"px",top:fromRect.top+"px",width:fromRect.width+"px",height:fromRect.height+"px",margin:"0",zIndex:"100000",pointerEvents:"none",transform:"none",transition:"none"});
       document.body.appendChild(ghost);
       const dx=toRect.left-fromRect.left,dy=toRect.top-fromRect.top;
-      setTimeout(()=>{ghost.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${toRect.width/fromRect.width},${toRect.height/fromRect.height}) rotate(${kind==="discard"?18:0}deg)`,opacity:.92}],{duration:kind==="draw"?520:390,easing:"cubic-bezier(.2,.75,.25,1)"}).onfinish=()=>ghost.remove();},delay);
+      setTimeout(()=>{ghost.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${toRect.width/fromRect.width},${toRect.height/fromRect.height}) rotate(${kind==="discard"?18:0}deg)`,opacity:.92}],{duration:kind==="draw"?340:250,easing:"cubic-bezier(.2,.75,.25,1)"}).onfinish=()=>ghost.remove();},delay);
       window.playDurakCardSound?.(kind==="draw"?"shuffle":"move");
     };
     function renderCardState(room, st, myId) {
