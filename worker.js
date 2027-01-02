@@ -506,16 +506,16 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
             }
           }
 
-          let webAppUrl = `${url.origin}/?v=20270102-6`;
+          let webAppUrl = `${url.origin}/?v=20270102-7`;
           let btnText = "🎮 Открыть PRE×GAME";
           let inviteMsg = `🏎🃏 <b>Добро пожаловать в портал PRE×GAME!</b>\n\nГоняй в ночном трафике и дрифте, играй в Дурака, 21 и Покер с друзьями бесплатно или на <b>Telegram Stars ⭐</b>!\n\n👇 Жми кнопку ниже, чтобы выбрать игру:`;
 
           if (roomParam) {
-            webAppUrl = `${url.origin}/?v=20270102-6&room=${encodeURIComponent(roomParam)}`;
+            webAppUrl = `${url.origin}/?v=20270102-7&room=${encodeURIComponent(roomParam)}`;
             btnText = `🏎 Войти в заезд #${roomParam}`;
             inviteMsg = `🔥 Тебя вызвали на онлайн-заезд в <b>PRE×GAME</b> (Комната <b>#${roomParam}</b>)!\n\n👇 Жми кнопку ниже:`;
           } else if (cardParam) {
-            webAppUrl = `${url.origin}/?v=20270102-6&card=${encodeURIComponent(cardParam)}`;
+            webAppUrl = `${url.origin}/?v=20270102-7&card=${encodeURIComponent(cardParam)}`;
             btnText = `🃏 Сесть за стол #${cardParam}`;
             inviteMsg = `🃏 Тебя пригласили в карточный клуб <b>PRE×GAME</b> (Стол <b>#${cardParam}</b>)!\n\n👇 Жми кнопку ниже:`;
           }
