@@ -1085,7 +1085,8 @@ export default {
             currentBet: Number(st.currentBet)||0,
             minRaise: Number(st.minRaise)||20,
             players: (st.players||[]).map(p=>({id:p.id,stack:Number(p.stack)||0,roundBet:Number(p.roundBet)||0,checked:!!p.checked,folded:!!p.folded})),
-            handName: st.handNames?.[myId] || ""
+            handName: st.handNames?.[myId] || "",
+            showdown: isFinished ? (st.showdown || null) : null
           } : null,
           attackerId: st.attackerId,
           trump: st.trump,
@@ -1390,25 +1391,62 @@ export default {
           if(!Number.isFinite(Number(other.stack)))other.stack=1000;
           if(!Number.isFinite(Number(me.roundBet)))me.roundBet=0;
           if(!Number.isFinite(Number(other.roundBet)))other.roundBet=0;
+          const describeHand=(cards)=>{
+            const vals=cards.map(c=>Number(c.r)).sort((a,b)=>b-a),suits=cards.map(c=>c.s),flush=suits.every(v=>v===suits[0]),unique=[...new Set(vals)];
+            let straight=unique.length===5&&(vals[0]-vals[4]===4?vals[0]:(vals[0]===14&&vals[1]===5&&vals[2]===4&&vals[3]===3&&vals[4]===2?5:0));
+            const counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+            const groups=Object.values(counts).sort((a,b)=>b-a);
+            if(flush&&straight===14)return "Роял-флеш";
+            if(flush&&straight)return "Стрит-флеш";
+            if(groups[0]===4)return "Каре";
+            if(groups[0]===3&&groups[1]===2)return "Фулл-хаус";
+            if(flush)return "Флеш";
+            if(straight)return "Стрит";
+            if(groups[0]===3)return "Тройка";
+            if(groups[0]===2&&groups[1]===2)return "Две пары";
+            if(groups[0]===2)return "Пара";
+            return "Старшая карта";
+          };
+          const getBestHand=(cards)=>{
+            let best=-1,bestCards=[];
+            for(let a=0;a<cards.length-4;a++)for(let b=a+1;b<cards.length-3;b++)for(let c=b+1;c<cards.length-2;c++)for(let d=c+1;d<cards.length-1;d++)for(let e=d+1;e<cards.length;e++){
+              const five=[cards[a],cards[b],cards[c],cards[d],cards[e]],score=evalPoker5(five);
+              if(score>best){best=score;bestCards=five;}
+            }
+            return {score:best,name:describeHand(bestCards),cards:bestCards};
+          };
+          const finishShowdown=async()=>{
+            const a=getBestHand([...me.hand,...st.community]),b=getBestHand([...other.hand,...st.community]);
+            const draw=a.score===b.score,winner=a.score>=b.score?me:other;
+            st.showdown={winnerId:draw?null:winner.id,winnerName:draw?"Ничья":winner.name,players:[
+              {id:me.id,name:me.name,combination:a.name,cards:me.hand,bestCards:a.cards},
+              {id:other.id,name:other.name,combination:b.name,cards:other.hand,bestCards:b.cards}
+            ]};
+            st.handNames={[me.id]:a.name,[other.id]:b.name};
+            st.log=draw?"Шоудаун! Ничья":`Шоудаун! ${winner.name} победил с комбинацией «${winner.id===me.id?a.name:b.name}»`;
+            await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st),room.id).run();
+            await payoutCardWinner(room,draw?me.id:winner.id,draw?"Ничья":winner.name,draw?null:(winner.id===me.id?other.id:me.id));
+            return true;
+          };
           const closeStreet=async()=>{
             me.checked=false;other.checked=false;me.roundBet=0;other.roundBet=0;st.currentBet=0;
+            if(Number(me.stack)===0||Number(other.stack)===0){
+              while(st.community.length<5&&st.deck.length)st.community.push(st.deck.shift());
+              st.stage="showdown";return finishShowdown();
+            }
             if(st.stage==="preflop"){st.community.push(...st.deck.splice(0,3));st.stage="flop";st.log="Флоп открыт — три общие карты";}
             else if(st.stage==="flop"){st.community.push(st.deck.shift());st.stage="turn";st.log="Тёрн открыт";}
             else if(st.stage==="turn"){st.community.push(st.deck.shift());st.stage="river";st.log="Ривер открыт — последняя улица";}
-            else{
-              const best5=(cards)=>{let best=0;for(let a=0;a<cards.length-4;a++)for(let b=a+1;b<cards.length-3;b++)for(let c=b+1;c<cards.length-2;c++)for(let d=c+1;d<cards.length-1;d++)for(let e=d+1;e<cards.length;e++)best=Math.max(best,evalPoker5([cards[a],cards[b],cards[c],cards[d],cards[e]]));return best;};
-              const p1=best5([...me.hand,...st.community]),p2=best5([...other.hand,...st.community]);
-              const winner=p1>=p2?me:other;st.handNames={[me.id]:p1>=p2?"Лучшая комбинация": "",[other.id]:p2>p1?"Лучшая комбинация":""};
-              st.log=p1===p2?"Шоудаун! Ничья по комбинации":`Шоудаун! Победил ${winner.name}`;
-              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st),room.id).run();
-              await payoutCardWinner(room,winner.id,winner.name,winner.id===me.id?other.id:me.id);
-              return true;
-            }
-            st.turnId=players[0].id;
-            return false;
+            else return finishShowdown();
+            st.turnId=players[0].id;return false;
           };
           const current=Number(st.currentBet)||0, mine=Number(me.roundBet)||0, theirs=Number(other.roundBet)||0;
-          if(move==="fold"){
+          if(move==="sticker"){
+            const allowed=["😂","🔥","😎","👏","😭","🤡","❤️","💀","🎉","🥳","👑","💸"];
+            if(!allowed.includes(sticker))return jsonResponse({error:"Стикер недоступен"},400);
+            st.lastSticker={emoji:sticker,userId:me.id,at:Date.now()};
+          }else if(move==="fold"){
+            st.showdown={winnerId:other.id,winnerName:other.name,reason:"Соперник сбросил карты",players:[{id:me.id,name:me.name,combination:"Сброс",cards:me.hand},{id:other.id,name:other.name,combination:"Победа без вскрытия",cards:[]}]};
             st.log=`${me.name} сбросил карты. Победил ${other.name}`;
             await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st),room.id).run();
             await payoutCardWinner(room,other.id,other.name,me.id);
@@ -1423,10 +1461,17 @@ export default {
             if(due>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
             me.stack-=due;me.roundBet+=due;st.pot+=due;
             st.log=due? `${me.name} уравнял ${due}` : `${me.name} уравнял ставку`;
-            if(Number(me.roundBet)===Number(other.roundBet)){if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:other.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
+            if(Number(me.roundBet)===Number(other.roundBet)){if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:st.showdown?.winnerName||other.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
             else st.turnId=other.id;
+          }else if(move==="allin"){
+            const due=Number(me.stack)||0;
+            if(due<=0)return jsonResponse({error:"У тебя не осталось фишек"},400);
+            me.stack=0;me.roundBet+=due;st.pot+=due;
+            if(me.roundBet>current){st.currentBet=me.roundBet;me.checked=false;other.checked=false;st.turnId=other.id;st.log=`${me.name} идёт ALL IN на ${me.roundBet} фишек`;}
+            else if(Number(other.roundBet)>=Number(me.roundBet)){st.log=`${me.name} идёт ALL IN`;if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:st.showdown?.winnerName},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
+            else {st.log=`${me.name} идёт ALL IN. Сопернику нужно ответить`;st.turnId=other.id;}
           }else if(move==="bet"||move==="raise"){
-            const raiseBy=Math.max(20,Math.floor(Number(amount)||20));
+            const raiseBy=Math.max(5,Math.floor(Number(amount)||5)/5*5);
             if(raiseBy>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
             const target=current+raiseBy,due=target-mine;
             if(due>Number(me.stack))return jsonResponse({error:"Слишком высокая ставка"},400);
