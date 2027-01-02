@@ -268,6 +268,18 @@
 .poker-fold{background:linear-gradient(145deg,#873d42,#4b2029);border-color:#d98282}
 .poker-combos-btn{width:100%;margin-top:7px;min-height:36px;border:1px solid #d7b66a66;border-radius:11px;background:#10271f;color:#f4e5b8;font-size:11px;font-weight:900}
 .poker-wait{display:block;padding:12px;text-align:center;color:#c6d7ce;font-size:12px}
+.poker-custom{grid-column:1/-1;padding:9px;border:1px solid #d7b66a55;border-radius:12px;background:#0a211b;display:grid;gap:7px;text-align:left}
+.poker-custom label{font-size:11px;color:#c7d8cc}.poker-custom label b{color:#ffe2a0;font-size:14px}.poker-custom input{width:100%;accent-color:#d9b45f}.poker-custom .poker-action{width:100%}
+.poker-allin{background:linear-gradient(145deg,#b83b35,#681d29);border-color:#ff9b77;color:#fff4e8}
+.poker-stickers-toggle{width:100%;min-height:36px;margin-top:7px;border:1px solid #8cc7b277;border-radius:11px;background:linear-gradient(145deg,#173d31,#0b211c);color:#e8f6ec;font-weight:800}
+#durakStickerBar:not(.hidden){padding:7px;margin:6px 4px;border:1px solid #d7b66a55;border-radius:13px;background:#0a211b}
+#durakStickerBar:not(.hidden)::before{content:'БЫСТРЫЕ СТИКЕРЫ';display:block;width:100%;font-size:9px;letter-spacing:1px;color:#d9bd75;text-align:center;margin-bottom:4px}
+.poker-showdown{margin-top:9px;padding:10px;border:1px solid #e2c47788;border-radius:14px;background:linear-gradient(145deg,#173b2d,#091d19);text-align:left}
+.poker-result-title{display:block;color:#ffe3a0;font-size:13px;margin-bottom:8px}
+.poker-result-player{display:grid;grid-template-columns:1fr auto;gap:4px;padding:8px;margin-top:5px;border-radius:9px;background:#071711;color:#dcebe1;font-size:11px}
+.poker-result-player strong{color:#f1d28a}.poker-result-player small{grid-column:1/-1;color:#a8c0b1;font-size:10px}
+.poker-result-player.winner{border:1px solid #d5b35c;background:#1d3828}
+
 #durakInfoModal .poker-rank-list{display:grid;gap:7px;margin-top:12px}
 #durakInfoModal .poker-rank-row{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;padding:9px;border:1px solid #d7b66a44;border-radius:12px;background:linear-gradient(145deg,#132d25,#0b1918)}
 #durakInfoModal .poker-rank-icon{font-size:21px;text-align:center;color:#f0d38b}
@@ -1474,13 +1486,18 @@
         $("tableBoardCards").innerHTML = (st.community || []).map((c) => renderCardHtml(c)).join("");
         const actionInfo=`<div class="poker-table-stats"><span>Твои фишки <b>${mine.stack}</b></span><span>Ставка к ответу <b>${toCall}</b></span><span>Соперник <b>${theirs.stack}</b></span></div>`;
         const combos='<button class="poker-combos-btn" onclick="showPokerCombinations()">♣ Комбинации</button>';
+        const showdown=poker.showdown;
+        const escPoker=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+        const resultHtml=showdown?'<section class="poker-showdown"><b class="poker-result-title">🏆 '+(showdown.reason?escPoker(showdown.winnerName)+" — "+escPoker(showdown.reason):showdown.winnerId===null?"🤝 Ничья": "🏆 Победитель: "+escPoker(showdown.winnerName))+'</b>'+((showdown.players||[]).map(p=>'<div class="poker-result-player '+(Number(p.id)===Number(showdown.winnerId)?"winner":"")+'"><b>'+escPoker(p.name)+'</b><strong>'+escPoker(p.combination)+'</strong><small>'+(p.bestCards||p.cards||[]).map(c=>escPoker(c.r)+escPoker(c.s)).join(" · ")+'</small></div>').join(""))+'</section>':"";
+        const maxRaise=Math.max(5,Math.floor((Number(mine.stack)||0)/5)*5);
+        const customControl='<div class="poker-custom"><label for="pokerCustomRaise">Своя сумма: <b id="pokerCustomRaiseValue">5</b></label><input id="pokerCustomRaise" type="range" min="5" max="'+maxRaise+'" step="5" value="'+Math.min(5,maxRaise)+'" oninput="document.getElementById(\'pokerCustomRaiseValue\').textContent=this.value"><button class="poker-action poker-raise" onclick="sendCardMove(\''+(toCall>0?"raise":"bet")+'\',null,null,Number(document.getElementById(\'pokerCustomRaise\').value))">Поставить выбранную сумму</button></div>';
         let actions='<span class="poker-wait">Ход соперника…</span>';
         if(myTurn){
           actions=toCall>0
-            ? `<button class="poker-action poker-call" onclick="sendCardMove('call')">↔ Уравнять ${toCall}</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,20)">↗ Повысить +20</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,50)">⬆ Повысить +50</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`
-            : `<button class="poker-action poker-check" onclick="sendCardMove('check')">✓ Чек</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,20)">＋ Ставка 20</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,50)">⬆ Ставка 50</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`;
+            ? `<button class="poker-action poker-call" onclick="sendCardMove('call')">↔ Уравнять ${toCall}</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,5)">↗ Повысить +5</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,20)">⬆ Повысить +20</button>${customControl}<button class="poker-action poker-allin" onclick="sendCardMove('allin')">🔥 ALL IN · ${mine.stack}</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`
+            : `<button class="poker-action poker-check" onclick="sendCardMove('check')">✓ Чек</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,5)">＋ Ставка 5</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,20)">⬆ Ставка 20</button>${customControl}<button class="poker-action poker-allin" onclick="sendCardMove('allin')">🔥 ALL IN · ${mine.stack}</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`;
         }
-        $("cardActionBtns").innerHTML=`<div class="poker-actions-wrap">${actionInfo}<div class="poker-action-grid">${actions}</div>${combos}</div>`;
+        $("cardActionBtns").innerHTML=`<div class="poker-actions-wrap">${actionInfo}<div class="poker-action-grid">${actions}</div>${combos}<button class="poker-stickers-toggle" onclick="document.getElementById('durakStickerBar').classList.toggle('hidden')">🎭 Открыть стикеры</button>${resultHtml}</div>`;
       } else if (room.game_type === "tictactoe") {
         $("trumpBadge").textContent = "3×3"; $("deckCountBadge").textContent = myTurn ? "Твой ход" : "Ход соперника";
         $("oppHandCards").innerHTML = ""; $("myHandCards").innerHTML = "";
