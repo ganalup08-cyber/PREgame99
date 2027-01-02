@@ -951,13 +951,13 @@
         $("cardActionBtns").innerHTML = myTurn
           ? (isDefender
               ? (hasUncoveredAttack
-                  ? "<button class='btn-danger full-w' onclick=\\"sendCardMove('take')\\">📥 Забрать карты</button>"
+                  ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Забрать карты</button>`
                   : "<span>Все карты побиты — ждём подкидывания</span>")
               : (canBito
-                  ? "<button class='btn-primary full-w' onclick=\\"sendCardMove('bito')\\">✅ Бито — следующий круг</button>"
+                  ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✅ Бито — следующий круг</button>`
                   : (alreadyPassed
                       ? "<span>Вы пропустили подкидывание. Ожидаем завершения круга…</span>"
-                      : "<button class='btn-secondary full-w' onclick=\\"sendCardMove('pass')\\">⏭ Пропустить подкидывание</button>")))
+                      : `<button class="btn-secondary full-w" onclick="sendCardMove('pass')">⏭ Пропустить подкидывание</button>`)))
           : "<span>Ход другого игрока...</span>";
       } else if (room.game_type === "21") {
         $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
