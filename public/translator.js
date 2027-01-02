@@ -129,7 +129,7 @@
         if (item.kind === "text") {
           if (item.node.isConnected && item.node.data === item.original) {
             var state = textStates.get(item.node);
-            if (state) { state.translated = translated; item.node.data = item.prefix + translated + item.suffix; }
+            if (state) { state.translated = item.prefix + translated + item.suffix; item.node.data = state.translated; }
           }
         } else if (item.element.isConnected && item.element.getAttribute(item.attr) === item.original) {
           var attrs = attrStates.get(item.element);
