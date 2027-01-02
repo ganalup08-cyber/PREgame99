@@ -407,42 +407,51 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
           return jsonResponse({ error: "Invalid translation payload" }, 400);
         }
 
-        const translations = await Promise.all(texts.map(async (value) => {
+        async function timedFetch(url, options, ms) {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort("translation provider timeout"), ms);
+          try {
+            return await fetch(url, { ...options, signal: controller.signal });
+          } finally {
+            clearTimeout(timeout);
+          }
+        }
+
+        const translations = await Promise.all(texts.map(async value => {
           const source = value.trim();
           if (!source || !/[A-Za-zА-Яа-яЁё]/.test(source)) return value;
+          const sourceLang = /[А-Яа-яЁё]/.test(source) ? "ru" : "en";
 
-          // Google Translate first; MyMemory is a fallback if Google rejects the request.
           try {
             const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
             endpoint.searchParams.set("client", "gtx");
-            endpoint.searchParams.set("sl", /[А-Яа-яЁё]/.test(source) ? "ru" : "auto");
+            endpoint.searchParams.set("sl", sourceLang);
             endpoint.searchParams.set("tl", target);
             endpoint.searchParams.set("dt", "t");
             endpoint.searchParams.set("q", source);
-            const response = await fetch(endpoint.toString(), {
-              headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 PRE-GAME" }
-            });
+            const response = await timedFetch(endpoint.toString(), {
+              headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0" }
+            }, 7000);
             if (response.ok) {
               const payload = await response.json();
               const translated = Array.isArray(payload?.[0])
                 ? payload[0].map(part => part?.[0] || "").join("").trim()
                 : "";
-              if (translated && translated.toLowerCase() !== source.toLowerCase()) return translated;
+              if (translated) return translated;
             }
           } catch (_) {}
 
           try {
             const fallback = new URL("https://api.mymemory.translated.net/get");
             fallback.searchParams.set("q", source);
-            fallback.searchParams.set("langpair", (/[А-Яа-яЁё]/.test(source) ? "ru" : "en") + "|" + target);
-            const response = await fetch(fallback.toString(), { headers: { "Accept": "application/json" } });
+            fallback.searchParams.set("langpair", sourceLang + "|" + target);
+            const response = await timedFetch(fallback.toString(), {
+              headers: { "Accept": "application/json" }
+            }, 7000);
             if (response.ok) {
               const payload = await response.json();
               const translated = payload?.responseData?.translatedText;
-              if (typeof translated === "string" && translated.trim() &&
-                  translated.trim().toLowerCase() !== source.toLowerCase()) {
-                return translated.trim();
-              }
+              if (typeof translated === "string" && translated.trim()) return translated.trim();
             }
           } catch (_) {}
 
@@ -452,9 +461,9 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
         const translatedCount = translations.filter((value, index) =>
           value.trim().toLowerCase() !== texts[index].trim().toLowerCase()
         ).length;
-        return jsonResponse({ translations, translatedCount, provider: "google+fallback" });
+        return jsonResponse({ translations, translatedCount });
       } catch (error) {
-        return jsonResponse({ error: "Translation request failed: " + String(error?.message || error) }, 500);
+        return jsonResponse({ error: "Translation API failed: " + String(error?.message || error) }, 500);
       }
     }
 
