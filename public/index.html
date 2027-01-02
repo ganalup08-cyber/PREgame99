@@ -7,40 +7,23 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
-  <script
-    defer
-    src="/telegram-web-app.js?v=20270102-6"
-    onload="this.dataset.finished='1'"
-    onerror="this.dataset.finished='1'"
-  ></script>
+  <!-- Загружаем локальный Telegram SDK синхронно: WebApp.ready() вызывается
+       до разбора большого игрового интерфейса и до запуска API. -->
+  <script src="/telegram-web-app.js?v=20270102-7"></script>
   <script>
-    // Telegram WebView bridge на некоторых клиентах появляется не одновременно
-    // с документом. Повторяем ready до фактического появления канала связи.
     (function () {
-      var attempts = 0;
-      var timer = window.setInterval(function () {
-        attempts++;
-        try {
-          var webApp = window.Telegram && window.Telegram.WebApp;
-          var bridgeReady = !!(
-            window.TelegramWebviewProxy ||
-            (window.external && typeof window.external.notify === "function") ||
-            (window.parent && window.parent !== window)
-          );
-          if (webApp) {
-            webApp.ready();
-            webApp.expand();
-            window.__pregameTelegramReadyAt = Date.now();
-            window.__pregameTelegramReadyAttempts = attempts;
-            if (bridgeReady || attempts >= 40) window.clearInterval(timer);
-          } else {
-            window.__pregameTelegramSdkMissing = true;
-          }
-        } catch (error) {
-          window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
+      try {
+        var webApp = window.Telegram && window.Telegram.WebApp;
+        if (webApp) {
+          webApp.ready();
+          webApp.expand();
+          window.__pregameTelegramReadyAt = Date.now();
+        } else {
+          window.__pregameTelegramSdkMissing = true;
         }
-        if (attempts >= 40) window.clearInterval(timer);
-      }, 250);
+      } catch (error) {
+        window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
+      }
     })();
   </script>
   <script>
@@ -2364,57 +2347,35 @@
       };
     }
 
+    let pregameAppStarted = false;
     function startPreGameApp() {
-      if (window.__pregameBootStarted) return;
-      const tgApp = window.Telegram?.WebApp;
-      const tgScript = document.querySelector('script[src*="telegram-web-app.js"]');
-      if (!tgApp) {
-        if (tgScript && !tgScript.dataset.finished) {
-          if (!tgScript.dataset.waiting) {
-            tgScript.dataset.waiting = "1";
-            const timeout = setTimeout(() => {
-              tgScript.dataset.finished = "1";
-              window.__pregameBootStarted = false;
-              showStartupError(new Error("Не загрузился Telegram WebApp SDK (основной и резервный адреса)."));
-            }, 8000);
-            tgScript.addEventListener("load", () => {
-              clearTimeout(timeout);
-              tgScript.dataset.finished = "1";
-              startPreGameApp();
-            }, { once: true });
-            tgScript.addEventListener("error", () => {
-              clearTimeout(timeout);
-              tgScript.dataset.finished = "1";
-              window.__pregameBootStarted = false;
-              showStartupError(new Error("Не удалось загрузить Telegram WebApp SDK."));
-            }, { once: true });
-          }
-          return;
-        }
-        window.__pregameBootStarted = false;
-        showStartupError(new Error("Telegram WebApp SDK не запустился. Открой Mini App кнопкой из чата с ботом."));
-        return;
-      }
-      window.__pregameBootStarted = true;
+      if (pregameAppStarted) return;
+      pregameAppStarted = true;
+      const tgApp = window.Telegram && window.Telegram.WebApp;
       try {
-        if (tgApp) { tgApp.ready(); tgApp.expand(); }
+        if (tgApp) {
+          tgApp.ready();
+          tgApp.expand();
+        }
       } catch (error) {
         console.warn("[PREGAME TELEGRAM INIT]", error);
       }
-      Promise.resolve().then(() => initApp()).catch((error) => {
-        window.__pregameBootStarted = false;
+      initApp().catch((error) => {
+        pregameAppStarted = false;
         showStartupError(error);
       });
     }
 
-    // Telegram WebView can restore a cached document; do not rely only on
-    // DOMContentLoaded, which may already have fired before this code runs.
-    // Этот скрипт расположен в самом конце body: DOM уже построен.
-    // Запускаем WebApp сразу, не ожидая DOMContentLoaded/всех отложенных ресурсов.
-    startPreGameApp();
+    // SDK загружен синхронно в head. Интерфейс и его обработчики готовы
+    // к моменту DOMContentLoaded — запускаем API только после сборки DOM.
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startPreGameApp, { once: true });
+    } else {
+      startPreGameApp();
+    }
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) {
-        window.__pregameBootStarted = false;
+        pregameAppStarted = false;
         startPreGameApp();
       }
     });
