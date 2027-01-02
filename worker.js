@@ -318,6 +318,40 @@ export default {
 
     // Диагностика запуска: эти маршруты намеренно выполняются ДО D1.
     // Они позволяют проверить Worker и раздачу HTML, даже если база недоступна.
+    if (url.pathname === "/__client-test") {
+      const html = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PREgame99 JavaScript test</title>
+<style>
+body{margin:0;padding:28px;background:#101827;color:#fff;font:18px Arial,sans-serif}
+#status{margin-top:24px;padding:20px;border:2px solid #64748b;border-radius:14px;overflow-wrap:anywhere}
+small{display:block;margin-top:18px;color:#cbd5e1}
+</style>
+</head>
+<body>
+<h2>Проверка запуска PREgame99</h2>
+<div id="status">HTML ЗАГРУЖЕН. ОЖИДАНИЕ JAVASCRIPT...</div>
+<small>Если надпись не изменится за 5 секунд, встроенный JavaScript не выполнился.</small>
+<script>
+document.getElementById("status").textContent="JAVASCRIPT_OK: встроенный JavaScript выполняется.";
+document.getElementById("status").style.borderColor="#22c55e";
+setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_OK: страница работает уже 5 секунд.";},5000);
+</script>
+</body>
+</html>`;
+      return new Response(html, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "X-PreGame-Client-Test": "inline-js-2027-01-02"
+        }
+      });
+    }
+
     if (url.pathname === "/__health") {
       return new Response("PREGAME_WORKER_OK_2027-01-02", {
         status: 200,
