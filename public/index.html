@@ -7,7 +7,11 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
-  <script src="/telegram-web-app.js?v=20270102-3"></script>
+  <script
+    src="https://telegram.org/js/telegram-web-app.js"
+    onload="this.dataset.finished='1'"
+    onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/telegram-web-app.js?v=20270102-4'}else{this.dataset.finished='1'}"
+  ></script>
   <script>
     // Telegram WebView bridge на некоторых клиентах появляется не одновременно
     // с документом. Повторяем ready до фактического появления канала связи.
@@ -2363,26 +2367,31 @@
       if (window.__pregameBootStarted) return;
       const tgApp = window.Telegram?.WebApp;
       const tgScript = document.querySelector('script[src*="telegram-web-app.js"]');
-      if (!tgApp && tgScript && !tgScript.dataset.finished) {
-        if (!tgScript.dataset.waiting) {
-          tgScript.dataset.waiting = "1";
-          const timeout = setTimeout(() => {
-            tgScript.dataset.finished = "1";
-            window.__pregameBootStarted = false;
-            showStartupError(new Error("Telegram не загрузил WebApp SDK. Закрой Mini App и попробуй открыть снова."));
-          }, 5000);
-          tgScript.addEventListener("load", () => {
-            clearTimeout(timeout);
-            tgScript.dataset.finished = "1";
-            startPreGameApp();
-          }, { once: true });
-          tgScript.addEventListener("error", () => {
-            clearTimeout(timeout);
-            tgScript.dataset.finished = "1";
-            window.__pregameBootStarted = false;
-            showStartupError(new Error("Не удалось загрузить Telegram WebApp SDK. Проверь интернет и открой приложение снова."));
-          }, { once: true });
+      if (!tgApp) {
+        if (tgScript && !tgScript.dataset.finished) {
+          if (!tgScript.dataset.waiting) {
+            tgScript.dataset.waiting = "1";
+            const timeout = setTimeout(() => {
+              tgScript.dataset.finished = "1";
+              window.__pregameBootStarted = false;
+              showStartupError(new Error("Не загрузился Telegram WebApp SDK (основной и резервный адреса)."));
+            }, 8000);
+            tgScript.addEventListener("load", () => {
+              clearTimeout(timeout);
+              tgScript.dataset.finished = "1";
+              startPreGameApp();
+            }, { once: true });
+            tgScript.addEventListener("error", () => {
+              clearTimeout(timeout);
+              tgScript.dataset.finished = "1";
+              window.__pregameBootStarted = false;
+              showStartupError(new Error("Не удалось загрузить Telegram WebApp SDK."));
+            }, { once: true });
+          }
+          return;
         }
+        window.__pregameBootStarted = false;
+        showStartupError(new Error("Telegram WebApp SDK не запустился. Открой Mini App кнопкой из чата с ботом."));
         return;
       }
       window.__pregameBootStarted = true;
