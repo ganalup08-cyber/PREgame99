@@ -473,6 +473,13 @@
 #cardTableScreen[data-game="battleship"] .table-topbar{background:linear-gradient(110deg,#07334a,#071d35)}
 #cardTableScreen[data-game="reaction"] .table-topbar{background:linear-gradient(110deg,#3b1459,#120b27)}
 
+/* Card faces, chip markers and table treatments from the collectible shop. */
+#cardTableScreen .playing-card.skin-ace_deck,#cardTableScreen .playing-card.skin-royal_cards{border:2px solid #d9b65e;background:linear-gradient(145deg,#fff8dc,#e6c77d);box-shadow:inset 0 0 0 2px #fff8,0 3px 9px #0005}
+#cardTableScreen .playing-card.skin-neon_deck21,#cardTableScreen .playing-card.skin-neon_cards{border:2px solid #52e5dc;background:linear-gradient(145deg,#efffff,#b5fff6);box-shadow:0 0 10px #52e5dc66}
+#cardTableScreen .playing-card.back.skin-ace_deck,#cardTableScreen .playing-card.back.skin-royal_cards{background:repeating-linear-gradient(45deg,#8c6827 0 5px,#e5c46a 5px 8px);border-color:#f4d47c}
+#cardTableScreen .playing-card.back.skin-neon_deck21,#cardTableScreen .playing-card.back.skin-neon_cards{background:repeating-linear-gradient(45deg,#075d70 0 5px,#23c9cb 5px 8px);border-color:#52e5dc}
+#cardTableScreen[data-game="poker"][data-skin="ruby_chips"] #cardPotBadge{border:1px solid #e45b76;background:linear-gradient(135deg,#6b1833,#270b1a);color:#ffe0e8;box-shadow:0 0 12px #e45b7655}
+#cardTableScreen[data-game="poker"][data-skin="casino_chips"] #cardPotBadge{border:1px solid #e5bd69;background:linear-gradient(135deg,#77521b,#251a0a);color:#fff0c5;box-shadow:0 0 12px #e5bd6955}
 /* Extra purchased collection skins — every equipped item has a visible table treatment. */
 #cardTableScreen[data-game="21"][data-skin="ace_deck"] .table-center,#cardTableScreen[data-game="21"][data-skin="gold_chips21"] .table-center{background:radial-gradient(ellipse,#31513e,#091b17 78%);border-color:#e6bd58}
 #cardTableScreen[data-game="21"][data-skin="neon_deck21"] .table-center{background:radial-gradient(ellipse,#123c4b,#07131e 78%);border-color:#52e5dc;box-shadow:0 0 24px #52e5dc44}
@@ -1249,7 +1256,9 @@
     function renderCardHtml(c, idx = null, clickable = false) {
       const isRed = c.s === "♥" || c.s === "♦";
       const rank = RANK_MAP[c.r] || c.r;
-      return `<div data-card-key="${c.r}${c.s}" class="playing-card style-${STATE.durakStyle || "classic"} ${isRed ? "red" : "black"} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
+      const game=$("cardTableScreen").dataset.game||"durak";
+      const styleClass=game==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+(STATE.gameCosmeticActive||"");
+      return `<div data-card-key="${c.r}${c.s}" class="playing-card ${styleClass} ${isRed ? "red" : "black"} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
         <span class="pc-corner pc-tl">${rank}<i>${c.s}</i></span>
         <span class="pc-suit">${c.s}</span>
         <span class="pc-corner pc-br">${rank}<i>${c.s}</i></span>
@@ -1341,7 +1350,7 @@
       if(room.game_type==="durak"){ $("classicOpponent").classList.add("hidden"); $("durakSeats").classList.remove("hidden"); $("durakSeats").innerHTML=(st.players||[]).filter(p=>Number(p.id)!==Number(myId)).map(p=>"<div class='durak-seat "+(Number(st.turnId)===Number(p.id)?"active":"")+"'><b>"+p.name+"</b><span>🂠 "+p.handCount+" карт</span>"+(Number(p.id)===Number(st.defenderId)?"<small>🛡 Защита</small>":"")+"</div>").join(""); } else { $("classicOpponent").classList.remove("hidden"); $("durakSeats").classList.add("hidden"); }
       $("oppName").textContent = opp.name || "Соперник";
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
-      $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back style-${STATE.durakStyle || "classic"}">★</div>`).join("");
+      const backStyle=room.game_type==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+(STATE.gameCosmeticActive||""); $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back ${backStyle}">★</div>`).join("");
       const myTurn = Number(st.turnId) === Number(myId);
       const isDurak = room.game_type === "durak"; $("cardTableScreen").classList.toggle("durak-live",isDurak);
       const isDefenderNow = isDurak && Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
