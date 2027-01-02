@@ -1326,11 +1326,19 @@ export default {
               if (!beats && !trumpBeats) return jsonResponse({ error: "Эта карта не бьёт атакующую" }, 400);
               me.hand.splice(idx, 1);
               pair.defense = card;
-              const next = nextAttacker(st.lastAttackerId ?? defenderId);
-              st.turnId = next ? next.id : (allPassed() && allCovered() ? st.attackerId : defenderId);
+              const maxThrow = Math.min(6, Number(st.defenderStartHandCount) || defender.hand.length);
+              const canThrow = (p) => st.table.length < maxThrow && (p.hand || []).some(c =>
+                st.table.some(pair => pair.attack.r === c.r || pair.defense?.r === c.r)
+              );
+              let next = nextAttacker(st.lastAttackerId ?? defenderId);
+              while (next && !canThrow(next)) {
+                if (!st.passedIds.includes(Number(next.id))) st.passedIds.push(Number(next.id));
+                next = nextAttacker(next.id);
+              }
+              st.turnId = next ? next.id : (allCovered() ? st.attackerId : defenderId);
               st.log = next
-                ? `${me.name} отбился. Ход подкидывающего ${next.name}`
-                : (allPassed() && allCovered() ? "Все карты побиты. Можно завершить раунд кнопкой «Бито»" : `${me.name} отбился`);
+                ? `${me.name} отбился. Подкидывает ${next.name}`
+                : (allCovered() ? "Все карты побиты. Можно нажать «Бито»" : `${me.name} отбился`);
             } else {
               if (st.passedIds.includes(Number(me.id))) return jsonResponse({ error: "Вы уже пропустили подкидывание в этом раунде" }, 400);
               if (st.table.length === 0 && Number(me.id) !== Number(st.attackerId)) return jsonResponse({ error: "Первую карту раунда кладёт атакующий" }, 400);
