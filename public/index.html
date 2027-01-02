@@ -2353,6 +2353,9 @@
     function startPreGameApp() {
       if (pregameAppStarted) return;
       pregameAppStarted = true;
+      // С этого момента основной скрипт уже запустился; дальше идёт API-инициализация.
+      window.__pregameBootStarted = true;
+      window.__pregameBootStage = "app-started-api-initializing";
       const tgApp = window.Telegram && window.Telegram.WebApp;
       try {
         if (tgApp) {
@@ -2362,7 +2365,10 @@
       } catch (error) {
         console.warn("[PREGAME TELEGRAM INIT]", error);
       }
-      initApp().catch((error) => {
+      initApp().then(() => {
+        window.__pregameBootStage = "app-initialization-finished";
+      }).catch((error) => {
+        window.__pregameBootStage = "app-initialization-failed";
         pregameAppStarted = false;
         showStartupError(error);
       });
