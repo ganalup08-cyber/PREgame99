@@ -1266,7 +1266,7 @@
       window.__durakSelectedKeys.clear();
       window.__durakActionPending=true;
       try{
-        const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"playMany",cardIndices});
+        const res=await api("/api/cards/action",cardIndices.length===1?{roomId:STATE.activeRoomId,move:"play",cardIndex:cardIndices[0]}:{roomId:STATE.activeRoomId,move:"playMany",cardIndices});
         if(res.error){alert(res.error);return;}
         renderCardState(res.room,res.state,res.myId);
       }catch(e){alert("Не удалось выполнить ход: "+e.message);}
@@ -1286,17 +1286,6 @@
       window.__durakActionPending=false;
       if (res.error) return alert(res.error);
       renderCardState(res.room, res.state, res.myId);
-      if (origin && cardKey && res.room.game_type === "durak") {
-        const target = document.querySelector(`#tableBoardCards [data-card-key="${CSS.escape(cardKey)}"]`);
-        if (target) {
-          const to = target.getBoundingClientRect();
-          const dx = origin.left - to.left, dy = origin.top - to.top;
-          target.animate([
-            { transform: `translate(${dx}px,${dy}px) scale(${origin.width/to.width},${origin.height/to.height})`, opacity: .75 },
-            { transform: getComputedStyle(target).transform === "none" ? "translate(0,0) scale(1)" : getComputedStyle(target).transform, opacity: 1 }
-          ], { duration: 430, easing: "cubic-bezier(.18,.78,.25,1.15)" });
-        }
-      }
     };
     window.tttMove = async (cell) => {
       if (!STATE.activeRoomId) return;
