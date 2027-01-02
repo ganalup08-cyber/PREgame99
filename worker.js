@@ -631,7 +631,10 @@ export default {
 
         const cur = currency === "stars" ? "stars" : "coins";
         const mpMode = MP_MODES.includes(mode) ? mode : "koth";
-        const safeBet = Math.max(0, Math.min(Math.floor(Number(bet) || 0), 5000));
+        const safeBet = Math.floor(Number(bet) || 0);
+        if (!Number.isSafeInteger(safeBet) || safeBet < 0 || (safeBet > 0 && safeBet < 20)) {
+          return jsonResponse({ error: "Минимальная ставка — 20. Укажи целое число." }, 400);
+        }
         const maxPlayers = friendMode ? 2 : 4;
         let user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
         if (!user) {
@@ -1033,7 +1036,10 @@ export default {
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
         const cur = currency === "stars" ? "stars" : "coins";
-        const safeBet = Math.max(0, Math.min(Math.floor(Number(bet) || 0), 5000));
+        const safeBet = Math.floor(Number(bet) || 0);
+        if (!Number.isSafeInteger(safeBet) || safeBet < 0 || (safeBet > 0 && safeBet < 20)) {
+          return jsonResponse({ error: "Минимальная ставка — 20. Укажи целое число." }, 400);
+        }
         let user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
         if (!user) {
           const hostName = tgUser.first_name || tgUser.username || "Игрок";
