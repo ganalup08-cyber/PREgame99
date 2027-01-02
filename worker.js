@@ -1100,8 +1100,9 @@ export default {
         if(st.players.length===maxPlayers){
           const deck=buildDeck(true);
           for(const p of st.players)p.hand=deck.splice(0,6);
-          st.trump=deck[deck.length-1];st.deck=deck;st.table=[];
+          st.trump=deck[deck.length-1];st.deck=deck;st.table=[];st.discardPile=[];
           st.attackerId=st.players[0].id;st.defenderId=st.players[1].id;
+          st.defenderStartHandCount=st.players[1].hand.length;
           st.turnId=st.attackerId;st.passedIds=[];st.lastAttackerId=st.attackerId;
           st.log=`Козырь ${st.trump.s}. ${st.players[0].name} атакует, ${st.players[1].name} защищается`;
           status="playing";
@@ -1334,7 +1335,7 @@ export default {
               if (st.passedIds.includes(Number(me.id))) return jsonResponse({ error: "Вы уже пропустили подкидывание в этом раунде" }, 400);
               if (st.table.length === 0 && Number(me.id) !== Number(st.attackerId)) return jsonResponse({ error: "Первую карту раунда кладёт атакующий" }, 400);
               if (st.table.length && !st.table.some(p => p.attack.r === card.r || p.defense?.r === card.r)) return jsonResponse({ error: "Можно подкидывать только карту совпадающего достоинства" }, 400);
-              const maxThrow = Math.min(6, defender.hand.length);
+              const maxThrow = Math.min(6, Number(st.defenderStartHandCount) || defender.hand.length);
               if (st.table.length >= maxThrow) return jsonResponse({ error: "Защищающемуся нельзя подкинуть больше карт, чем у него на руках" }, 400);
               me.hand.splice(idx, 1);
               st.table.push({ attack: card, defense: null });
@@ -1369,6 +1370,7 @@ export default {
               const newDefender = nextPlayerWithCards(newAttacker.id, newAttacker.id);
               st.attackerId = newAttacker.id;
               st.defenderId = newDefender?.id ?? newAttacker.id;
+              st.defenderStartHandCount = newDefender?.hand.length || 0;
               st.turnId = st.attackerId;
             }
             st.lastAttackerId = st.attackerId;
@@ -1382,6 +1384,7 @@ export default {
             const newDefender = nextPlayerWithCards(newAttacker.id, newAttacker.id);
             st.attackerId = newAttacker.id;
             st.defenderId = newDefender?.id ?? newAttacker.id;
+            st.defenderStartHandCount = newDefender?.hand.length || 0;
             st.turnId = st.attackerId;
             st.lastAttackerId = st.attackerId;
             st.log = `Бито! Теперь атакует ${newAttacker.name}`;
