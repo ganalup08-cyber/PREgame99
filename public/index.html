@@ -1257,7 +1257,7 @@
       const isRed = c.s === "♥" || c.s === "♦";
       const rank = RANK_MAP[c.r] || c.r;
       const game=$("cardTableScreen").dataset.game||"durak";
-      const styleClass=game==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+(STATE.gameCosmeticActive||"");
+      const styleClass=game==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+($("cardTableScreen").dataset.cardSkin||"");
       return `<div data-card-key="${c.r}${c.s}" class="playing-card ${styleClass} ${isRed ? "red" : "black"} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
         <span class="pc-corner pc-tl">${rank}<i>${c.s}</i></span>
         <span class="pc-suit">${c.s}</span>
@@ -1310,8 +1310,8 @@
       const isDurakRender=room.game_type==="durak";
       $("cardTableScreen").dataset.game=room.game_type||"durak";
       if(room.game_type&&room.game_type!=="durak"){
-        api("/api/game/shop",{action:"list",gameType:room.game_type}).then(x=>{if(!x.error&&$("cardTableScreen").dataset.game===room.game_type){$("cardTableScreen").dataset.skin=x.active||"";STATE.gameCosmeticActive=x.active||"";}}).catch(()=>{});
-      }else {$("cardTableScreen").dataset.skin="";STATE.gameCosmeticActive="";}
+        api("/api/game/shop",{action:"list",gameType:room.game_type}).then(x=>{if(!x.error&&$("cardTableScreen").dataset.game===room.game_type){$("cardTableScreen").dataset.skin=x.active||"";STATE.gameCosmeticActive=x.activeByType?.stickers||""; $("cardTableScreen").dataset.skin=x.activeByType?.table||x.activeByType?.board||x.activeByType?.ocean||x.activeByType?.arena||x.activeByType?.signals||x.activeByType?.fleet||x.activeByType?.effects||x.activeByType?.symbols||""; $("cardTableScreen").dataset.cardSkin=x.activeByType?.cards||""; $("cardTableScreen").dataset.chipSkin=x.activeByType?.chips||"";}}).catch(()=>{});
+      }else {$("cardTableScreen").dataset.skin="";$("cardTableScreen").dataset.cardSkin="";$("cardTableScreen").dataset.chipSkin="";STATE.gameCosmeticActive="";}
 
       const oldHandRects=new Map(),oldTableRects=new Map();
       if(isDurakRender){
@@ -1350,7 +1350,7 @@
       if(room.game_type==="durak"){ $("classicOpponent").classList.add("hidden"); $("durakSeats").classList.remove("hidden"); $("durakSeats").innerHTML=(st.players||[]).filter(p=>Number(p.id)!==Number(myId)).map(p=>"<div class='durak-seat "+(Number(st.turnId)===Number(p.id)?"active":"")+"'><b>"+p.name+"</b><span>🂠 "+p.handCount+" карт</span>"+(Number(p.id)===Number(st.defenderId)?"<small>🛡 Защита</small>":"")+"</div>").join(""); } else { $("classicOpponent").classList.remove("hidden"); $("durakSeats").classList.add("hidden"); }
       $("oppName").textContent = opp.name || "Соперник";
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
-      const backStyle=room.game_type==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+(STATE.gameCosmeticActive||""); $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back ${backStyle}">★</div>`).join("");
+      const backStyle=room.game_type==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+($("cardTableScreen").dataset.cardSkin||""); $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back ${backStyle}">★</div>`).join("");
       const myTurn = Number(st.turnId) === Number(myId);
       const isDurak = room.game_type === "durak"; $("cardTableScreen").classList.toggle("durak-live",isDurak);
       const isDefenderNow = isDurak && Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
@@ -1542,10 +1542,10 @@
       $("gameCollectionTabs").innerHTML="";
       tabs.forEach(([id,label])=>{const b=document.createElement("button");b.textContent=label;b.classList.toggle("active",GAME_COLLECTION_TAB===id);b.onclick=()=>{GAME_COLLECTION_TAB=id;gameCollectionRender();};$("gameCollectionTabs").append(b);});
       const visible=items.filter(x=>GAME_COLLECTION_TAB==="all"||x.type===GAME_COLLECTION_TAB);
-      let selected=visible.find(x=>x.id===GAME_COLLECTION_SELECTED)||visible.find(x=>x.id===d.active)||visible[0];
+      let selected=visible.find(x=>x.id===GAME_COLLECTION_SELECTED)||visible.find(x=>x.id===d.activeByType?.[x.type])||visible[0];
       if(!selected)selected=items[0];if(!selected)return;
       GAME_COLLECTION_SELECTED=selected.id;
-      const has=owned.includes(selected.id)||selected.price===0, active=d.active===selected.id;
+      const has=owned.includes(selected.id)||selected.price===0, active=(d.activeByType?.[selected.type]||d.active)===selected.id;
       $("gameCollectionTitle").textContent=GAME_COLLECTION_NAMES[GAME_COLLECTION_GAME]||"Коллекция";
       $("gameCollectionKicker").textContent="PRE×GAME · COLLECTION";
       $("gameCollectionType").textContent=GAME_COLLECTION_TAB_NAMES[selected.type]||"ПРЕДМЕТ";
@@ -1557,7 +1557,7 @@
       const action=$("btnGameCollectionAction");action.textContent=active?"Уже установлено":has?"Применить":"Купить · "+selected.price+" ⭐";action.disabled=active;action.onclick=()=>gameCollectionAction(selected);
       $("gameCollectionItems").innerHTML="";
       visible.forEach(item=>{
-        const own=owned.includes(item.id)||item.price===0, isActive=d.active===item.id;
+        const own=owned.includes(item.id)||item.price===0, isActive=(d.activeByType?.[item.type]||d.active)===item.id;
         const row=document.createElement("div");row.className="game-collection-item"+(item.id===selected.id?" active":"");row.style.setProperty("--collection-accent",item.accent||"#d5a94d");
         const icon=document.createElement("span");icon.className="game-collection-item-icon";icon.textContent=item.icon||"✦";
         const info=document.createElement("div");info.className="game-collection-item-info";
