@@ -9,6 +9,24 @@
   <title>PRE×GAME — Гонки и Карточный Клуб</title>
   <script src="/telegram-web-app.js?v=20270102"></script>
   <script>
+    // Снимаем нативную заставку Telegram сразу после SDK, не дожидаясь
+    // разбора и выполнения большого игрового скрипта ниже.
+    (function () {
+      try {
+        var webApp = window.Telegram && window.Telegram.WebApp;
+        if (webApp) {
+          webApp.ready();
+          webApp.expand();
+          window.__pregameTelegramReadyAt = Date.now();
+        } else {
+          window.__pregameTelegramSdkMissing = true;
+        }
+      } catch (error) {
+        window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
+      }
+    })();
+  </script>
+  <script>
     // Ранний перехват ошибок: выполняется ДО большого скрипта приложения.
     (function () {
       let shown = false;
