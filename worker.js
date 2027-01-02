@@ -915,11 +915,51 @@ export default {
       const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
       if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
       const catalogs = {
-        "21": [{id:"felt_gold",name:"Золотое сукно",price:0,description:"Классический стол с золотой окантовкой",theme:"felt_gold"},{id:"midnight",name:"Полночный клуб",price:35,description:"Чёрный бархат и золотые детали",theme:"midnight"},{id:"royal_21",name:"Королевский салон",price:50,description:"Глубокий бордо и латунь",theme:"royal_21"}],
-        poker: [{id:"emerald",name:"Изумрудный зал",price:0,description:"Профессиональное зелёное сукно",theme:"emerald"},{id:"black_chip",name:"Чёрная фишка",price:35,description:"Тёмный стол и неоновые акценты",theme:"black_chip"},{id:"royal_poker",name:"VIP-казино",price:50,description:"Премиальный бордовый интерьер",theme:"royal_poker"}],
-        tictactoe: [{id:"blue_grid",name:"Синяя сетка",price:0,description:"Чистая футуристичная игровая сетка",theme:"blue_grid"},{id:"cyber_grid",name:"Киберпанк",price:35,description:"Неоновые линии и тёмный фон",theme:"cyber_grid"},{id:"sunset_grid",name:"Закат",price:50,description:"Тёплый градиент и мягкое свечение",theme:"sunset_grid"}],
-        battleship: [{id:"ocean",name:"Океан",price:0,description:"Глубокая морская палитра",theme:"ocean"},{id:"arctic",name:"Арктика",price:35,description:"Холодная сталь и ледяная вода",theme:"arctic"},{id:"navy",name:"Военно-морской",price:50,description:"Тактический тёмно-синий стиль",theme:"navy"}],
-        reaction: [{id:"violet",name:"Фиолетовый импульс",price:0,description:"Базовая неоновая арена",theme:"violet"},{id:"laser",name:"Лазерная арена",price:35,description:"Яркий лазерный контур",theme:"laser"},{id:"toxic",name:"Токсичный зелёный",price:50,description:"Кислотное свечение и контраст",theme:"toxic"}]
+        "21": [
+          {id:"felt_gold",name:"Золотое сукно",type:"table",price:0,description:"Базовый стол с классическим зелёным сукном.",icon:"🟩",preview:["♠","♥","♦"],previewKind:"cards",accent:"#d5b45c"},
+          {id:"midnight",name:"Полночный клуб",type:"table",price:35,description:"Чёрный бархат, золотая окантовка и атмосфера закрытого клуба.",icon:"🌙",preview:["🌙","♠","✨"],accent:"#d6b45c"},
+          {id:"royal_21",name:"Королевский салон",type:"table",price:50,description:"Бордовый зал с латунными деталями и королевским блеском.",icon:"👑",preview:["👑","♦","✨"],accent:"#d8a65d"},
+          {id:"ace_deck",name:"Колода «Туз»",type:"cards",price:20,description:"Контрастные рубашки с крупным золотым тузом.",icon:"🂡",preview:["A♠","K♥","Q♦"],previewKind:"cards",accent:"#e5c36b"},
+          {id:"neon_deck21",name:"Неоновая колода",type:"cards",price:30,description:"Яркие бирюзовые и фиолетовые акценты на картах.",icon:"🌈",preview:["A♠","10♥","J♦"],previewKind:"cards",accent:"#52e5dc"},
+          {id:"gold_chips21",name:"Золотые жетоны",type:"chips",price:15,description:"Набор золотых фишек для атмосферы казино.",icon:"🪙",preview:["★","21","♛"],previewKind:"chips",accent:"#e6bd58"},
+          {id:"lucky_stickers21",name:"Удача на 21",type:"stickers",price:10,description:"Реакции: джекпот, перебор, удача и туз в рукаве.",icon:"🍀",preview:["🍀","💥","🤑","🂡"],accent:"#72d69b"}
+        ],
+        poker: [
+          {id:"emerald",name:"Изумрудный стол",type:"table",price:0,description:"Классическое зелёное сукно покерного клуба.",icon:"🟩",preview:["♠","♦","♣"],accent:"#50d6a0"},
+          {id:"black_chip",name:"Чёрная фишка",type:"table",price:35,description:"Тёмный стол с контрастными неоновыми акцентами.",icon:"⚫",preview:["♠","⚫","✨"],accent:"#50d6a0"},
+          {id:"royal_poker",name:"VIP-казино",type:"table",price:50,description:"Бордовый VIP-зал с золотой отделкой.",icon:"👑",preview:["👑","♦","♠"],accent:"#e5bd69"},
+          {id:"royal_cards",name:"Колода Royal",type:"cards",price:25,description:"Карты с королевскими индексами и золотой рубашкой.",icon:"🂡",preview:["A♠","K♥","Q♦","J♣"],previewKind:"cards",accent:"#d9b65e"},
+          {id:"neon_cards",name:"Неоновые масти",type:"cards",price:40,description:"Светящиеся масти и яркая лицевая сторона карт.",icon:"💠",preview:["A♠","K♥","Q♦","J♣"],previewKind:"cards",accent:"#5be4df"},
+          {id:"ruby_chips",name:"Рубиновые фишки",type:"chips",price:15,description:"Красно-золотые фишки для ставок и банка.",icon:"🔴",preview:["5","25","100"],previewKind:"chips",accent:"#e45b76"},
+          {id:"casino_chips",name:"Казино Deluxe",type:"chips",price:30,description:"Коллекция синих, чёрных и золотых фишек.",icon:"🎰",preview:["10","50","100"],previewKind:"chips",accent:"#e5bd69"},
+          {id:"poker_emotes",name:"Покерфейс",type:"stickers",price:10,description:"Стикеры: блеф, ва-банк, фулл-хаус и невозмутимый покерфейс.",icon:"😎",preview:["😎","🤑","🃏","🔥"],accent:"#50d6a0"}
+        ],
+        tictactoe: [
+          {id:"blue_grid",name:"Синяя сетка",type:"board",price:0,description:"Чистое игровое поле в холодной синей гамме.",icon:"🔷",preview:["✕","○","","","✕","","○","","✕"],previewKind:"board",accent:"#7da8ff"},
+          {id:"cyber_grid",name:"Киберпанк",type:"board",price:35,description:"Тёмное поле с неоновыми линиями и подсветкой клеток.",icon:"🌃",preview:["✕","○","✕","","○","","✕","","○"],previewKind:"board",accent:"#59e4e9"},
+          {id:"sunset_grid",name:"Закат",type:"board",price:50,description:"Тёплый градиент и мягкое свечение поля.",icon:"🌅",preview:["○","","✕","✕","○","","","✕","○"],previewKind:"board",accent:"#ff9b76"},
+          {id:"neon_cross",name:"Неоновые крестики",type:"symbols",price:15,description:"Светящийся X с электрическим контуром.",icon:"✖️",preview:["✖️","✖️","✖️"],accent:"#69d9ff"},
+          {id:"gold_circle",name:"Золотые нолики",type:"symbols",price:15,description:"Золотые кольца вместо обычных ноликов.",icon:"⭕",preview:["⭕","⭕","⭕"],accent:"#e7c56d"},
+          {id:"victory_burst",name:"Победный взрыв",type:"effects",price:30,description:"Праздничный эффект при победной линии.",icon:"🎆",preview:["✨","🎆","🏆"],accent:"#c28aff"},
+          {id:"ttt_stickers",name:"Тактик",type:"stickers",price:10,description:"Реакции для партии: ход, блок, почти и победа.",icon:"🧠",preview:["🧠","🎯","😏","🏆"],accent:"#7da8ff"}
+        ],
+        battleship: [
+          {id:"ocean",name:"Тихий океан",type:"ocean",price:0,description:"Базовая морская карта с глубокими синими водами.",icon:"🌊",preview:["🌊","🚢","⚓"],accent:"#58d7ef"},
+          {id:"arctic",name:"Арктика",type:"ocean",price:35,description:"Ледяная вода, снежные отметки и холодная сталь.",icon:"🧊",preview:["🧊","❄️","🚢"],accent:"#9cecff"},
+          {id:"navy",name:"Военно-морская карта",type:"ocean",price:50,description:"Тактическая карта флота в тёмно-синих тонах.",icon:"🗺️",preview:["🗺️","⚓","📡"],accent:"#58a9d8"},
+          {id:"stealth_fleet",name:"Стелс-флот",type:"fleet",price:25,description:"Чёрно-графитовые силуэты кораблей.",icon:"🚢",preview:["🚢","🛥️","⚓"],accent:"#8aa6b8"},
+          {id:"gold_fleet",name:"Золотая эскадра",type:"fleet",price:40,description:"Премиальные золотые значки кораблей.",icon:"🚤",preview:["🚢","🚤","👑"],accent:"#e6c36a"},
+          {id:"depth_charge",name:"Глубинный удар",type:"effects",price:20,description:"Эффект попадания с волной и всплеском.",icon:"💥",preview:["💥","🌊","🎯"],accent:"#59d9ef"},
+          {id:"captain_stickers",name:"Капитанский набор",type:"stickers",price:10,description:"Сигналы капитана: попадание, мимо, тревога и победа.",icon:"🫡",preview:["🫡","🎯","🚨","🏆"],accent:"#58d7ef"}
+        ],
+        reaction: [
+          {id:"violet",name:"Фиолетовый импульс",type:"arena",price:0,description:"Базовая арена с мягким фиолетовым свечением.",icon:"🟣",preview:["🟣","⚡","✦"],accent:"#d39aff"},
+          {id:"laser",name:"Лазерная арена",type:"arena",price:35,description:"Яркие лазерные линии и контрастный сигнал.",icon:"🔦",preview:["🔴","⚡","🔵"],accent:"#ff5c9a"},
+          {id:"toxic",name:"Токсичный импульс",type:"arena",price:50,description:"Кислотно-зелёная арена с яркой подсветкой.",icon:"☢️",preview:["☢️","⚡","🟢"],accent:"#a8ef4f"},
+          {id:"countdown",name:"Кибер-сигнал",type:"signals",price:15,description:"Цифровой отсчёт и яркий стартовый сигнал.",icon:"⏱️",preview:["3️⃣","2️⃣","1️⃣","⚡"],accent:"#6be7ff"},
+          {id:"plasma",name:"Плазменный всплеск",type:"effects",price:30,description:"Эффект яркой плазменной вспышки.",icon:"💫",preview:["💫","⚡","✨"],accent:"#c18bff"},
+          {id:"speed_stickers",name:"На пределе",type:"stickers",price:10,description:"Реакции: быстрее, слишком рано, идеально и победа.",icon:"🏁",preview:["🏁","😱","🔥","🏆"],accent:"#d39aff"}
+        ]
       };
       const titles = {"21":"21",poker:"Покер",tictactoe:"Крестики-нолики",battleship:"Морской бой",reaction:"Реакция"};
       const catalog = catalogs[gameType];
