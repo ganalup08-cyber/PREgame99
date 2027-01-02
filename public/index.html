@@ -1151,7 +1151,7 @@
       const dropRect = () => $("cardTableScreen")?.querySelector(".table-center")?.getBoundingClientRect();
       const cleanup = () => {
         if (!drag) return;
-        const d = drag; drag = null;
+        const d = drag; drag = null; window.__durakDragActive=false;
         d.card?.classList.remove("durak-drag-source");
         d.ghost?.remove();
         try { if (hand.hasPointerCapture(d.pointerId)) hand.releasePointerCapture(d.pointerId); } catch (_) {}
@@ -1181,7 +1181,7 @@
         const d=drag,z=dropRect(),x=e.clientX,y=e.clientY;
         const dropped=!!(z&&x>=z.left-32&&x<=z.right+32&&y>=z.top-32&&y<=z.bottom+32);
         cleanup();
-        if(d.moved){suppressClickUntil=Date.now()+500;if(dropped)await window.sendCardMove("play",d.index);}
+        if(d.moved){suppressClickUntil=Date.now()+500;if(dropped){const currentIndex=[...hand.querySelectorAll(".playing-card")].findIndex(c=>c.dataset.cardKey===d.cardKey);if(currentIndex>=0)await window.sendCardMove("play",currentIndex);}}
       },{passive:true});
       const cancel=(e)=>{if(drag&&e.pointerId===drag.pointerId)cleanup();};
       window.addEventListener("pointercancel",cancel,{passive:true});
