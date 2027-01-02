@@ -515,7 +515,7 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
             btnText = `🏎 Войти в заезд #${roomParam}`;
             inviteMsg = `🔥 Тебя вызвали на онлайн-заезд в <b>PRE×GAME</b> (Комната <b>#${roomParam}</b>)!\n\n👇 Жми кнопку ниже:`;
           } else if (cardParam) {
-            webAppUrl = `${url.origin}/?v=20270102-4&card=${encodeURIComponent(cardParam)}`;
+            webAppUrl = `${url.origin}/?v=20270102-5&card=${encodeURIComponent(cardParam)}`;
             btnText = `🃏 Сесть за стол #${cardParam}`;
             inviteMsg = `🃏 Тебя пригласили в карточный клуб <b>PRE×GAME</b> (Стол <b>#${cardParam}</b>)!\n\n👇 Жми кнопку ниже:`;
           }
