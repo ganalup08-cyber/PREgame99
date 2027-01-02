@@ -1659,7 +1659,23 @@ export default {
     }
 
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetResponse = await env.ASSETS.fetch(request);
+      // Главный HTML не должен оставаться в кеше Telegram WebView/браузера.
+      // Остальные статические ресурсы оставляем на штатной политике Cloudflare.
+      if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+        const headers = new Headers(assetResponse.headers);
+        headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        headers.set("CDN-Cache-Control", "no-store");
+        headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+        headers.set("Pragma", "no-cache");
+        headers.set("Expires", "0");
+        return new Response(assetResponse.body, {
+          status: assetResponse.status,
+          statusText: assetResponse.statusText,
+          headers
+        });
+      }
+      return assetResponse;
     }
 
     return new Response("Not Found", { status: 404 });
