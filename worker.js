@@ -1028,24 +1028,27 @@ export default {
       }
 
       function evalPoker5(cards) {
-        const vals = cards.map((c) => c.r).sort((a, b) => b - a);
-        const suits = cards.map((c) => c.s);
-        const isFlush = suits.every((s) => s === suits[0]);
-        const unique = [...new Set(vals)];
-        const isStraight = unique.length === 5 && (vals[0] - vals[4] === 4 || (vals[0] === 14 && vals[1] === 5));
-        const counts = {};
-        vals.forEach((v) => (counts[v] = (counts[v] || 0) + 1));
-        const freq = Object.values(counts).sort((a, b) => b - a);
-        let rank = 1;
-        if (isFlush && isStraight) rank = 9;
-        else if (freq[0] === 4) rank = 8;
-        else if (freq[0] === 3 && freq[1] === 2) rank = 7;
-        else if (isFlush) rank = 6;
-        else if (isStraight) rank = 5;
-        else if (freq[0] === 3) rank = 4;
-        else if (freq[0] === 2 && freq[1] === 2) rank = 3;
-        else if (freq[0] === 2) rank = 2;
-        return rank * 100000 + vals[0] * 100 + vals[1];
+        const vals=cards.map(c=>Number(c.r)).sort((a,b)=>b-a);
+        const suits=cards.map(c=>c.s),flush=suits.every(s=>s===suits[0]);
+        const unique=[...new Set(vals)];
+        let straightHigh=0;
+        if(unique.length===5){
+          if(vals[0]-vals[4]===4)straightHigh=vals[0];
+          else if(vals[0]===14&&vals[1]===5&&vals[2]===4&&vals[3]===3&&vals[4]===2)straightHigh=5;
+        }
+        const counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+        const groups=Object.entries(counts).map(([v,n])=>({v:Number(v),n})).sort((a,b)=>b.n-a.n||b.v-a.v);
+        let rank=1,kickers=vals;
+        if(flush&&straightHigh===14) {rank=10;kickers=[14];}
+        else if(flush&&straightHigh) {rank=9;kickers=[straightHigh];}
+        else if(groups[0].n===4) {rank=8;kickers=[groups[0].v,groups[1].v];}
+        else if(groups[0].n===3&&groups[1].n===2) {rank=7;kickers=[groups[0].v,groups[1].v];}
+        else if(flush) {rank=6;kickers=vals;}
+        else if(straightHigh) {rank=5;kickers=[straightHigh];}
+        else if(groups[0].n===3) {rank=4;kickers=[groups[0].v,...groups.slice(1).map(g=>g.v).sort((a,b)=>b-a)];}
+        else if(groups[0].n===2&&groups[1].n===2) {rank=3;kickers=[Math.max(groups[0].v,groups[1].v),Math.min(groups[0].v,groups[1].v),groups[2].v];}
+        else if(groups[0].n===2) {rank=2;kickers=[groups[0].v,...groups.slice(1).map(g=>g.v).sort((a,b)=>b-a)];}
+        return rank*1e10+kickers.reduce((score,v)=>score*15+v,0);
       }
 
       async function payoutCardWinner(room, winnerUserId, winnerName, loserUserId, playerCount = 2) {
