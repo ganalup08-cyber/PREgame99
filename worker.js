@@ -347,6 +347,9 @@ export default {
               hasHtml: /<!doctype html/i.test(html),
               hasAppTitle: html.includes("PRE×GAME"),
               hasTelegramSdk: html.includes("telegram-web-app.js"),
+              hasEarlyDiagnostic: html.includes("pregameEarlyDiagnostic"),
+              hasBootWatchdog: html.includes("window.__pregameBootStarted") && html.includes("12000"),
+              inlineScriptCount: (html.match(/<script(?![^>]*\\bsrc=)[^>]*>/gi) || []).length,
               hasStartupError: html.includes("startupErrorPanel"),
               hasInitApp: html.includes("initApp"),
               hasLanguagePicker: html.includes("languagePicker")
