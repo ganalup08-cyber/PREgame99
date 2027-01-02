@@ -406,28 +406,55 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
         if (!texts.length || texts.some(value => typeof value !== "string" || value.length > 650)) {
           return jsonResponse({ error: "Invalid translation payload" }, 400);
         }
+
         const translations = await Promise.all(texts.map(async (value) => {
           const source = value.trim();
           if (!source || !/[A-Za-zА-Яа-яЁё]/.test(source)) return value;
+
+          // Google Translate first; MyMemory is a fallback if Google rejects the request.
           try {
             const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
             endpoint.searchParams.set("client", "gtx");
-            endpoint.searchParams.set("sl", "auto");
+            endpoint.searchParams.set("sl", /[А-Яа-яЁё]/.test(source) ? "ru" : "auto");
             endpoint.searchParams.set("tl", target);
             endpoint.searchParams.set("dt", "t");
             endpoint.searchParams.set("q", source);
-            const response = await fetch(endpoint.toString(), { headers: { "Accept": "application/json" } });
-            if (!response.ok) return value;
-            const payload = await response.json();
-            const translated = Array.isArray(payload?.[0]) ? payload[0].map(part => part?.[0] || "").join("") : "";
-            return translated || value;
-          } catch (_) {
-            return value;
-          }
+            const response = await fetch(endpoint.toString(), {
+              headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 PRE-GAME" }
+            });
+            if (response.ok) {
+              const payload = await response.json();
+              const translated = Array.isArray(payload?.[0])
+                ? payload[0].map(part => part?.[0] || "").join("").trim()
+                : "";
+              if (translated && translated.toLowerCase() !== source.toLowerCase()) return translated;
+            }
+          } catch (_) {}
+
+          try {
+            const fallback = new URL("https://api.mymemory.translated.net/get");
+            fallback.searchParams.set("q", source);
+            fallback.searchParams.set("langpair", (/[А-Яа-яЁё]/.test(source) ? "ru" : "en") + "|" + target);
+            const response = await fetch(fallback.toString(), { headers: { "Accept": "application/json" } });
+            if (response.ok) {
+              const payload = await response.json();
+              const translated = payload?.responseData?.translatedText;
+              if (typeof translated === "string" && translated.trim() &&
+                  translated.trim().toLowerCase() !== source.toLowerCase()) {
+                return translated.trim();
+              }
+            }
+          } catch (_) {}
+
+          return value;
         }));
-        return jsonResponse({ translations });
-      } catch (_) {
-        return jsonResponse({ error: "Translation request failed" }, 400);
+
+        const translatedCount = translations.filter((value, index) =>
+          value.trim().toLowerCase() !== texts[index].trim().toLowerCase()
+        ).length;
+        return jsonResponse({ translations, translatedCount, provider: "google+fallback" });
+      } catch (error) {
+        return jsonResponse({ error: "Translation request failed: " + String(error?.message || error) }, 500);
       }
     }
 
