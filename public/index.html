@@ -2465,7 +2465,10 @@
       const raw=n.nodeValue;
       if(!originalText.has(n)) originalText.set(n,raw);
       const source=originalText.get(n), key=clean(source);
-      if(lang==='ru'){if(n.nodeValue!==source)n.nodeValue=source;return;}
+      if(lang==='ru'){
+        if(n.parentElement?.closest('.game-tile, #hubScreen .section-head h2, #tabGarage .section-head h2, #btnInviteFriend, #languagePickerWrap label'))return;
+        if(n.nodeValue!==source)n.nodeValue=source;return;
+      }
       const val=L[lang]?.[key];
       if(val && source.trim()) n.nodeValue=source.replace(source.trim(),val);
     } else if(n.nodeType===1){
