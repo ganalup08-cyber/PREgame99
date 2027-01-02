@@ -1038,7 +1038,17 @@
       const opts = body
         ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: liveInit, ...body }) }
         : { method: "GET" };
-      const res = await fetch(path, opts);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      let res;
+      try {
+        res = await fetch(path, { ...opts, signal: controller.signal });
+      } catch (err) {
+        if (err?.name === "AbortError") throw new Error("Сервер не ответил за 15 секунд. Проверь подключение и попробуй ещё раз.");
+        throw new Error("Не удалось связаться с сервером: " + (err?.message || err));
+      } finally {
+        clearTimeout(timeoutId);
+      }
       const raw = await res.text();
       let data;
       try {
@@ -2260,10 +2270,35 @@
       }
     };
 
-    window.addEventListener("load", () => {
+    function showStartupError(error) {
+      console.error("[PREGAME STARTUP]", error);
+      let panel = document.getElementById("startupErrorPanel");
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "startupErrorPanel";
+        panel.style.cssText = "position:fixed;inset:0;z-index:999999;background:#080d18;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font:16px/1.5 system-ui,sans-serif";
+        document.body.appendChild(panel);
+      }
+      const message = String(error?.message || error || "Неизвестная ошибка").slice(0, 500);
+      panel.innerHTML = '<div style="font-size:48px;margin-bottom:12px">⚠️</div><h2 style="margin:0 0 10px">Не удалось загрузить PRE×GAME</h2><p id="startupErrorText" style="color:#cbd5e1;overflow-wrap:anywhere"></p><button id="startupRetry" style="margin-top:20px;padding:14px 26px;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:700;font-size:16px">Повторить загрузку</button>';
+      panel.querySelector("#startupErrorText").textContent = message;
+      panel.querySelector("#startupRetry").onclick = () => {
+        panel.remove();
+        initApp().catch(showStartupError);
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
       const tgApp = window.Telegram?.WebApp;
       if (tgApp) { tgApp.ready(); tgApp.expand(); }
-      initApp();
+      initApp().catch(showStartupError);
+    }, { once: true });
+
+    window.addEventListener("error", (event) => {
+      console.error("[PREGAME SCRIPT ERROR]", event.error || event.message);
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      console.error("[PREGAME UNHANDLED]", event.reason);
     });
   
     (function(){const D={ru:{choose:'🎮 Выбери игру',race:'Ночной Дрифт',raceDesc:'Царь горы, Толкучки, Небоскрёб и онлайн-гонки',durak:'Дурак',durakDesc:'Подкидной 36 карт • Бесплатно или на Stars ⭐',bj:'21 (Очко)',bjDesc:'Набери 21 без перебора • Ставки в 🪙 и ⭐',poker:'Покер Холдем',pokerDesc:'Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐',ttt:'Крестики-нолики',tttDesc:'Дуэль 3×3 с другом • Бесплатно или ⭐',ships:'Морской бой',shipsDesc:'Флот 5×5 • Кто первым потопит соперника',reaction:'Кто быстрее',reactionDesc:'Реакция на 0.01 сек • Спор на ⭐',garage:'🏎 Гараж',invite:'Пригласить',language:'🌐 Язык / Language'},en:{choose:'🎮 Choose a game',race:'Night Drift',raceDesc:'King of the Hill, Sumo, Skyscraper and online races',durak:'Durak',durakDesc:'36-card throw-in • Free or for Stars ⭐',bj:'21 (Blackjack)',bjDesc:'Reach 21 without busting • Bets in 🪙 and ⭐',poker:'Texas Hold’em',pokerDesc:'1v1 duel • Flop, Turn, River for Stars ⭐',ttt:'Tic-Tac-Toe',tttDesc:'3×3 duel with a friend • Free or ⭐',ships:'Battleship',shipsDesc:'5×5 fleet • Sink your opponent first',reaction:'Quick Reaction',reactionDesc:'0.01-second reaction • Play for ⭐',garage:'🏎 Garage',invite:'Invite',language:'🌐 Language'},tg:{choose:'🎮 Бозиро интихоб кун',race:'Дрифти шабона',raceDesc:'Подшоҳи теппа, Сумо, Осмонбӯс ва мусобиқаҳои онлайн',durak:'Дурак',durakDesc:'36 корт • Ройгон ё бо Stars ⭐',bj:'21 (Блэкҷек)',bjDesc:'То 21 рас, бе гузаштан • Қимор бо 🪙 ва ⭐',poker:'Покери Холдем',pokerDesc:'Дуэли 1 ба 1 • Флоп, Тёрн, Ривер бо Stars ⭐',ttt:'Хатчаҳо ва доираҳо',tttDesc:'Дуэли 3×3 бо дӯст • Ройгон ё ⭐',ships:'Ҷанги баҳрӣ',shipsDesc:'Флоти 5×5 • Аввал рақибро ғарқ кун',reaction:'Кӣ тезтар',reactionDesc:'Вокуниш дар 0.01 сония • Барои ⭐',garage:'🏎 Гараж',invite:'Даъват кардан',language:'🌐 Забон'}};function apply(l){const d=D[l]||D.ru;const put=(q,v)=>{const e=document.querySelector(q);if(e)e.textContent=v};put('#hubScreen .section-head h2',d.choose);[[ '.tile-race',d.race,d.raceDesc ],[ '.tile-durak',d.durak,d.durakDesc ],[ '.tile-21',d.bj,d.bjDesc ],[ '.tile-poker',d.poker,d.pokerDesc ],[ '.tile-ttt',d.ttt,d.tttDesc ],[ '.tile-sea',d.ships,d.shipsDesc ],[ '.tile-react',d.reaction,d.reactionDesc ]].forEach(a=>{put(a[0]+' h3',a[1]);put(a[0]+' p',a[2])});put('#tabGarage .section-head h2',d.garage);put('#btnInviteFriend',d.invite);put('#languagePickerWrap label',d.language);document.documentElement.lang=l==='tg'?'tg':l;window.__pregameLanguage=l;}const p=document.getElementById('languagePicker');if(p){const saved=localStorage.getItem('pregame_language')||'ru';p.value=D[saved]?saved:'ru';apply(p.value);p.addEventListener('change',()=>{localStorage.setItem('pregame_language',p.value);apply(p.value)})}})();
