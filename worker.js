@@ -1187,7 +1187,7 @@ export default {
       }
 
       if (url.pathname === "/api/cards/action" && request.method === "POST") {
-        const { initData, roomId, move, cardIndex, cardIndices, sticker } = await request.json();
+        const { initData, roomId, move, cardIndex, cardIndices, sticker, targetPairIndex } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
@@ -1359,8 +1359,11 @@ export default {
             const idx = Number(cardIndex), card = me.hand[idx];
             if (!card) return jsonResponse({ error: "Неверная карта" }, 400);
             if (isDefender) {
-              const pair = st.table.find(p => !p.defense);
-              if (!pair) return jsonResponse({ error: "Сейчас нечего бить — дождись подкидывания" }, 400);
+              const requestedPairIndex = targetPairIndex === null || targetPairIndex === undefined ? -1 : Number(targetPairIndex);
+              const pair = Number.isInteger(requestedPairIndex) && requestedPairIndex >= 0
+                ? st.table[requestedPairIndex]
+                : st.table.find(p => !p.defense);
+              if (!pair || pair.defense) return jsonResponse({ error: "Выбери непобитую карту, которую хочешь отбить" }, 400);
               const beats = card.s === pair.attack.s && card.r > pair.attack.r;
               const trumpBeats = card.s === st.trump?.s && pair.attack.s !== st.trump?.s;
               if (!beats && !trumpBeats) return jsonResponse({ error: "Эта карта не бьёт атакующую" }, 400);
