@@ -280,6 +280,10 @@
     .durak-demo-card.neon{background:linear-gradient(145deg,#efffff,#79eddf);border:3px solid #14cdbb;box-shadow:0 0 17px #31e9dc88}
     .durak-demo-card.ruby{background:radial-gradient(circle,#fff0f2,#d98299);border:4px double #8d1e3c}
     .durak-demo-card.baroque{background:radial-gradient(circle,#fff8e5,#d9bd85);border:4px double #8d5c29}
+    .durak-demo-card.mogayushaya{background:radial-gradient(ellipse at 50% 45%,#fff7e8,#d7b7e8 58%,#7041a1);border:4px double #6d3b91;color:#43205f;box-shadow:inset 0 0 0 3px #fff8,0 5px 14px #0007}
+    .durak-demo-card.back.mogayushaya{background:repeating-conic-gradient(from 12deg,#572c83 0 12deg,#a77bd0 12deg 24deg,#25143f 24deg 36deg);color:#ffe9a8;border-color:#e7c8ff}
+    .durak-sticker-preview{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:12px;min-height:76px}
+    .durak-sticker-preview span{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#203b31;border:1px solid #d9b35c66;font-size:29px;box-shadow:0 4px 10px #0004}
     .durak-demo-card.back{background:repeating-linear-gradient(45deg,#164777 0 5px,#28649a 5px 10px);color:#f5df9a}
     .durak-shop-description{font-size:11px;color:#a9c1b4;line-height:1.45;margin:6px 0 10px}
     .durak-shop-item{background:linear-gradient(145deg,#172c25,#0c1919)!important;border:1px solid #ffffff18}
@@ -989,20 +993,24 @@
       styles.forEach(i=>{
         const row=document.createElement("div");row.className="durak-shop-item";
         const label=document.createElement("span");label.textContent=(i.id===current?"✓ ":"")+i.name+" · "+(i.price===0?"Бесплатно":i.price+" ⭐");
+        const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px;flex-shrink:0";
+        const preview=document.createElement("button");preview.textContent="👁";preview.title="Предпросмотр";preview.onclick=()=>{DURAK_SELECTED_ITEM=i.id;durakRenderShop();};
         const btn=document.createElement("button");
         const has=owned.includes(i.id)||i.price===0;
         btn.textContent=i.id===current?"Надето":has?"Применить":"Купить";
         btn.onclick=()=>{DURAK_SELECTED_ITEM=i.id;durakRenderShop();if(has)durakShopAction(i.id,"equip");else durakShopAction(i.id,"buy");};
-        row.append(label,btn);$("durakShopCardsItems").append(row);
+        actions.append(preview,btn);row.append(label,actions);$("durakShopCardsItems").append(row);
       });
       $("durakShopStickerItems").innerHTML="";
       stickers.forEach(i=>{
         const row=document.createElement("div");row.className="durak-shop-item";
         const label=document.createElement("span");label.textContent=(x.settings?.sticker_pack===i.id?"✓ ":"")+i.name+" · "+(i.price===0?"Бесплатно":i.price+" ⭐");
+        const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px;flex-shrink:0";
+        const preview=document.createElement("button");preview.textContent="👁";preview.title="Посмотреть стикеры";preview.onclick=()=>{const box=$("durakShopPreview");box.innerHTML='<div class="durak-sticker-preview">'+(i.emojis||[]).map(e=>'<span>'+e+'</span>').join("")+'</div>';$("durakShopSelectedName").textContent=i.name+" · предпросмотр";$("durakShopSelectedDesc").textContent="Так будут выглядеть реакции в игре. Набор можно выбрать после покупки.";};
         const btn=document.createElement("button");const has=owned.includes(i.id)||i.price===0;
         btn.textContent=x.settings?.sticker_pack===i.id?"Активен":has?"Выбрать":"Купить";
         btn.onclick=()=>durakShopAction(i.id,has?"equip":"buy");
-        row.append(label,btn);$("durakShopStickerItems").append(row);
+        actions.append(preview,btn);row.append(label,actions);$("durakShopStickerItems").append(row);
       });
     }
     window.openDurakShop=async()=>{ $("durakMenuModal").classList.add("hidden");$("durakShopModal").classList.remove("hidden");$("durakShopCardsItems").textContent="Загрузка каталога…";$("durakShopStickerItems").textContent="";try{DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});if(DURAK_SHOP_DATA.error)throw new Error(DURAK_SHOP_DATA.error);if(!Array.isArray(DURAK_SHOP_DATA.items))throw new Error("Сервер вернул пустой каталог");DURAK_SELECTED_ITEM=DURAK_SHOP_DATA.settings?.card_style||"classic";durakRenderShop();}catch(e){$("durakShopCardsItems").innerHTML='<p class="durak-shop-description">Каталог временно недоступен: '+String(e.message).replace(/[<>&]/g,'')+'</p><button class="btn-secondary full-w" onclick="openDurakShop()">Повторить</button>';}};
