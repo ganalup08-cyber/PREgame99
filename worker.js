@@ -193,6 +193,26 @@ async function ensureSchema(db) {
   await addColumn(db, "mp_rooms", "extra_json", "TEXT DEFAULT '{}'");
   await addColumn(db, "mp_rooms", "pot", "TEXT DEFAULT '{\"coins\":0,\"stars\":0}'");
   await addColumn(db, "mp_rooms", "max_players", "INTEGER DEFAULT 4");
+  // Дополняем старые таблицы комнат, созданные предыдущими версиями Worker.
+  await addColumn(db, "mp_players", "name", "TEXT DEFAULT ''");
+  await addColumn(db, "mp_players", "car_id", "TEXT DEFAULT 'priora'");
+  await addColumn(db, "mp_players", "car_color", "TEXT DEFAULT '#38bdf8'");
+  await addColumn(db, "mp_players", "x", "REAL DEFAULT 0");
+  await addColumn(db, "mp_players", "y", "REAL DEFAULT 0");
+  await addColumn(db, "mp_players", "angle", "REAL DEFAULT 0");
+  await addColumn(db, "mp_players", "score", "REAL DEFAULT 0");
+  await addColumn(db, "mp_players", "alive", "INTEGER DEFAULT 1");
+  await addColumn(db, "mp_players", "updated_at", "INTEGER DEFAULT 0");
+  await addColumn(db, "card_rooms", "game_type", "TEXT DEFAULT 'durak'");
+  await addColumn(db, "card_rooms", "host_id", "INTEGER");
+  await addColumn(db, "card_rooms", "host_name", "TEXT DEFAULT ''");
+  await addColumn(db, "card_rooms", "currency", "TEXT DEFAULT 'coins'");
+  await addColumn(db, "card_rooms", "bet", "INTEGER DEFAULT 0");
+  await addColumn(db, "card_rooms", "status", "TEXT DEFAULT 'waiting'");
+  await addColumn(db, "card_rooms", "state_json", "TEXT DEFAULT '{}'");
+  await addColumn(db, "card_rooms", "winner_name", "TEXT DEFAULT ''");
+  await addColumn(db, "card_rooms", "created_at", "INTEGER DEFAULT 0");
+  await addColumn(db, "card_rooms", "updated_at", "INTEGER DEFAULT 0");
   })().catch((e) => {
     // Сбой миграции не должен ронять Worker — сброс кэша позволит повторить попытку.
     schemaPromise = null;
