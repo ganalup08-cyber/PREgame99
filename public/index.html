@@ -200,6 +200,8 @@
 #cardTableScreen .durak-pair:nth-child(2n){animation-delay:.035s}
 #cardTableScreen .durak-pair .playing-card{width:58px;min-width:58px;height:84px;border-radius:9px;box-shadow:0 5px 12px #001b12aa}
 #cardTableScreen .durak-pair .defense-card{left:23px;top:17px;transform:rotate(9deg);z-index:2;box-shadow:0 7px 14px #001b12cc}
+#cardTableScreen .durak-pair.durak-target-hover .playing-card:first-child{outline:3px solid #facc15;outline-offset:3px;filter:drop-shadow(0 0 10px #facc15);}
+#cardTableScreen .durak-pair.durak-target-hover{z-index:20;}
 @keyframes durakCardLand{0%{opacity:0;transform:translateY(-58px) scale(.72) rotate(-8deg)}72%{opacity:1;transform:translateY(5px) scale(1.035) rotate(1deg)}100%{transform:translateY(0) scale(1) rotate(0)}}
 #cardTableScreen #myHandCards{height:clamp(135px,25vh,184px);min-height:135px;width:100%;align-items:flex-end;justify-content:center;overflow:visible;padding:12px 7px 8px;gap:0;perspective:850px}
 #cardTableScreen #myHandCards .playing-card{flex:0 0 clamp(43px,12vw,58px);width:clamp(43px,12vw,58px);min-width:clamp(43px,12vw,58px);height:clamp(68px,19vw,88px);margin-left:clamp(-19px,-4vw,-12px);transform:translateY(var(--fan-y,0)) rotate(var(--fan-r,0));transform-origin:50% 115%;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s;z-index:var(--fan-z,1);box-shadow:0 8px 17px #0008, inset 0 0 0 1px #ffffff70}
@@ -1232,6 +1234,9 @@
         drag.ghost.style.left=(e.clientX-drag.ghost.offsetWidth/2)+"px";
         drag.ghost.style.top=(e.clientY-drag.ghost.offsetHeight/2)+"px";
         const z=dropRect(), over=z&&e.clientX>=z.left-32&&e.clientX<=z.right+32&&e.clientY>=z.top-32&&e.clientY<=z.bottom+32;
+        document.querySelectorAll("#tableBoardCards .durak-pair").forEach(p=>p.classList.remove("durak-target-hover"));
+        const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("#tableBoardCards .durak-pair");
+        if(target&&!target.querySelector(".defense-card"))target.classList.add("durak-target-hover");
         drag.ghost.style.filter=over?"drop-shadow(0 0 14px #ffe08a)":"drop-shadow(0 8px 14px #0009)";
         drag.ghost.style.scale=over?"1.08":"1";
       },{passive:false});
@@ -1239,11 +1244,14 @@
         if(!drag||e.pointerId!==drag.pointerId)return;
         const d=drag,z=dropRect(),x=e.clientX,y=e.clientY;
         const dropped=!!(z&&x>=z.left-32&&x<=z.right+32&&y>=z.top-32&&y<=z.bottom+32);
+        const target=document.elementFromPoint(x,y)?.closest("#tableBoardCards .durak-pair");
+        const targetPairIndex=target&&!target.querySelector(".defense-card")?[...$("tableBoardCards").querySelectorAll(".durak-pair")].indexOf(target):null;
+        document.querySelectorAll("#tableBoardCards .durak-pair").forEach(p=>p.classList.remove("durak-target-hover"));
         cleanup();
         if(d.moved&&!dropped){suppressClickUntil=Date.now()+350;return;}
         suppressClickUntil=Date.now()+500;
         const currentIndex=[...hand.querySelectorAll(".playing-card")].findIndex(c=>c.dataset.cardKey===d.cardKey);
-        if(currentIndex>=0) await window.sendCardMove("play",currentIndex);
+        if(currentIndex>=0) await window.sendCardMove("play",currentIndex,targetPairIndex);
       },{passive:true});
       const cancel=(e)=>{if(drag&&e.pointerId===drag.pointerId)cleanup();};
       window.addEventListener("pointercancel",cancel,{passive:true});
@@ -1252,7 +1260,7 @@
       hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
     })();
     window.__durakSelectedKeys = new Set();
-    window.sendCardMove = async (move, cardIndex = null) => {
+    window.sendCardMove = async (move, cardIndex = null, targetPairIndex = null) => {
       if(window.__durakActionPending)return;
       window.__durakActionPending=true;
       let origin = null, cardKey = null;
@@ -1261,7 +1269,7 @@
         if (source) { origin = source.getBoundingClientRect(); cardKey = source.dataset.cardKey; }
       }
       let res;
-      try { res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex }); }
+      try { res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex, targetPairIndex }); }
       catch(e) { window.__durakActionPending=false; return alert("Не удалось выполнить ход: "+e.message); }
       window.__durakActionPending=false;
       if (res.error) return alert(res.error);
