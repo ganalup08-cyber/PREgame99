@@ -769,6 +769,20 @@
  #cardTableScreen[data-game="poker"]>.table-center{max-width:900px!important;align-self:center}
  #cardTableScreen[data-game="poker"]>.my-zone{max-width:900px;align-self:center}
 }
+/* Poker landscape and enlarged hand */
+#cardTableScreen[data-game="poker"]>.table-center{width:calc(100% - 10px)!important;max-width:none!important;min-height:0!important;flex:1 1 0!important;align-self:stretch!important;margin:4px 5px!important;padding:8px 12px!important;border-radius:50% / 34%!important;border-width:8px!important;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#cardTableScreen[data-game="poker"] #tableBoardCards{flex:1 1 auto;min-height:75px;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(4px,1.8vw,12px)}
+#cardTableScreen[data-game="poker"] #tableBoardCards .playing-card{width:clamp(48px,12vw,76px)!important;min-width:clamp(48px,12vw,76px)!important;height:clamp(72px,18vw,108px)!important}
+#cardTableScreen[data-game="poker"]>.my-zone{max-height:52dvh!important;gap:5px}
+#cardTableScreen[data-game="poker"] #myHandCards{height:clamp(108px,19vh,150px)!important;min-height:108px!important;flex:0 0 auto!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:center!important;align-items:flex-end!important;gap:clamp(5px,2vw,13px)!important;padding:5px 8px 8px!important;scrollbar-width:none}
+#cardTableScreen[data-game="poker"] #myHandCards .playing-card{flex:0 0 clamp(68px,17vw,92px)!important;width:clamp(68px,17vw,92px)!important;min-width:clamp(68px,17vw,92px)!important;height:clamp(100px,25vw,132px)!important;margin-left:0!important;transform:none!important;border-radius:11px!important;box-shadow:0 8px 18px #0009!important}
+#cardTableScreen[data-game="poker"] #myHandCards .playing-card .pc-corner{font-size:15px}
+#cardTableScreen[data-game="poker"] #myHandCards .playing-card .pc-suit{font-size:30px}
+#cardTableScreen[data-game="poker"] .poker-turn-banner{width:100%;padding:13px 10px;margin:4px 0 7px;box-sizing:border-box;border:1px solid #8fc9a877;border-radius:15px;text-align:center;background:linear-gradient(135deg,#173e32,#0b211c);color:#d8f7e4;font-size:14px;font-weight:900;box-shadow:inset 0 0 18px #48a87922,0 5px 14px #0005}
+#cardTableScreen[data-game="poker"] .poker-turn-banner small{display:block;margin-top:4px;font-size:10px;font-weight:600;color:#a8c9b5}
+#languagePickerWrap{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 12px}
+#languagePickerWrap label{font-size:11px;color:#94a3b8;font-weight:800}
+#languagePicker{min-width:130px;padding:9px 12px;border:1px solid #d5ad5c88;border-radius:11px;background:#111c2b;color:#fff;font-weight:800}
 
   </style>
 </head>
@@ -794,7 +808,7 @@
     <main id="mainContent" class="main-wrap">
       <div id="tabGames" class="tab-view active">
         <div id="hubScreen">
-          <div class="section-head"><h2>🎮 Выбери игру</h2><span class="badge-live">ONLINE • STARS ⭐</span></div>
+          <div class="section-head"><h2>🎮 Выбери игру</h2><span class="badge-live">ONLINE • STARS ⭐</span></div><div id="languagePickerWrap"><label for="languagePicker">🌐 Язык / Language</label><select id="languagePicker"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option><option value="tg">🇹🇯 Тоҷикӣ</option></select></div>
           <div class="games-grid">
             <div class="game-tile tile-race" data-open-game="race"><div class="tile-top"><span class="tile-icon">🏎</span><span class="tile-tag">ХИТ</span></div><h3>Ночной Дрифт</h3><p>Царь горы, Толкучки, Небоскрёб и онлайн-гонки</p></div>
             <div class="game-tile tile-durak" data-open-game="durak"><div class="tile-top"><span class="tile-icon">🃏</span><span class="tile-tag">1 на 1</span></div><h3>Дурак</h3><p>Подкидной 36 карт • Бесплатно или на Stars ⭐</p></div>
@@ -1560,13 +1574,14 @@
         const resultHtml=showdown?'<section class="poker-showdown"><b class="poker-result-title">🏆 '+(showdown.reason?escPoker(showdown.winnerName)+" — "+escPoker(showdown.reason):showdown.winnerId===null?"🤝 Ничья": "🏆 Победитель: "+escPoker(showdown.winnerName))+'</b>'+((showdown.players||[]).map(p=>'<div class="poker-result-player '+(Number(p.id)===Number(showdown.winnerId)?"winner":"")+'"><b>'+escPoker(p.name)+'</b><strong>'+escPoker(p.combination)+'</strong><small>'+(p.bestCards||p.cards||[]).map(c=>escPoker(c.r)+escPoker(c.s)).join(" · ")+'</small></div>').join(""))+'</section>':"";
         const maxRaise=Math.max(5,Math.floor((Number(mine.stack)||0)/5)*5);
         const customControl='<div class="poker-custom"><label for="pokerCustomRaise">Своя сумма: <b id="pokerCustomRaiseValue">5</b></label><input id="pokerCustomRaise" type="range" min="5" max="'+maxRaise+'" step="5" value="'+Math.min(5,maxRaise)+'" oninput="document.getElementById(\'pokerCustomRaiseValue\').textContent=this.value"><button class="poker-action poker-raise" onclick="sendCardMove(\''+(toCall>0?"raise":"bet")+'\',null,null,Number(document.getElementById(\'pokerCustomRaise\').value))">Подтвердить ставку</button></div>';
-        let actions='<span class="poker-wait">Ход соперника…</span>';
+        let actions="";
         if(myTurn){
           actions=toCall>0
             ? `<button class="poker-action poker-call" onclick="sendCardMove('call')">↔ Уравнять ${toCall}</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,5)">↗ Повысить +5</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,20)">⬆ Повысить +20</button>${customControl}<button class="poker-action poker-allin" onclick="sendCardMove('allin')">🔥 ALL IN · ${mine.stack}</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`
             : `<button class="poker-action poker-check" onclick="sendCardMove('check')">✓ Чек</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,5)">＋ Ставка 5</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,20)">⬆ Ставка 20</button>${customControl}<button class="poker-action poker-allin" onclick="sendCardMove('allin')">🔥 ALL IN · ${mine.stack}</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`;
         }
-        $("cardActionBtns").innerHTML=`<div class="poker-actions-wrap">${actionInfo}<div class="poker-action-grid">${actions}</div>${combos}<button class="poker-stickers-toggle" onclick="document.getElementById('durakStickerBar').classList.toggle('hidden')">🎭 Открыть стикеры</button>${resultHtml}</div>`;
+        const turnPanel=myTurn?`${actionInfo}<div class="poker-action-grid">${actions}</div>`:'<div class="poker-turn-banner">⏳ Сейчас ставка соперника<small>Твой ход появится автоматически после его действия</small></div>';
+        $("cardActionBtns").innerHTML=`<div class="poker-actions-wrap">${turnPanel}${combos}<button class="poker-stickers-toggle" onclick="document.getElementById('durakStickerBar').classList.toggle('hidden')">🎭 Открыть стикеры</button>${resultHtml}</div>`;
       } else if (room.game_type === "tictactoe") {
         $("trumpBadge").textContent = "3×3"; $("deckCountBadge").textContent = myTurn ? "Твой ход" : "Ход соперника";
         $("oppHandCards").innerHTML = ""; $("myHandCards").innerHTML = "";
@@ -2250,6 +2265,8 @@
       if (tgApp) { tgApp.ready(); tgApp.expand(); }
       initApp();
     });
-  </script>
+  
+    (function(){const D={ru:{choose:'🎮 Выбери игру',race:'Ночной Дрифт',raceDesc:'Царь горы, Толкучки, Небоскрёб и онлайн-гонки',durak:'Дурак',durakDesc:'Подкидной 36 карт • Бесплатно или на Stars ⭐',bj:'21 (Очко)',bjDesc:'Набери 21 без перебора • Ставки в 🪙 и ⭐',poker:'Покер Холдем',pokerDesc:'Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐',ttt:'Крестики-нолики',tttDesc:'Дуэль 3×3 с другом • Бесплатно или ⭐',ships:'Морской бой',shipsDesc:'Флот 5×5 • Кто первым потопит соперника',reaction:'Кто быстрее',reactionDesc:'Реакция на 0.01 сек • Спор на ⭐',garage:'🏎 Гараж',invite:'Пригласить',language:'🌐 Язык / Language'},en:{choose:'🎮 Choose a game',race:'Night Drift',raceDesc:'King of the Hill, Sumo, Skyscraper and online races',durak:'Durak',durakDesc:'36-card throw-in • Free or for Stars ⭐',bj:'21 (Blackjack)',bjDesc:'Reach 21 without busting • Bets in 🪙 and ⭐',poker:'Texas Hold’em',pokerDesc:'1v1 duel • Flop, Turn, River for Stars ⭐',ttt:'Tic-Tac-Toe',tttDesc:'3×3 duel with a friend • Free or ⭐',ships:'Battleship',shipsDesc:'5×5 fleet • Sink your opponent first',reaction:'Quick Reaction',reactionDesc:'0.01-second reaction • Play for ⭐',garage:'🏎 Garage',invite:'Invite',language:'🌐 Language'},tg:{choose:'🎮 Бозиро интихоб кун',race:'Дрифти шабона',raceDesc:'Подшоҳи теппа, Сумо, Осмонбӯс ва мусобиқаҳои онлайн',durak:'Дурак',durakDesc:'36 корт • Ройгон ё бо Stars ⭐',bj:'21 (Блэкҷек)',bjDesc:'То 21 рас, бе гузаштан • Қимор бо 🪙 ва ⭐',poker:'Покери Холдем',pokerDesc:'Дуэли 1 ба 1 • Флоп, Тёрн, Ривер бо Stars ⭐',ttt:'Хатчаҳо ва доираҳо',tttDesc:'Дуэли 3×3 бо дӯст • Ройгон ё ⭐',ships:'Ҷанги баҳрӣ',shipsDesc:'Флоти 5×5 • Аввал рақибро ғарқ кун',reaction:'Кӣ тезтар',reactionDesc:'Вокуниш дар 0.01 сония • Барои ⭐',garage:'🏎 Гараж',invite:'Даъват кардан',language:'🌐 Забон'}};function apply(l){const d=D[l]||D.ru;const put=(q,v)=>{const e=document.querySelector(q);if(e)e.textContent=v};put('#hubScreen .section-head h2',d.choose);[[ '.tile-race',d.race,d.raceDesc ],[ '.tile-durak',d.durak,d.durakDesc ],[ '.tile-21',d.bj,d.bjDesc ],[ '.tile-poker',d.poker,d.pokerDesc ],[ '.tile-ttt',d.ttt,d.tttDesc ],[ '.tile-sea',d.ships,d.shipsDesc ],[ '.tile-react',d.reaction,d.reactionDesc ]].forEach(a=>{put(a[0]+' h3',a[1]);put(a[0]+' p',a[2])});put('#tabGarage .section-head h2',d.garage);put('#btnInviteFriend',d.invite);put('#languagePickerWrap label',d.language);document.documentElement.lang=l==='tg'?'tg':l;window.__pregameLanguage=l;}const p=document.getElementById('languagePicker');if(p){const saved=localStorage.getItem('pregame_language')||'ru';p.value=D[saved]?saved:'ru';apply(p.value);p.addEventListener('change',()=>{localStorage.setItem('pregame_language',p.value);apply(p.value)})}})();
+</script>
 </body>
 </html>
