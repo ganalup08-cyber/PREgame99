@@ -153,6 +153,7 @@ async function ensureSchema(db) {
     )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS durak_cosmetics (user_id INTEGER NOT NULL, cosmetic_id TEXT NOT NULL, purchased_at INTEGER DEFAULT 0, PRIMARY KEY(user_id,cosmetic_id))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS durak_user_settings (user_id INTEGER PRIMARY KEY, card_style TEXT DEFAULT "classic", sticker_pack TEXT DEFAULT "emoji")`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS game_cosmetics (user_id INTEGER NOT NULL, game_type TEXT NOT NULL, cosmetic_id TEXT NOT NULL, purchased_at INTEGER DEFAULT 0, PRIMARY KEY(user_id,game_type,cosmetic_id))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS card_rooms (
       id TEXT PRIMARY KEY,
       game_type TEXT,
@@ -909,6 +910,47 @@ export default {
     }
 
     // === КАРТОЧНЫЙ КЛУБ (ДУРАК, 21, ПОКЕР) С СЕРВЕРНОЙ КОЛОДОЙ И 1% КОМИССИЕЙ БОТА ===
+    if (url.pathname === "/api/game/shop" && request.method === "POST") {
+      const { initData, action, gameType, cosmeticId } = await request.json();
+      const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
+      if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
+      const catalogs = {
+        "21": [{id:"felt_gold",name:"Золотое сукно",price:0,description:"Классический стол с золотой окантовкой",theme:"felt_gold"},{id:"midnight",name:"Полночный клуб",price:35,description:"Чёрный бархат и золотые детали",theme:"midnight"},{id:"royal_21",name:"Королевский салон",price:50,description:"Глубокий бордо и латунь",theme:"royal_21"}],
+        poker: [{id:"emerald",name:"Изумрудный зал",price:0,description:"Профессиональное зелёное сукно",theme:"emerald"},{id:"black_chip",name:"Чёрная фишка",price:35,description:"Тёмный стол и неоновые акценты",theme:"black_chip"},{id:"royal_poker",name:"VIP-казино",price:50,description:"Премиальный бордовый интерьер",theme:"royal_poker"}],
+        tictactoe: [{id:"blue_grid",name:"Синяя сетка",price:0,description:"Чистая футуристичная игровая сетка",theme:"blue_grid"},{id:"cyber_grid",name:"Киберпанк",price:35,description:"Неоновые линии и тёмный фон",theme:"cyber_grid"},{id:"sunset_grid",name:"Закат",price:50,description:"Тёплый градиент и мягкое свечение",theme:"sunset_grid"}],
+        battleship: [{id:"ocean",name:"Океан",price:0,description:"Глубокая морская палитра",theme:"ocean"},{id:"arctic",name:"Арктика",price:35,description:"Холодная сталь и ледяная вода",theme:"arctic"},{id:"navy",name:"Военно-морской",price:50,description:"Тактический тёмно-синий стиль",theme:"navy"}],
+        reaction: [{id:"violet",name:"Фиолетовый импульс",price:0,description:"Базовая неоновая арена",theme:"violet"},{id:"laser",name:"Лазерная арена",price:35,description:"Яркий лазерный контур",theme:"laser"},{id:"toxic",name:"Токсичный зелёный",price:50,description:"Кислотное свечение и контраст",theme:"toxic"}]
+      };
+      const titles = {"21":"21",poker:"Покер",tictactoe:"Крестики-нолики",battleship:"Морской бой",reaction:"Реакция"};
+      const catalog = catalogs[gameType];
+      if (!catalog) return jsonResponse({error:"Для этого режима нет отдельного магазина"},404);
+      await env.DB.prepare("INSERT OR IGNORE INTO users (user_id, username, first_name, referrer_id, stars_balance, coins) VALUES (?, ?, ?, 0, 0, 0)").bind(tgUser.id,tgUser.username||"",tgUser.first_name||"Игрок").run();
+      if (action === "list") {
+        const owned = await env.DB.prepare("SELECT cosmetic_id FROM game_cosmetics WHERE user_id=? AND game_type=?").bind(tgUser.id,gameType).all();
+        const active = await env.DB.prepare("SELECT cosmetic_id FROM game_cosmetics WHERE user_id=? AND game_type=? AND cosmetic_id IN (" + catalog.map(()=>"?").join(",") + ") ORDER BY purchased_at DESC LIMIT 1").bind(tgUser.id,gameType,...catalog.map(x=>x.id)).first();
+        const user = await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id=?").bind(tgUser.id).first();
+        return jsonResponse({items:catalog,owned:(owned.results||[]).map(x=>x.cosmetic_id),active:active?.cosmetic_id||catalog[0].id,balance:user?.stars_balance||0,title:titles[gameType]});
+      }
+      const item = catalog.find(x=>x.id===cosmeticId);
+      if (!item) return jsonResponse({error:"Предмет не найден"},404);
+      if (action === "equip") {
+        const has = item.price===0 || await env.DB.prepare("SELECT 1 AS ok FROM game_cosmetics WHERE user_id=? AND game_type=? AND cosmetic_id=?").bind(tgUser.id,gameType,item.id).first();
+        if (!has) return jsonResponse({error:"Сначала купи оформление"},403);
+        await env.DB.prepare("INSERT OR REPLACE INTO game_cosmetics(user_id,game_type,cosmetic_id,purchased_at) VALUES(?,?,?,?)").bind(tgUser.id,gameType,item.id,Date.now()).run();
+        return jsonResponse({ok:true,active:item.id});
+      }
+      if (action === "buy") {
+        const owned = await env.DB.prepare("SELECT 1 AS ok FROM game_cosmetics WHERE user_id=? AND game_type=? AND cosmetic_id=?").bind(tgUser.id,gameType,item.id).first();
+        if (owned || item.price===0) return jsonResponse({ok:true,alreadyOwned:true});
+        const debit = await env.DB.prepare("UPDATE users SET stars_balance=stars_balance-? WHERE user_id=? AND stars_balance>=? AND NOT EXISTS (SELECT 1 FROM game_cosmetics WHERE user_id=? AND game_type=? AND cosmetic_id=?)").bind(item.price,tgUser.id,item.price,tgUser.id,gameType,item.id).run();
+        if (!debit.meta?.changes) return jsonResponse({error:"Недостаточно Stars на игровом балансе"},400);
+        await env.DB.prepare("INSERT OR IGNORE INTO game_cosmetics(user_id,game_type,cosmetic_id,purchased_at) VALUES(?,?,?,?)").bind(tgUser.id,gameType,item.id,Date.now()).run();
+        const fresh=await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id=?").bind(tgUser.id).first();
+        return jsonResponse({ok:true,owned:true,balance:fresh?.stars_balance||0});
+      }
+      return jsonResponse({error:"Неизвестное действие"},400);
+    }
+
     if (url.pathname.startsWith("/api/cards") || url.pathname === "/api/durak/shop") {
       const now = Math.floor(Date.now() / 1000);
       await env.DB.prepare("DELETE FROM card_rooms WHERE created_at < ?").bind(now - 1800).run();
