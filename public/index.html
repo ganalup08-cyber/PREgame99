@@ -1193,7 +1193,7 @@
       const card=$("durakMenuModal").querySelector(".modal-card");
       card.innerHTML='<h2 id="durakMenuTitle">'+(titles[game]||"Меню игры")+'</h2><p style="font-size:13px;color:#cbd5e1;line-height:1.5">'+(descriptions[game]||"Настройки игрового стола.")+'</p><button id="gameMenuRules">📖 Правила</button><button id="gameMenuShop">🎨 Оформление игры</button><button id="gameMenuSettings">⚙️ Настройки</button><button id="gameMenuClose" class="btn-secondary">Вернуться к игре</button>';
       $("gameMenuRules").onclick=()=>window.showDurakRules();
-      $("gameMenuShop").onclick=()=>{if(game==="durak")window.openDurakShop();else{$("durakMenuModal").classList.add("hidden");$("durakInfoTitle").textContent="🎨 Оформление · "+(titles[game]||"Игра");$("durakInfoBody").innerHTML='<p style="font-size:13px;color:#cbd5e1">Для этого режима готовится отдельная коллекция: собственные темы стола, эффекты и оформление. Покупки и баланс Дурака здесь не используются.</p>';$("durakInfoModal").classList.remove("hidden");}};
+      $("gameMenuShop").onclick=()=>{if(game==="durak")window.openDurakShop();else window.openGameCosmeticsShop(game);};
       $("gameMenuSettings").onclick=()=>window.showDurakSettings();
       $("gameMenuClose").onclick=()=>$("durakMenuModal").classList.add("hidden");
       $("durakMenuModal").classList.remove("hidden");
@@ -1225,6 +1225,31 @@
         row.append(label,btn);body.append(row);
       });
       $("durakInfoModal").classList.remove("hidden");
+    };
+    window.openGameCosmeticsShop=async(game)=>{
+      $("durakMenuModal").classList.add("hidden");
+      const modal=$("durakShopModal"), shell=modal.querySelector(".modal-card");
+      const names={"21":"21",poker:"Покер",tictactoe:"Крестики-нолики",battleship:"Морской бой",reaction:"Реакция"};
+      shell.innerHTML='<div class="modal-head"><h2>🎨 Оформление · '+(names[game]||"Игра")+'</h2><button class="close-x" id="btnCloseGameShop">✕</button></div><p style="font-size:12px;color:#b9d1c4">Отдельная коллекция этого режима. Предметы покупаются за Stars с игрового баланса.</p><div id="gameShopBalance" style="font-weight:700;margin:8px 0">Баланс: … ⭐</div><div id="gameShopItems">Загружаем коллекцию…</div>';
+      $("btnCloseGameShop").onclick=()=>modal.classList.add("hidden");modal.classList.remove("hidden");
+      try{
+        let data=await api("/api/game/shop",{action:"list",gameType:game});
+        if(data.error)throw new Error(data.error);
+        const render=()=>{
+          $("gameShopBalance").textContent="Баланс: "+data.balance+" ⭐";$("gameShopItems").innerHTML="";
+          data.items.forEach(item=>{
+            const owned=data.owned.includes(item.id)||item.price===0,active=data.active===item.id;
+            const row=document.createElement("div");row.className="durak-shop-item";
+            const left=document.createElement("div");left.style.cssText="min-width:0;flex:1";
+            const name=document.createElement("b");name.textContent=item.name+(active?" · Активно":"");
+            const desc=document.createElement("div");desc.className="durak-shop-description";desc.textContent=item.description;
+            const price=document.createElement("div");price.style.cssText="font-size:11px;color:#e8c66a;margin-top:4px";price.textContent=item.price===0?"Бесплатно":item.price+" ⭐";left.append(name,desc,price);
+            const btn=document.createElement("button");btn.textContent=active?"Выбрано":owned?"Применить":"Купить";btn.disabled=active;
+            btn.onclick=async()=>{try{if(!owned){const b=await api("/api/game/shop",{action:"buy",gameType:game,cosmeticId:item.id});if(b.error)throw new Error(b.error);if(b.balance!==undefined)data.balance=b.balance;}const e=await api("/api/game/shop",{action:"equip",gameType:game,cosmeticId:item.id});if(e.error)throw new Error(e.error);data=await api("/api/game/shop",{action:"list",gameType:game});if(data.error)throw new Error(data.error);render();}catch(e){alert("Не удалось применить оформление: "+e.message);}};
+            row.append(left,btn);$("gameShopItems").append(row);
+          });
+        };render();
+      }catch(e){$("gameShopItems").textContent="Магазин недоступен: "+e.message;}
     };
     let DURAK_SHOP_DATA=null, DURAK_SELECTED_ITEM=null;
     function durakSelectShopTab(tab){$("durakTabCards").classList.toggle("active",tab==="cards");$("durakTabStickers").classList.toggle("active",tab==="stickers");$("durakShopCardsPanel").classList.toggle("hidden",tab!=="cards");$("durakShopStickersPanel").classList.toggle("hidden",tab!=="stickers");}
