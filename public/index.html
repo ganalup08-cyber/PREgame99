@@ -538,6 +538,41 @@
     #raceMenuModal[data-race-mode="drift"] h2{color:#7dd3fc}
     #raceMenuModal[data-race-mode="traffic"] h2{color:#fdba74}
 
+/* Preview-first collections for the five non-Durak games. */
+.game-collection-shell{max-height:88dvh;overflow:auto}
+.game-collection-kicker{display:block;color:#d9bd75;font-size:9px;letter-spacing:2px;font-weight:900;margin-bottom:4px}
+.game-collection-balance{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:8px 0 10px;border:1px solid #d7b66a44;border-radius:12px;background:#10251f;color:#c5d8ce;font-size:12px}
+.game-collection-balance b{color:#f4d47c;font-size:14px}
+.game-collection-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px}
+.game-collection-tabs button{white-space:nowrap;border:1px solid #ffffff22;border-radius:999px;padding:8px 12px;background:#172333;color:#dbeafe;font-size:11px;font-weight:800}
+.game-collection-tabs button.active{background:#d5a94d;color:#201708;border-color:#f4d47c}
+.game-collection-feature{display:grid;grid-template-columns:112px minmax(0,1fr);gap:13px;padding:13px;border:1px solid var(--collection-accent,#d5a94d);border-radius:16px;background:radial-gradient(circle at 20% 0%,color-mix(in srgb,var(--collection-accent,#d5a94d) 20%,transparent),transparent 70%),linear-gradient(145deg,#172333,#0b1420);margin-bottom:12px}
+.game-collection-preview{min-height:132px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;border-radius:12px;background:linear-gradient(145deg,#071c20,#102d37);border:1px solid color-mix(in srgb,var(--collection-accent,#d5a94d) 65%,transparent);overflow:hidden}
+.game-collection-preview .gc-symbol{display:grid;place-items:center;width:38px;height:52px;border-radius:7px;background:linear-gradient(145deg,#fff,#d8e1eb);color:#152235;font-size:23px;font-weight:900;box-shadow:0 4px 9px #0006}
+.game-collection-preview .gc-token{display:grid;place-items:center;width:48px;height:48px;border:5px double var(--collection-accent,#d5a94d);border-radius:50%;background:#152235;color:#fff;font-size:23px;box-shadow:0 0 12px color-mix(in srgb,var(--collection-accent,#d5a94d) 35%,transparent)}
+.game-collection-preview .gc-large{font-size:42px;filter:drop-shadow(0 4px 8px #0008)}
+.game-collection-preview .gc-board{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:92px;height:92px;padding:4px;border:1px solid var(--collection-accent,#d5a94d);border-radius:8px;background:#071426}
+.game-collection-preview .gc-board i{display:grid;place-items:center;background:#1a3044;color:var(--collection-accent,#d5a94d);font-size:18px;font-style:normal}
+.game-collection-feature-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.game-collection-feature-info>small{font-size:9px;letter-spacing:1.5px;color:var(--collection-accent,#d5a94d);font-weight:900}
+.game-collection-feature-info>b{font-size:14px;color:#fff;margin-top:5px}
+.game-collection-feature-info p{font-size:10px;line-height:1.4;color:#b8c7d7;margin:5px 0}
+.game-collection-price{font-size:12px;font-weight:900;color:#f5d47d;margin-top:auto;padding:4px 0}
+.game-collection-feature-actions{width:100%;margin-top:6px}
+.game-collection-feature-actions button{width:100%;padding:9px 7px;font-size:11px}
+.game-collection-items{display:grid;gap:8px}
+.game-collection-item{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #ffffff1b;border-radius:13px;background:#111e2d}
+.game-collection-item.active{border-color:var(--collection-accent,#d5a94d);background:color-mix(in srgb,var(--collection-accent,#d5a94d) 10%,#111e2d)}
+.game-collection-item-icon{flex:0 0 43px;width:43px;height:43px;display:grid;place-items:center;border-radius:10px;background:#203247;font-size:23px}
+.game-collection-item-info{min-width:0;flex:1}
+.game-collection-item-info b{display:block;color:#f1f5f9;font-size:11px}
+.game-collection-item-info small{display:block;color:#9fb0c3;font-size:9px;line-height:1.3;margin-top:3px}
+.game-collection-item-price{display:block;color:#e8c66a;font-size:10px;font-weight:800;margin-top:3px}
+.game-collection-item-actions{display:flex;gap:5px;flex-shrink:0}
+.game-collection-item-actions button{padding:7px 8px;border-radius:9px;border:1px solid #ffffff22;background:#203247;color:#fff;font-size:10px;font-weight:800}
+.game-collection-item-actions button.primary{background:#d5a94d;color:#201708;border:0}
+@media(max-width:370px){.game-collection-feature{grid-template-columns:94px minmax(0,1fr);gap:9px;padding:9px}.game-collection-preview{min-height:120px}.game-collection-item-actions{flex-direction:column}.game-collection-item-actions button{padding:7px 6px}}
+
 /* Dedicated game hubs: same navigation structure as Durak, individual visual identity. */
 #otherGameHubScreen{--ogh-accent:#94a3b8;--ogh-bg:#101827;--ogh-panel:#172235;--ogh-text:#eef4ff;min-height:calc(100dvh - 78px);padding:14px 14px 24px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--ogh-accent) 27%,transparent),transparent 48%),linear-gradient(160deg,var(--ogh-bg),#070b13 90%);color:var(--ogh-text)}
 #otherGameHubScreen[data-game="21"]{--ogh-accent:#f5c451;--ogh-bg:#28200d;--ogh-panel:#34290e;--ogh-text:#fff4d1}
@@ -762,6 +797,12 @@
       <div class="my-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span></div><div id="cardActionBtns" class="card-controls"></div><div id="myHandCards" class="cards-row"></div><div id="durakStickerBar" class="hidden"><button onclick="sendDurakSticker('😂')">😂</button><button onclick="sendDurakSticker('🔥')">🔥</button><button onclick="sendDurakSticker('😎')">😎</button><button onclick="sendDurakSticker('👏')">👏</button><button onclick="sendDurakSticker('😭')">😭</button><button onclick="sendDurakSticker('🤡')">🤡</button></div></div>
     </div>
 
+    <div id="gameCollectionModal" class="modal-overlay hidden"><div class="modal-card game-collection-shell">
+      <div class="modal-head"><div><small id="gameCollectionKicker" class="game-collection-kicker">PRE×GAME COLLECTION</small><h2 id="gameCollectionTitle">Коллекция</h2></div><button class="close-x" id="btnCloseGameCollection">✕</button></div>
+      <div class="game-collection-balance">Твой баланс <b id="gameCollectionBalance">0 ⭐</b></div><div id="gameCollectionTabs" class="game-collection-tabs"></div>
+      <section id="gameCollectionFeature" class="game-collection-feature"><div id="gameCollectionPreview" class="game-collection-preview"><span>✦</span></div><div class="game-collection-feature-info"><small id="gameCollectionType">ПРЕДПРОСМОТР</small><b id="gameCollectionSelectedName">Выбери предмет</b><p id="gameCollectionSelectedDesc">Посмотри, как выглядит предмет, перед покупкой.</p><div id="gameCollectionSelectedPrice" class="game-collection-price"></div><div class="game-collection-feature-actions"><button id="btnGameCollectionAction" class="btn-primary">Купить</button></div></div></section>
+      <div id="gameCollectionItems" class="game-collection-items">Загружаем коллекцию…</div>
+    </div></div>
     <div id="durakMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakMenuTitle">Меню игры</h2><button onclick="showDurakRules()">📖 Правила</button><button onclick="openDurakShop()">⭐ Магазин</button><button onclick="showDurakSettings()">⚙️ Настройки</button></div></div><div id="durakShopModal" class="modal-overlay hidden"><div class="modal-card durak-shop-shell">
       <div class="modal-head"><h2>🎨 Кастомизация</h2><button class="close-x" id="btnCloseDurakShop">✕</button></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b9d1c4"><span>Выбери свой стиль игры</span><b>Баланс: <span id="durakShopBalance">0</span> ⭐</b></div>
@@ -1425,30 +1466,75 @@
       });
       $("durakInfoModal").classList.remove("hidden");
     };
-    window.openGameCosmeticsShop=async(game)=>{
-      $("durakMenuModal").classList.add("hidden");
-      const modal=$("durakShopModal"), shell=modal.querySelector(".modal-card");
-      const names={"21":"21",poker:"Покер",tictactoe:"Крестики-нолики",battleship:"Морской бой",reaction:"Реакция"};
-      shell.innerHTML='<div class="modal-head"><h2>🎨 Оформление · '+(names[game]||"Игра")+'</h2><button class="close-x" id="btnCloseGameShop">✕</button></div><p style="font-size:12px;color:#b9d1c4">Отдельная коллекция этого режима. Предметы покупаются за Stars с игрового баланса.</p><div id="gameShopBalance" style="font-weight:700;margin:8px 0">Баланс: … ⭐</div><div id="gameShopItems">Загружаем коллекцию…</div>';
-      $("btnCloseGameShop").onclick=()=>modal.classList.add("hidden");modal.classList.remove("hidden");
+    const GAME_COLLECTION_NAMES={"21":"21 · Blackjack Club",poker:"Покер · VIP Room",tictactoe:"Крестики-нолики · Арена",battleship:"Морской бой · Флот",reaction:"Реакция · Reflex Lab"};
+    let GAME_COLLECTION_DATA=null, GAME_COLLECTION_GAME=null, GAME_COLLECTION_TAB="all", GAME_COLLECTION_SELECTED=null;
+    const GAME_COLLECTION_TAB_NAMES={table:"Столы",cards:"Карты",chips:"Фишки",stickers:"Стикеры",board:"Поля",symbols:"Символы",effects:"Эффекты",fleet:"Флоты",ocean:"Море",arena:"Арены",signals:"Сигналы"};
+    function gameCollectionPreview(item){
+      const box=$("gameCollectionPreview");box.innerHTML="";
+      const icons=item.preview||[item.icon||"✦"];
+      if(item.previewKind==="board"){
+        const board=document.createElement("div");board.className="gc-board";
+        (icons.length?icons:["✕","○","","","✕","","○","","✕"]).slice(0,9).forEach(v=>{const cell=document.createElement("i");cell.textContent=v;board.append(cell);});box.append(board);
+      }else if(item.previewKind==="cards"){
+        icons.slice(0,4).forEach(v=>{const el=document.createElement("span");el.className="gc-symbol";el.textContent=v;box.append(el);});
+      }else if(item.previewKind==="chips"){
+        icons.slice(0,4).forEach(v=>{const el=document.createElement("span");el.className="gc-token";el.textContent=v;box.append(el);});
+      }else{
+        icons.slice(0,8).forEach(v=>{const el=document.createElement("span");el.className="gc-large";el.textContent=v;box.append(el);});
+      }
+      if(!box.childElementCount){const el=document.createElement("span");el.className="gc-large";el.textContent=item.icon||"✦";box.append(el);}
+    }
+    function gameCollectionRender(){
+      const d=GAME_COLLECTION_DATA;if(!d)return;
+      const items=d.items||[], owned=d.owned||[];
+      $("gameCollectionBalance").textContent=(d.balance||0)+" ⭐";
+      const tabs=[["all","Все"],...([...new Set(items.map(x=>x.type))].map(t=>[t,GAME_COLLECTION_TAB_NAMES[t]||t]))];
+      $("gameCollectionTabs").innerHTML="";
+      tabs.forEach(([id,label])=>{const b=document.createElement("button");b.textContent=label;b.classList.toggle("active",GAME_COLLECTION_TAB===id);b.onclick=()=>{GAME_COLLECTION_TAB=id;gameCollectionRender();};$("gameCollectionTabs").append(b);});
+      const visible=items.filter(x=>GAME_COLLECTION_TAB==="all"||x.type===GAME_COLLECTION_TAB);
+      let selected=visible.find(x=>x.id===GAME_COLLECTION_SELECTED)||visible.find(x=>x.id===d.active)||visible[0];
+      if(!selected)selected=items[0];if(!selected)return;
+      GAME_COLLECTION_SELECTED=selected.id;
+      const has=owned.includes(selected.id)||selected.price===0, active=d.active===selected.id;
+      $("gameCollectionTitle").textContent=GAME_COLLECTION_NAMES[GAME_COLLECTION_GAME]||"Коллекция";
+      $("gameCollectionKicker").textContent="PRE×GAME · COLLECTION";
+      $("gameCollectionType").textContent=GAME_COLLECTION_TAB_NAMES[selected.type]||"ПРЕДМЕТ";
+      $("gameCollectionSelectedName").textContent=selected.name+(active?" · Установлено":"");
+      $("gameCollectionSelectedDesc").textContent=selected.description||"Косметический предмет для этого режима.";
+      $("gameCollectionSelectedPrice").textContent=selected.price===0?"Бесплатно":selected.price+" ⭐";
+      $("gameCollectionFeature").style.setProperty("--collection-accent",selected.accent||"#d5a94d");
+      gameCollectionPreview(selected);
+      const action=$("btnGameCollectionAction");action.textContent=active?"Уже установлено":has?"Применить":"Купить · "+selected.price+" ⭐";action.disabled=active;action.onclick=()=>gameCollectionAction(selected);
+      $("gameCollectionItems").innerHTML="";
+      visible.forEach(item=>{
+        const own=owned.includes(item.id)||item.price===0, isActive=d.active===item.id;
+        const row=document.createElement("div");row.className="game-collection-item"+(item.id===selected.id?" active":"");row.style.setProperty("--collection-accent",item.accent||"#d5a94d");
+        const icon=document.createElement("span");icon.className="game-collection-item-icon";icon.textContent=item.icon||"✦";
+        const info=document.createElement("div");info.className="game-collection-item-info";
+        const name=document.createElement("b");name.textContent=item.name+(isActive?" ✓":"");
+        const desc=document.createElement("small");desc.textContent=item.description||"";
+        const price=document.createElement("span");price.className="game-collection-item-price";price.textContent=item.price===0?"Бесплатно":item.price+" ⭐";info.append(name,desc,price);
+        const actions=document.createElement("div");actions.className="game-collection-item-actions";
+        const preview=document.createElement("button");preview.textContent="👁 Смотреть";preview.onclick=()=>{GAME_COLLECTION_SELECTED=item.id;gameCollectionRender();};
+        const choose=document.createElement("button");choose.className=own?"":"primary";choose.textContent=isActive?"Надето":own?"Применить":"Купить";choose.disabled=isActive;choose.onclick=()=>gameCollectionAction(item);
+        actions.append(preview,choose);row.append(icon,info,actions);$("gameCollectionItems").append(row);
+      });
+    }
+    async function gameCollectionAction(item){
+      const owned=(GAME_COLLECTION_DATA.owned||[]).includes(item.id)||item.price===0;
       try{
-        let data=await api("/api/game/shop",{action:"list",gameType:game});
-        if(data.error)throw new Error(data.error);
-        const render=()=>{
-          $("gameShopBalance").textContent="Баланс: "+data.balance+" ⭐";$("gameShopItems").innerHTML="";
-          data.items.forEach(item=>{
-            const owned=data.owned.includes(item.id)||item.price===0,active=data.active===item.id;
-            const row=document.createElement("div");row.className="durak-shop-item";
-            const left=document.createElement("div");left.style.cssText="min-width:0;flex:1";
-            const name=document.createElement("b");name.textContent=item.name+(active?" · Активно":"");
-            const desc=document.createElement("div");desc.className="durak-shop-description";desc.textContent=item.description;
-            const price=document.createElement("div");price.style.cssText="font-size:11px;color:#e8c66a;margin-top:4px";price.textContent=item.price===0?"Бесплатно":item.price+" ⭐";left.append(name,desc,price);
-            const btn=document.createElement("button");btn.textContent=active?"Выбрано":owned?"Применить":"Купить";btn.disabled=active;
-            btn.onclick=async()=>{try{if(!owned){const b=await api("/api/game/shop",{action:"buy",gameType:game,cosmeticId:item.id});if(b.error)throw new Error(b.error);if(b.balance!==undefined)data.balance=b.balance;}const e=await api("/api/game/shop",{action:"equip",gameType:game,cosmeticId:item.id});if(e.error)throw new Error(e.error);data=await api("/api/game/shop",{action:"list",gameType:game});if(data.error)throw new Error(data.error);render();}catch(e){alert("Не удалось применить оформление: "+e.message);}};
-            row.append(left,btn);$("gameShopItems").append(row);
-          });
-        };render();
-      }catch(e){$("gameShopItems").textContent="Магазин недоступен: "+e.message;}
+        if(!owned){const buy=await api("/api/game/shop",{action:"buy",gameType:GAME_COLLECTION_GAME,cosmeticId:item.id});if(buy.error)throw new Error(buy.error);if(buy.balance!==undefined){GAME_COLLECTION_DATA.balance=buy.balance;STATE.user.stars_balance=buy.balance;updateBalancesUI();}}
+        const equip=await api("/api/game/shop",{action:"equip",gameType:GAME_COLLECTION_GAME,cosmeticId:item.id});if(equip.error)throw new Error(equip.error);
+        GAME_COLLECTION_DATA=await api("/api/game/shop",{action:"list",gameType:GAME_COLLECTION_GAME});if(GAME_COLLECTION_DATA.error)throw new Error(GAME_COLLECTION_DATA.error);gameCollectionRender();
+      }catch(e){alert("Не удалось выполнить действие: "+e.message);}
+    }
+    window.openGameCosmeticsShop=async(game)=>{
+      if(!GAME_COLLECTION_NAMES[game])return;
+      GAME_COLLECTION_GAME=game;GAME_COLLECTION_TAB="all";GAME_COLLECTION_SELECTED=null;
+      const modal=$("gameCollectionModal");modal.classList.remove("hidden");$("gameCollectionTitle").textContent=GAME_COLLECTION_NAMES[game];$("gameCollectionItems").textContent="Загружаем коллекцию…";
+      $("btnCloseGameCollection").onclick=()=>modal.classList.add("hidden");
+      try{GAME_COLLECTION_DATA=await api("/api/game/shop",{action:"list",gameType:game});if(GAME_COLLECTION_DATA.error)throw new Error(GAME_COLLECTION_DATA.error);gameCollectionRender();}
+      catch(e){$("gameCollectionItems").textContent="Коллекция временно недоступна: "+e.message;}
     };
     let DURAK_SHOP_DATA=null, DURAK_SELECTED_ITEM=null;
     function durakSelectShopTab(tab){$("durakTabCards").classList.toggle("active",tab==="cards");$("durakTabStickers").classList.toggle("active",tab==="stickers");$("durakShopCardsPanel").classList.toggle("hidden",tab!=="cards");$("durakShopStickersPanel").classList.toggle("hidden",tab!=="stickers");}
