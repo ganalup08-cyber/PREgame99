@@ -469,6 +469,18 @@
 #cardTableScreen[data-game="tictactoe"] .table-topbar{background:linear-gradient(110deg,#171d42,#090d20)}
 #cardTableScreen[data-game="battleship"] .table-topbar{background:linear-gradient(110deg,#07334a,#071d35)}
 #cardTableScreen[data-game="reaction"] .table-topbar{background:linear-gradient(110deg,#3b1459,#120b27)}
+
+/* Owned game cosmetics */
+#cardTableScreen[data-game="21"][data-skin="midnight"] .table-center{background:radial-gradient(ellipse,#39313b,#08080c 78%);border-color:#d6b66c}
+#cardTableScreen[data-game="21"][data-skin="royal_21"] .table-center{background:radial-gradient(ellipse,#6b1e35,#210b18 78%);border-color:#e0b66d}
+#cardTableScreen[data-game="poker"][data-skin="black_chip"] .table-center{background:radial-gradient(ellipse,#17252a,#05090d 78%);border-color:#8eeaff}
+#cardTableScreen[data-game="poker"][data-skin="royal_poker"] .table-center{background:radial-gradient(ellipse,#4a1424,#180811 78%);border-color:#e3b66b}
+#cardTableScreen[data-game="tictactoe"][data-skin="cyber_grid"] .table-center{background:linear-gradient(145deg,#071c27,#090d20);border-color:#00f0ff;box-shadow:0 0 28px #00eaff55}
+#cardTableScreen[data-game="tictactoe"][data-skin="sunset_grid"] .table-center{background:linear-gradient(145deg,#51213e,#1b1233);border-color:#ffad70}
+#cardTableScreen[data-game="battleship"][data-skin="arctic"] .table-center{background:radial-gradient(ellipse,#31677a,#0a2438 78%);border-color:#a7eaff}
+#cardTableScreen[data-game="battleship"][data-skin="navy"] .table-center{background:radial-gradient(ellipse,#1b344e,#07111f 78%);border-color:#a7b8c9}
+#cardTableScreen[data-game="reaction"][data-skin="laser"] .table-center{background:radial-gradient(ellipse,#5b176b,#130922 78%);border-color:#ff62ef;box-shadow:0 0 32px #ff62ef55}
+#cardTableScreen[data-game="reaction"][data-skin="toxic"] .table-center{background:radial-gradient(ellipse,#24562b,#081b12 78%);border-color:#b5ff4b;box-shadow:0 0 32px #b5ff4b44}
 </style>
 </head>
 <body>
@@ -1054,6 +1066,10 @@
     function renderCardState(room, st, myId) {
       const isDurakRender=room.game_type==="durak";
       $("cardTableScreen").dataset.game=room.game_type||"durak";
+      if(room.game_type&&room.game_type!=="durak"){
+        api("/api/game/shop",{action:"list",gameType:room.game_type}).then(x=>{if(!x.error&&$("cardTableScreen").dataset.game===room.game_type)$("cardTableScreen").dataset.skin=x.active||"";}).catch(()=>{});
+      }else $("cardTableScreen").dataset.skin="";
+
       const oldHandRects=new Map(),oldTableRects=new Map();
       if(isDurakRender){
         document.querySelectorAll("#myHandCards .playing-card[data-card-key]").forEach(c=>oldHandRects.set(c.dataset.cardKey,{rect:c.getBoundingClientRect(),node:c.cloneNode(true)}));
