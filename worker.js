@@ -1163,7 +1163,7 @@ export default {
       }
 
       if (url.pathname === "/api/cards/action" && request.method === "POST") {
-        const { initData, roomId, move, cardIndex, sticker } = await request.json();
+        const { initData, roomId, move, cardIndex, cardIndices, sticker } = await request.json();
         const tgUser = await verifyTelegramInitData(initData, env.BOT_TOKEN);
         if (!tgUser) return jsonResponse({ error: "Auth error" }, 401);
 
@@ -1315,6 +1315,22 @@ export default {
             const allowed = ["😂", "🔥", "😎", "👏", "😭", "🤡", "❤️", "💀"];
             if (!allowed.includes(sticker)) return jsonResponse({ error: "Стикер недоступен" }, 400);
             st.lastSticker = { emoji: sticker, userId: me.id, at: Date.now() };
+          } else if (move === "playMany") {
+            if (isDefender || Number(me.id) !== Number(st.attackerId) || st.passedIds.includes(Number(me.id))) return jsonResponse({ error: "Сейчас нельзя подкидывать карты" }, 400);
+            if (!Array.isArray(cardIndices) || cardIndices.length < 2) return jsonResponse({ error: "Выбери минимум две карты" }, 400);
+            const indices = [...new Set(cardIndices.map(Number))].sort((a,b)=>b-a);
+            if (indices.length !== cardIndices.length || indices.some(i=>!Number.isInteger(i) || i<0 || i>=me.hand.length)) return jsonResponse({ error: "Выбраны неверные карты" }, 400);
+            const selected = indices.map(i=>me.hand[i]);
+            const maxThrow = Math.min(6, Number(st.defenderStartHandCount) || defender.hand.length);
+            if (st.table.length + selected.length > maxThrow) return jsonResponse({ error: "Нельзя подкинуть больше карт, чем у защищающегося было на руках" }, 400);
+            const allowedRanks = new Set(st.table.flatMap(p=>[p.attack.r,p.defense?.r].filter(Boolean)));
+            if (allowedRanks.size && selected.some(c=>!allowedRanks.has(c.r))) return jsonResponse({ error: "Можно подкидывать только карты совпадающего достоинства" }, 400);
+            if (!allowedRanks.size && selected.some(c=>c.r!==selected[0].r)) return jsonResponse({ error: "В первой атаке несколько карт должны быть одного достоинства" }, 400);
+            for (const i of indices) me.hand.splice(i,1);
+            for (const card of selected) st.table.push({attack:card,defense:null});
+            st.lastAttackerId = me.id;
+            st.turnId = defenderId;
+            st.log = `${me.name} выложил ${selected.length} карты. Ход защиты`;
           } else if (move === "play") {
             const idx = Number(cardIndex), card = me.hand[idx];
             if (!card) return jsonResponse({ error: "Неверная карта" }, 400);
