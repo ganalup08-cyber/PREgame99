@@ -963,8 +963,9 @@
       if(room.game_type==="durak") api("/api/durak/shop",{action:"list"}).then(x=>{if(!x.error){STATE.durakStyle=x.settings?.card_style||"classic";STATE.durakStickerPack=x.settings?.sticker_pack||"emoji";renderCardState(room,state,myId);}});
       clearInterval(STATE.pollTimer);
       STATE.pollTimer = setInterval(async () => {
+        if(window.__durakActionPending||window.__durakDragActive)return;
         const res = await api("/api/cards/state", { roomId: room.id });
-        if (res.ok) renderCardState(res.room, res.state, res.myId);
+        if (res.ok&&!window.__durakActionPending&&!window.__durakDragActive) renderCardState(res.room, res.state, res.myId);
       }, 1500);
     }
     function renderCardState(room, st, myId) {
@@ -1163,7 +1164,7 @@
         const rect = card.getBoundingClientRect(), ghost = card.cloneNode(true);
         Object.assign(ghost.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",margin:"0",zIndex:"99999",pointerEvents:"none",transform:"rotate(0deg) scale(1.06)",transition:"none",opacity:"0.98"});
         ghost.classList.add("durak-drag-card"); document.body.appendChild(ghost); card.classList.add("durak-drag-source");
-        drag={pointerId:e.pointerId,card,ghost,index:[...hand.querySelectorAll(".playing-card")].indexOf(card),startX:e.clientX,startY:e.clientY,moved:false};
+        window.__durakDragActive=true;drag={pointerId:e.pointerId,card,ghost,cardKey:card.dataset.cardKey,index:[...hand.querySelectorAll(".playing-card")].indexOf(card),startX:e.clientX,startY:e.clientY,moved:false};
         try { hand.setPointerCapture(e.pointerId); } catch (_) {}
       },{passive:false});
       window.addEventListener("pointermove",(e)=>{
@@ -1189,12 +1190,17 @@
       hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
     })();
     window.sendCardMove = async (move, cardIndex = null) => {
+      if(window.__durakActionPending)return;
+      window.__durakActionPending=true;
       let origin = null, cardKey = null;
       if (move === "play" && cardIndex !== null) {
         const source = document.querySelectorAll("#myHandCards .playing-card")[Number(cardIndex)];
         if (source) { origin = source.getBoundingClientRect(); cardKey = source.dataset.cardKey; }
       }
-      const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex });
+      let res;
+      try { res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex }); }
+      catch(e) { window.__durakActionPending=false; return alert("Не удалось выполнить ход: "+e.message); }
+      window.__durakActionPending=false;
       if (res.error) return alert(res.error);
       renderCardState(res.room, res.state, res.myId);
       if (origin && cardKey && res.room.game_type === "durak") {
