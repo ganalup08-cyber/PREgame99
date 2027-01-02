@@ -1060,7 +1060,7 @@
         const deckRect=deckSource?.getBoundingClientRect();
         for(const card of newHandNodes){
           const key=card.dataset.cardKey,old=oldHandRects.get(key);
-          if(!old&&deckRect)window.flyDurakCard(oldTableRects.get(key)?.node||card,deckRect,card.getBoundingClientRect(),"draw",Math.random()*100);
+          if(!old){const fromTable=oldTableRects.get(key);const sourceRect=fromTable?.rect||deckRect;const sourceNode=fromTable?.node||card;if(sourceRect)window.flyDurakCard(sourceNode,sourceRect,card.getBoundingClientRect(),fromTable?"move":"draw",Math.random()*75);}
         }
         for(const [key,old] of oldHandRects){
           if(!newHandKeys.has(key)){
