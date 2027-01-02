@@ -2290,8 +2290,31 @@
 
     function startPreGameApp() {
       if (window.__pregameBootStarted) return;
-      window.__pregameBootStarted = true;
       const tgApp = window.Telegram?.WebApp;
+      const tgScript = document.querySelector('script[src*="telegram-web-app.js"]');
+      if (!tgApp && tgScript && !tgScript.dataset.finished) {
+        if (!tgScript.dataset.waiting) {
+          tgScript.dataset.waiting = "1";
+          const timeout = setTimeout(() => {
+            tgScript.dataset.finished = "1";
+            window.__pregameBootStarted = false;
+            showStartupError(new Error("Telegram не загрузил WebApp SDK. Закрой Mini App и попробуй открыть снова."));
+          }, 5000);
+          tgScript.addEventListener("load", () => {
+            clearTimeout(timeout);
+            tgScript.dataset.finished = "1";
+            startPreGameApp();
+          }, { once: true });
+          tgScript.addEventListener("error", () => {
+            clearTimeout(timeout);
+            tgScript.dataset.finished = "1";
+            window.__pregameBootStarted = false;
+            showStartupError(new Error("Не удалось загрузить Telegram WebApp SDK. Проверь интернет и открой приложение снова."));
+          }, { once: true });
+        }
+        return;
+      }
+      window.__pregameBootStarted = true;
       try {
         if (tgApp) { tgApp.ready(); tgApp.expand(); }
       } catch (error) {
