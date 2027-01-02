@@ -767,7 +767,7 @@
       const currency = STATE.lobbyCur === "stars" ? "stars" : "coins";
       const customRaw=$("customBetInput")?.value.trim()||"";
       const bet = STATE.lobbyCur === "free" ? 0 : Math.floor(customRaw?Number(customRaw):Number(STATE.lobbyBet)||0);
-      if(STATE.lobbyCur!=="free" && (!Number.isSafeInteger(bet)||bet<20)){
+      if(STATE.lobbyCur==="stars" && (!Number.isSafeInteger(bet)||bet<20)){
         $("betValidation").textContent="Минимальная ставка — 20. Введи целое число.";
         $("customBetInput")?.focus();return;
       }
