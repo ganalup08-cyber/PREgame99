@@ -1054,8 +1054,24 @@ export default {
         return jsonResponse({ok:true,balance:fresh?.stars_balance||0,owned:true});
       }
       if (url.pathname === "/api/cards/list" && request.method === "GET") {
-        const rows = await env.DB.prepare("SELECT id, game_type, host_name, currency, bet, status, state_json FROM card_rooms WHERE status = 'waiting' ORDER BY created_at DESC LIMIT 20").all();
-        const rooms = (rows.results || []).map(r => { let st = {}; try { st = JSON.parse(r.state_json || "{}"); } catch (e) {} return { id:r.id, game_type:r.game_type, host_name:r.host_name, currency:r.currency, bet:r.bet, status:r.status, players:(st.players||[]).length, max_players:st.maxPlayers||2 }; });
+        // В список попадают только свежие столы, где ещё действительно есть свободные места.
+        // Зависшие комнаты старше 30 минут удаляются, заполненные/некорректные закрываются.
+        await env.DB.prepare("DELETE FROM card_rooms WHERE created_at < ?").bind(now - 1800).run();
+        const rows = await env.DB.prepare("SELECT id, game_type, host_name, currency, bet, status, state_json, created_at FROM card_rooms WHERE status = 'waiting' AND created_at >= ? ORDER BY created_at DESC LIMIT 50").bind(now - 1800).all();
+        const rooms = [];
+        const closeIds = [];
+        for (const r of (rows.results || [])) {
+          let st = {};
+          try { st = JSON.parse(r.state_json || "{}"); } catch (e) { closeIds.push(r.id); continue; }
+          const players = Array.isArray(st.players) ? st.players.length : 0;
+          const maxPlayers = r.game_type === "durak" ? Math.max(2, Math.min(4, Number(st.maxPlayers) || 2)) : 2;
+          if (players >= maxPlayers || players < 1) { closeIds.push(r.id); continue; }
+          rooms.push({ id:r.id, game_type:r.game_type, host_name:r.host_name, currency:r.currency, bet:r.bet, status:r.status, players, max_players:maxPlayers, created_at:r.created_at });
+        }
+        if (closeIds.length) {
+          const statements = closeIds.map(id => env.DB.prepare("UPDATE card_rooms SET status = 'closed', updated_at = ? WHERE id = ? AND status = 'waiting'").bind(now, id));
+          await env.DB.batch(statements);
+        }
         return jsonResponse({ rooms });
       }
 
