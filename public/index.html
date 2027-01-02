@@ -1008,20 +1008,18 @@
         const activeAttackers = (st.players || []).filter(p => Number(p.id) !== Number(st.defenderId) && Number(p.handCount || 0) > 0);
         const allPassed = activeAttackers.every(p => (st.passedIds || []).includes(Number(p.id)));
         const allCovered = (st.table || []).length > 0 && (st.table || []).every(p => p.defense);
-        const canBito = allPassed && allCovered && Number(myId) === Number(st.attackerId);
+        const canBito = allCovered && Number(myId) === Number(st.attackerId) && myTurn && (allPassed || (st.players || []).length === 2);
         const bitoCards = Math.min(3, Math.ceil((st.discardCount || 0) / 2));
         $("durakBitoPile").innerHTML = Array.from({length: bitoCards}, (_,i) => `<div class="playing-card back" style="transform:rotate(${(i-1)*7}deg);left:${i*3}px;top:${i*2}px"></div>`).join("") + `<span>Бито · ${st.discardCount || 0}</span>`;
         $("cardActionBtns").innerHTML = myTurn
           ? (isDefender
               ? (hasUncoveredAttack
-                  ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Беру</button>`
-                  : "<span>Все карты побиты — ждём подкидывания</span>")
+                  ? `<button class="btn-danger full-w" onclick="sendCardMove(&quot;take&quot;)">📥 Беру</button>`
+                  : "")
               : (canBito
-                  ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✓ Бито</button>`
-                  : (alreadyPassed
-                      ? "<span>Вы пропустили подкидывание. Ожидаем завершения круга…</span>"
-                      : `<button class="btn-secondary full-w" onclick="sendCardMove('pass')">⏭ Пропустить подкидывание</button>`)))
-          : "<span>Ход другого игрока...</span>";
+                  ? `<button class="btn-primary full-w" onclick="sendCardMove(&quot;bito&quot;)">✓ Бито</button>`
+                  : ""))
+          : "";
       } else if (room.game_type === "21") {
         $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
         $("cardActionBtns").innerHTML = myTurn && !me.stand ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>` : `<span style="font-size:12px;color:#94a3b8;">Ждём соперника...</span>`;
