@@ -38,10 +38,15 @@ async function tgApi(token, method, body) {
   return res.json();
 }
 async function addColumn(db, table, column, ddl) {
-  try {
-    await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`).run();
-  } catch (e) {
-    // Колонка уже существует — это ожидаемо.
+  // Не скрываем реальные ошибки D1: сначала проверяем схему, затем добавляем
+  // только отсутствующую колонку. Повторный ALTER больше не нужен.
+  const info = await db.prepare(`PRAGMA table_info("${table}")`).all();
+  const columns = info.results || [];
+  if (columns.some(item => item.name === column)) return;
+  await db.prepare(`ALTER TABLE "${table}" ADD COLUMN "${column}" ${ddl}`).run();
+  const verify = await db.prepare(`PRAGMA table_info("${table}")`).all();
+  if (!(verify.results || []).some(item => item.name === column)) {
+    throw new Error(`D1 migration failed: ${table}.${column} was not created`);
   }
 }
 
@@ -187,7 +192,6 @@ async function ensureSchema(db) {
   await addColumn(db, "mp_rooms", "bet", "INTEGER DEFAULT 0");
   await addColumn(db, "mp_rooms", "extra_json", "TEXT DEFAULT '{}'");
   await addColumn(db, "mp_rooms", "pot", "TEXT DEFAULT '{\"coins\":0,\"stars\":0}'");
-  await fixColumnType(db, "mp_rooms", "pot", "TEXT");
   await addColumn(db, "mp_rooms", "max_players", "INTEGER DEFAULT 4");
   })().catch((e) => {
     // Сбой миграции не должен ронять Worker — сброс кэша позволит повторить попытку.
