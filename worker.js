@@ -1326,7 +1326,7 @@ export default {
               if (!beats && !trumpBeats) return jsonResponse({ error: "Эта карта не бьёт атакующую" }, 400);
               me.hand.splice(idx, 1);
               pair.defense = card;
-              const next = nextAttacker(defenderId);
+              const next = nextAttacker(st.lastAttackerId ?? defenderId);
               st.turnId = next ? next.id : (allPassed() && allCovered() ? st.attackerId : defenderId);
               st.log = next
                 ? `${me.name} отбился. Ход подкидывающего ${next.name}`
