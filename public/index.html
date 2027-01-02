@@ -499,6 +499,41 @@
     #durakMenuModal[data-game="battleship"]{--menu-accent:#38bdf8;--menu-glow:rgba(8,145,178,.23)}
     #durakMenuModal[data-game="reaction"]{--menu-accent:#c084fc;--menu-glow:rgba(147,51,234,.23)}
     #raceMenuModal .modal-card{border:1px solid rgba(251,146,60,.55);background:radial-gradient(ellipse at 50% 0,rgba(234,88,12,.24),transparent 65%),linear-gradient(155deg,#1c1917,#09090b);box-shadow:0 20px 65px rgba(0,0,0,.6),0 0 28px rgba(234,88,60,.12)}
+
+    .gm-menu-shell{display:grid;gap:13px}
+    .gm-hero{position:relative;overflow:hidden;text-align:center;padding:21px 14px 18px;border-radius:18px;background:linear-gradient(145deg,#202b3b,#0c1422);border:1px solid rgba(148,163,184,.25)}
+    .gm-hero>span{display:block;font-size:42px;line-height:1.15;margin-bottom:9px;text-shadow:0 0 22px currentColor}
+    .gm-hero>small{font-size:9px;letter-spacing:3px;font-weight:1000;opacity:.78}
+    .gm-hero h2{font-size:22px;margin:7px 0}
+    .gm-hero p{font-size:12px;line-height:1.45;color:#cbd5e1;margin:0}
+    .gm-durak{background:radial-gradient(ellipse at 50% 0,rgba(245,158,11,.27),transparent 70%),linear-gradient(145deg,#30200e,#100d0a);border-color:rgba(251,191,36,.45);color:#fbbf24}
+    .gm-blackjack{background:radial-gradient(ellipse at 50% 0,rgba(234,179,8,.24),transparent 70%),linear-gradient(145deg,#29220d,#101008);border-color:#a88937;color:#facc15}
+    .gm-poker{background:radial-gradient(ellipse at 50% 0,rgba(16,185,129,.25),transparent 70%),linear-gradient(145deg,#092d25,#07140f);border-color:#10b981;color:#6ee7b7}
+    .gm-tic{background:radial-gradient(ellipse at 50% 0,rgba(59,130,246,.3),transparent 70%),linear-gradient(145deg,#10294a,#0b1224);border-color:#3b82f6;color:#93c5fd}
+    .gm-tic i{font-style:normal;color:#f9a8d4}
+    .gm-fleet{background:radial-gradient(ellipse at 50% 0,rgba(6,182,212,.28),transparent 70%),linear-gradient(145deg,#082b3b,#071522);border-color:#0891b2;color:#67e8f9}
+    .gm-reaction{background:radial-gradient(ellipse at 50% 0,rgba(168,85,247,.3),transparent 70%),linear-gradient(145deg,#291047,#100b20);border-color:#a855f7;color:#d8b4fe}
+    .gm-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .gm-info-grid>div{padding:10px 5px;border-radius:12px;text-align:center;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.15)}
+    .gm-info-grid b{display:block;font-size:18px;color:#f8fafc}
+    .gm-info-grid small{display:block;font-size:9px;line-height:1.25;color:#aab8ca;margin-top:4px}
+    .gm-rule-strip{display:flex;align-items:center;gap:12px;padding:12px;border-radius:13px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);color:#fde68a;font-size:11px}
+    .gm-rule-strip b{font-size:30px}
+    .gm-tic-board{width:156px;height:156px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;background:#2563eb;padding:3px;border-radius:12px;transform:perspective(350px) rotateX(8deg)}
+    .gm-tic-board>*{display:grid;place-items:center;background:#0e1d35;font-size:22px;color:#93c5fd}
+    .gm-fleet-radar{display:grid;gap:5px;padding:13px;border-radius:13px;background:repeating-linear-gradient(0deg,rgba(34,211,238,.09) 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,rgba(34,211,238,.09) 0 1px,transparent 1px 20px),#071b29;text-align:center;color:#67e8f9;letter-spacing:3px}
+    .gm-fleet-radar small,.gm-reaction-meter small{font-size:9px;letter-spacing:2px}
+    .gm-reaction-meter{height:62px;display:flex;align-items:center;justify-content:center;gap:5px;position:relative;border-radius:13px;background:#160d28;border:1px solid rgba(192,132,252,.35)}
+    .gm-reaction-meter i{width:5px;border-radius:5px;background:#c084fc;height:18px;animation:gmPulse .8s ease-in-out infinite alternate}
+    .gm-reaction-meter i:nth-child(2n){height:32px;animation-delay:.2s}.gm-reaction-meter i:nth-child(3n){height:43px;animation-delay:.4s}
+    .gm-reaction-meter small{position:absolute;bottom:5px;color:#d8b4fe;background:#160d28;padding:0 5px}
+    @keyframes gmPulse{to{opacity:.35;transform:scaleY(.55)}}
+    .gm-menu-actions{display:grid;gap:8px}
+    .gm-menu-actions button{width:100%;min-height:44px;border-radius:12px;text-align:left;padding:10px 13px;font-weight:800}
+    #raceMenuModal[data-race-mode="drift"] .modal-card{border-color:rgba(56,189,248,.65);background:radial-gradient(ellipse at 50% 0,rgba(14,165,233,.25),transparent 65%),linear-gradient(155deg,#102338,#080d17)}
+    #raceMenuModal[data-race-mode="traffic"] .modal-card{border-color:rgba(251,146,60,.65);background:radial-gradient(ellipse at 50% 0,rgba(234,88,12,.25),transparent 65%),linear-gradient(155deg,#27170e,#09090b)}
+    #raceMenuModal[data-race-mode="drift"] h2{color:#7dd3fc}
+    #raceMenuModal[data-race-mode="traffic"] h2{color:#fdba74}
 </style>
 </head>
 <body>
@@ -1218,7 +1253,7 @@
       }
       if (room.status === "finished") { clearInterval(STATE.pollTimer); $("cardTableScreen").classList.add("hidden"); showFinishModal(room.winner_name, false); initApp(); }
     }
-    $("btnRaceMenu").onclick=()=>{SFX.engine(false,40,0);$("raceMenuModal").classList.remove("hidden");}; $("btnRaceResume").onclick=()=>{$("raceMenuModal").classList.add("hidden");}; $("btnRaceExit").onclick=()=>{$("raceMenuModal").classList.add("hidden");$("btnExitRace").click();}; $("btnRaceRules").onclick=()=>{const mode=$("hudModeLabel").textContent;$("durakInfoTitle").textContent="📖 Правила: "+mode;$("durakInfoBody").textContent=mode.includes("ДРИФТ")||mode.includes("KOTH")||mode.includes("SUMO")?"Управляй машиной кнопками руля, газом и ручником. Набирай очки за контролируемый занос и избегай столкновений.":"Управляй машиной, уворачивайся от трафика, используй нитро и набирай очки за дистанцию. В сетевой комнате побеждает игрок с лучшим результатом."; $("durakInfoModal").classList.remove("hidden");};
+    $("btnRaceMenu").onclick=()=>{SFX.engine(false,40,0);const mode=String(STATE.raceMode||"traffic").toLowerCase();$("raceMenuModal").dataset.raceMode=mode.includes("drift")||mode.includes("koth")||mode.includes("sumo")?"drift":"traffic";const isDrift=$("raceMenuModal").dataset.raceMode==="drift";$("raceMenuModal").querySelector("h2").textContent=isDrift?"🏎️ Пит-стоп · Дрифт":"🏁 Городской заезд";$("btnRaceResume").textContent=isDrift?"↗ Вернуться на трассу":"▶ Продолжить заезд";$("btnRaceRules").textContent=isDrift?"📖 Техника дрифта":"📖 Правила заезда";$("raceMenuModal").classList.remove("hidden");}; $("btnRaceResume").onclick=()=>{$("raceMenuModal").classList.add("hidden");}; $("btnRaceExit").onclick=()=>{$("raceMenuModal").classList.add("hidden");$("btnExitRace").click();}; $("btnRaceRules").onclick=()=>{const mode=$("hudModeLabel").textContent;$("durakInfoTitle").textContent="📖 Правила: "+mode;$("durakInfoBody").textContent=mode.includes("ДРИФТ")||mode.includes("KOTH")||mode.includes("SUMO")?"Управляй машиной кнопками руля, газом и ручником. Набирай очки за контролируемый занос и избегай столкновений.":"Управляй машиной, уворачивайся от трафика, используй нитро и набирай очки за дистанцию. В сетевой комнате побеждает игрок с лучшим результатом."; $("durakInfoModal").classList.remove("hidden");};
     $("btnDurakMenu").onclick=()=>{
       const game=$("cardTableScreen").dataset.game||"durak";
       const titles={"durak":"🃏 Дурак","21":"🂡 Очко 21","poker":"♠️ Покер Холдем","tictactoe":"❌ Крестики-нолики","battleship":"🚢 Морской бой","reaction":"⚡ Реакция"};
@@ -1226,7 +1261,15 @@
       $("durakMenuTitle").textContent=titles[game]||"Меню игры";
       const card=$("durakMenuModal").querySelector(".modal-card");
       $("durakMenuModal").dataset.game=game;
-      card.innerHTML='<div class="game-menu-emblem">'+(titles[game]||"🎮").split(" ")[0]+'</div><div class="game-menu-kicker">PRE×GAME · '+(game==="21"?"BLACKJACK":game==="poker"?"POKER":game==="tictactoe"?"ARENA":game==="battleship"?"FLEET":game==="reaction"?"REACTION":"CARD TABLE")+'</div><h2 id="durakMenuTitle">'+(titles[game]||"Меню игры")+'</h2><p class="game-menu-description">'+(descriptions[game]||"Настройки игрового стола.")+'</p><div class="game-menu-actions"><button id="gameMenuRules">📖 Правила игры</button><button id="gameMenuShop">🎨 Уникальное оформление</button><button id="gameMenuSettings">⚙️ Настройки</button><button id="gameMenuClose" class="btn-secondary">↩ Вернуться к игре</button></div>';
+      const menuViews={
+        durak:'<div class="gm-hero gm-durak"><span>♠</span><small>CLASSIC TABLE</small><h2>Карточная дуэль</h2><p>Подкидывай · Отбивайся · Побеждай</p></div><div class="gm-info-grid"><div><b>6</b><small>карт в начале</small></div><div><b>♛</b><small>козырная масть</small></div><div><b>1</b><small>цель — не остаться с картами</small></div></div>',
+        '21':'<div class="gm-hero gm-blackjack"><span>🂡</span><small>BLACKJACK CLUB</small><h2>Стол 21</h2><p>Рискни, но не переходи границу</p></div><div class="gm-rule-strip"><b>21</b><span>Цель — набрать больше соперника, не превысив 21</span></div><div class="gm-info-grid"><div><b>♠</b><small>добор карт</small></div><div><b>21</b><small>предел</small></div><div><b>★</b><small>победа ближе всех</small></div></div>',
+        poker:'<div class="gm-hero gm-poker"><span>♣</span><small>HIGH STAKES · HOLD’EM</small><h2>Poker Room</h2><p>Читай соперника. Собери комбинацию. Забери банк.</p></div><div class="gm-info-grid"><div><b>2</b><small>карты на руках</small></div><div><b>5</b><small>общих карт</small></div><div><b>♛</b><small>лучшая комбинация</small></div></div>',
+        tictactoe:'<div class="gm-hero gm-tic"><span>✕ <i>○</i></span><small>TACTICAL ARENA</small><h2>Крестики-нолики</h2><p>Три символа в линию — и победа твоя.</p></div><div class="gm-tic-board"><b>✕</b><span>○</span><b>○</b><span>✕</span><b>✕</b><span>○</span><b>○</b><span>✕</span><b>✕</b></div>',
+        battleship:'<div class="gm-hero gm-fleet"><span>⚓</span><small>NAVAL COMMAND</small><h2>Морское сражение</h2><p>Разведка, точный выстрел и полный разгром флота.</p></div><div class="gm-fleet-radar"><span>▦ ▦ ▦ ▦ ▦</span><span>▦ ▦ ▦ ▦ ▦</span><span>▦ ▦ ▦ ▦ ▦</span><small>RADAR · READY</small></div>',
+        reaction:'<div class="gm-hero gm-reaction"><span>ϟ</span><small>REFLEX LAB</small><h2>Проверка реакции</h2><p>Не жми раньше сигнала. Будь быстрее всех.</p></div><div class="gm-reaction-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><small>READY · WAIT FOR SIGNAL</small></div>'
+      };
+      card.innerHTML='<div class="gm-menu-shell">'+(menuViews[game]||'<div class="gm-hero"><h2>'+ (titles[game]||"Меню игры") +'</h2></div>')+'<div class="gm-menu-actions"><button id="gameMenuRules">📖 Правила игры</button><button id="gameMenuShop">🎨 Оформление и коллекция</button><button id="gameMenuSettings">⚙️ Настройки</button><button id="gameMenuClose" class="btn-secondary">↩ Вернуться к игре</button></div></div>';
       $("gameMenuRules").onclick=()=>window.showDurakRules();
       $("gameMenuShop").onclick=()=>{if(game==="durak")window.openDurakShop();else window.openGameCosmeticsShop(game);};
       $("gameMenuSettings").onclick=()=>window.showDurakSettings();
