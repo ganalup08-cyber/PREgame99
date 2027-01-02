@@ -12,18 +12,47 @@
   <script src="/telegram-web-app.js?v=20270102-7"></script>
   <script>
     (function () {
-      try {
-        var webApp = window.Telegram && window.Telegram.WebApp;
-        if (webApp) {
-          webApp.ready();
-          webApp.expand();
-          window.__pregameTelegramReadyAt = Date.now();
-        } else {
-          window.__pregameTelegramSdkMissing = true;
-        }
-      } catch (error) {
-        window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
+      var startedAt = Date.now();
+      var attempts = 0;
+      function telegramBridgeAvailable() {
+        return !!(
+          (window.TelegramWebviewProxy && typeof window.TelegramWebviewProxy.postEvent === "function") ||
+          (window.external && typeof window.external.notify === "function") ||
+          (window.parent !== window)
+        );
       }
+      function signalReady() {
+        attempts++;
+        try {
+          var webApp = window.Telegram && window.Telegram.WebApp;
+          if (!webApp) {
+            window.__pregameTelegramSdkMissing = true;
+            return;
+          }
+          // На Android bridge может появиться позже загрузки HTML. До его появления
+          // SDK молча теряет web_app_ready, поэтому повторяем отправку после появления bridge.
+          if (telegramBridgeAvailable()) {
+            webApp.ready();
+            webApp.expand();
+            window.__pregameTelegramReadyAt = Date.now();
+            window.__pregameTelegramReadyAttempts = attempts;
+            if (window.__pregameTelegramReadyTimer) {
+              clearInterval(window.__pregameTelegramReadyTimer);
+              window.__pregameTelegramReadyTimer = null;
+            }
+          } else if (Date.now() - startedAt > 15000) {
+            window.__pregameTelegramReadyError = "Telegram WebView bridge не появился за 15 секунд";
+            if (window.__pregameTelegramReadyTimer) {
+              clearInterval(window.__pregameTelegramReadyTimer);
+              window.__pregameTelegramReadyTimer = null;
+            }
+          }
+        } catch (error) {
+          window.__pregameTelegramReadyError = String(error && (error.stack || error.message) || error);
+        }
+      }
+      signalReady();
+      window.__pregameTelegramReadyTimer = setInterval(signalReady, 100);
     })();
   </script>
   <script>
