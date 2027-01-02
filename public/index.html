@@ -388,6 +388,13 @@
 #cardTableScreen.durak-live .pc-corner{font-size:15px}.pc-corner i{font-size:14px}
 #cardTableScreen.durak-live .pc-suit{font-size:30px}
 #cardTableScreen.durak-live #cardActionBtns{display:flex;gap:8px;min-height:42px;padding:2px 4px}
+#cardTableScreen.durak-live #cardActionBtns{order:0;justify-content:center;align-items:center;margin:2px auto 0;width:100%;max-width:360px;min-height:40px}
+#cardTableScreen.durak-live #myHandCards{order:1}
+#cardTableScreen.durak-live #cardActionBtns:empty{display:none}
+#cardTableScreen.durak-live #cardActionBtns button{flex:1;max-width:175px;font-weight:800;letter-spacing:.2px;box-shadow:0 3px 10px #001b1266;border:1px solid #f3d78a66}
+#cardTableScreen.durak-live #cardActionBtns .btn-danger{background:linear-gradient(135deg,#a83b35,#76251f);color:#fff}
+#cardTableScreen.durak-live #cardActionBtns .btn-primary{background:linear-gradient(135deg,#c49a45,#8b6428);color:#fffdf2}
+
 #cardTableScreen.durak-live #cardActionBtns button{min-height:38px;padding:8px 12px;border-radius:10px;font-size:12px}
 #cardTableScreen.durak-live #durakStickerBar{margin:3px 0 0}
 #cardTableScreen.durak-live #durakStickerBar button{width:32px;height:28px;font-size:17px}
@@ -553,7 +560,7 @@
       <div class="table-topbar"><b id="cardRoomTitle">🃏 Стол</b><span id="cardPotBadge" class="pot-pill">Банк: 0</span><button id="btnDurakMenu" class="btn-mini">☰ Меню</button><button id="btnCardSurrender" class="btn-mini">🏳️ Сдаться</button></div>
       <div class="opp-zone"><div id="durakSeats" class="hidden"></div><div id="classicOpponent"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="oppName">Соперник</b><span id="oppInfo">Карт: 6</span></div><div id="oppHandCards" class="cards-row"></div></div></div>
       <div class="table-center"><div id="durakStickerToast" class="hidden"></div><div class="deck-display"><div id="durakBitoPile" class="durak-bito-pile"><span>Бито · 0</span></div><div class="deck-stack"><div class="playing-card back deck-under"></div><div class="playing-card back deck-top">★</div><span id="deckCountBadge">Колода: 0</span></div><div id="trumpCardVisual" class="trump-card-slot"></div></div><div style="font-size:12px;color:#a7f3d0;margin:4px 0 6px;"><span id="trumpBadge"></span></div><div id="tableBoardCards" class="cards-row" style="justify-content:center;"></div><div id="cardStatusLog" style="font-size:13px;font-weight:700;margin-top:8px;"></div></div>
-      <div class="my-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span></div><div id="myHandCards" class="cards-row"></div><div id="cardActionBtns" class="card-controls"></div><div id="durakStickerBar" class="hidden"><button onclick="sendDurakSticker('😂')">😂</button><button onclick="sendDurakSticker('🔥')">🔥</button><button onclick="sendDurakSticker('😎')">😎</button><button onclick="sendDurakSticker('👏')">👏</button><button onclick="sendDurakSticker('😭')">😭</button><button onclick="sendDurakSticker('🤡')">🤡</button></div></div>
+      <div class="my-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span></div><div id="cardActionBtns" class="card-controls"></div><div id="myHandCards" class="cards-row"></div><div id="durakStickerBar" class="hidden"><button onclick="sendDurakSticker('😂')">😂</button><button onclick="sendDurakSticker('🔥')">🔥</button><button onclick="sendDurakSticker('😎')">😎</button><button onclick="sendDurakSticker('👏')">👏</button><button onclick="sendDurakSticker('😭')">😭</button><button onclick="sendDurakSticker('🤡')">🤡</button></div></div>
     </div>
 
     <div id="durakMenuModal" class="modal-overlay hidden"><div class="modal-card"><h2 id="durakMenuTitle">Меню игры</h2><button onclick="showDurakRules()">📖 Правила</button><button onclick="openDurakShop()">⭐ Магазин</button><button onclick="showDurakSettings()">⚙️ Настройки</button></div></div><div id="durakShopModal" class="modal-overlay hidden"><div class="modal-card durak-shop-shell">
@@ -1136,41 +1143,51 @@
     $("durakTabCards").onclick=()=>durakSelectShopTab("cards");$("durakTabStickers").onclick=()=>durakSelectShopTab("stickers");$("btnCloseDurakShop").onclick=()=>$("durakShopModal").classList.add("hidden");
     window.durakShopAction=async(id,action)=>{try{let x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)throw new Error(x.error);if(action==="buy"){x=await api("/api/durak/shop",{action:"equip",cosmeticId:id});if(x.error)throw new Error(x.error);action="equip";}if(action==="equip"){if(["classic","royal","neon","ruby","baroque"].includes(id))STATE.durakStyle=id;else STATE.durakStickerPack=id;}if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});if(DURAK_SHOP_DATA.error)throw new Error(DURAK_SHOP_DATA.error);STATE.durakStyle=DURAK_SHOP_DATA.settings?.card_style||"classic";STATE.durakStickerPack=DURAK_SHOP_DATA.settings?.sticker_pack||"emoji";durakRenderShop();}catch(e){alert("Не удалось выполнить действие: "+e.message);}};
     window.sendDurakSticker = async (sticker) => { const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"sticker",sticker}); if(res.error)return alert(res.error); renderCardState(res.room,res.state,res.myId); };
-    // Durak drag-and-drop: release a card over the table to play it.
+    // Durak drag-and-drop: keep cleanup on window so periodic hand re-renders cannot strand the ghost.
     (() => {
       const hand = $("myHandCards");
       if (!hand || hand.dataset.dragBound === "1") return;
       hand.dataset.dragBound = "1";
       let drag = null, suppressClickUntil = 0;
-      const dropRect = () => $("tableBoardCards")?.getBoundingClientRect();
+      const dropRect = () => $("cardTableScreen")?.querySelector(".table-center")?.getBoundingClientRect();
+      const cleanup = () => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        d.card?.classList.remove("durak-drag-source");
+        d.ghost?.remove();
+        try { if (hand.hasPointerCapture(d.pointerId)) hand.releasePointerCapture(d.pointerId); } catch (_) {}
+      };
       hand.addEventListener("pointerdown", (e) => {
-        if (!$("cardTableScreen").classList.contains("durak-live")) return;
+        if (!$("cardTableScreen").classList.contains("durak-live") || drag) return;
         const card = e.target.closest(".playing-card.playable");
         if (!card || !hand.contains(card) || e.button > 0) return;
         e.preventDefault();
-        const rect = card.getBoundingClientRect();
-        const ghost = card.cloneNode(true);
-        Object.assign(ghost.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",margin:"0",zIndex:"9999",pointerEvents:"none",transform:"rotate(0deg) scale(1.06)",transition:"none",opacity:"0.98"});
+        const rect = card.getBoundingClientRect(), ghost = card.cloneNode(true);
+        Object.assign(ghost.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",margin:"0",zIndex:"99999",pointerEvents:"none",transform:"rotate(0deg) scale(1.06)",transition:"none",opacity:"0.98"});
         ghost.classList.add("durak-drag-card"); document.body.appendChild(ghost); card.classList.add("durak-drag-source");
         drag={pointerId:e.pointerId,card,ghost,index:[...hand.querySelectorAll(".playing-card")].indexOf(card),startX:e.clientX,startY:e.clientY,moved:false};
-        try{card.setPointerCapture(e.pointerId);}catch(_){}
+        try { hand.setPointerCapture(e.pointerId); } catch (_) {}
       },{passive:false});
-      hand.addEventListener("pointermove",(e)=>{
+      window.addEventListener("pointermove",(e)=>{
         if(!drag||e.pointerId!==drag.pointerId)return;
         if(Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>7)drag.moved=true;
-        drag.ghost.style.left=(e.clientX-drag.ghost.offsetWidth/2)+"px"; drag.ghost.style.top=(e.clientY-drag.ghost.offsetHeight/2)+"px";
-        const z=dropRect(), over=z&&e.clientX>=z.left-24&&e.clientX<=z.right+24&&e.clientY>=z.top-45&&e.clientY<=z.bottom+45;
-        drag.ghost.style.filter=over?"drop-shadow(0 0 14px #ffe08a)":"drop-shadow(0 8px 14px #0009)"; drag.ghost.style.scale=over?"1.08":"1";
+        drag.ghost.style.left=(e.clientX-drag.ghost.offsetWidth/2)+"px";
+        drag.ghost.style.top=(e.clientY-drag.ghost.offsetHeight/2)+"px";
+        const z=dropRect(), over=z&&e.clientX>=z.left-32&&e.clientX<=z.right+32&&e.clientY>=z.top-32&&e.clientY<=z.bottom+32;
+        drag.ghost.style.filter=over?"drop-shadow(0 0 14px #ffe08a)":"drop-shadow(0 8px 14px #0009)";
+        drag.ghost.style.scale=over?"1.08":"1";
       },{passive:false});
-      const finish=async(e)=>{
+      window.addEventListener("pointerup",async(e)=>{
         if(!drag||e.pointerId!==drag.pointerId)return;
-        const d=drag;drag=null;const z=dropRect(),x=e.clientX,y=e.clientY;
-        const dropped=!!(z&&x>=z.left-24&&x<=z.right+24&&y>=z.top-45&&y<=z.bottom+45);
-        d.card.classList.remove("durak-drag-source");d.ghost.remove();
-        if(d.moved){suppressClickUntil=Date.now()+450;if(dropped)await window.sendCardMove("play",d.index);}
-      };
-      hand.addEventListener("pointerup",finish,{passive:true});
-      hand.addEventListener("pointercancel",(e)=>{if(!drag||e.pointerId!==drag.pointerId)return;drag.card.classList.remove("durak-drag-source");drag.ghost.remove();drag=null;},{passive:true});
+        const d=drag,z=dropRect(),x=e.clientX,y=e.clientY;
+        const dropped=!!(z&&x>=z.left-32&&x<=z.right+32&&y>=z.top-32&&y<=z.bottom+32);
+        cleanup();
+        if(d.moved){suppressClickUntil=Date.now()+500;if(dropped)await window.sendCardMove("play",d.index);}
+      },{passive:true});
+      const cancel=(e)=>{if(drag&&e.pointerId===drag.pointerId)cleanup();};
+      window.addEventListener("pointercancel",cancel,{passive:true});
+      hand.addEventListener("lostpointercapture",cancel,{passive:true});
+      window.addEventListener("blur",cleanup);
       hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
     })();
     window.sendCardMove = async (move, cardIndex = null) => {
