@@ -266,6 +266,8 @@
     #cardTableScreen .playing-card.style-ruby:after{content:"❖";position:absolute;font-size:23px;color:#9f274b;opacity:.2}
     #cardTableScreen .playing-card.style-baroque{background:radial-gradient(circle at 50% 50%,#fff9e8,#e9d7ad);border:3px double #95652d;color:#54351d;box-shadow:inset 0 0 0 3px #fff9e8,0 4px 12px #0006}
     #cardTableScreen .playing-card.style-baroque:after{content:"❦";position:absolute;font-size:24px;color:#8c5b28;opacity:.28}
+    #cardTableScreen .playing-card.style-mogayushaya{background:radial-gradient(ellipse at 50% 45%,#fff7e8,#d7b7e8 58%,#7041a1);border:3px double #6d3b91;color:#43205f;box-shadow:inset 0 0 0 3px #fff8,0 4px 12px #0006}
+    #cardTableScreen .playing-card.back.style-mogayushaya{background:repeating-conic-gradient(from 12deg,#572c83 0 12deg,#a77bd0 12deg 24deg,#25143f 24deg 36deg);color:#ffe9a8;border-color:#e7c8ff}
     #cardTableScreen .playing-card.style-royal .pc-corner,#cardTableScreen .playing-card.style-baroque .pc-corner{text-shadow:0 1px #fff}
     .durak-shop-shell{max-height:82vh;overflow:auto}
     .durak-shop-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -889,7 +891,7 @@
       if (room.game_type === "durak") {
         $("trumpBadge").textContent = st.trump ? `Козырь: ${RANK_MAP[st.trump.r]}${st.trump.s}` : "";
         $("deckCountBadge").textContent = `Колода: ${st.deckCount}`;
-        document.querySelectorAll("#cardTableScreen .deck-stack .playing-card").forEach(c=>{c.classList.remove("style-classic","style-royal","style-neon","style-ruby","style-baroque");c.classList.add("style-"+(STATE.durakStyle||"classic"));});
+        document.querySelectorAll("#cardTableScreen .deck-stack .playing-card").forEach(c=>{c.classList.remove("style-classic","style-royal","style-neon","style-ruby","style-baroque","style-mogayushaya");c.classList.add("style-"+(STATE.durakStyle||"classic"));});
         $("trumpCardVisual").innerHTML = st.trump ? renderCardHtml(st.trump) : "";
         $("trumpCardVisual").classList.toggle("hidden", !st.trump); $("durakStickerBar").classList.remove("hidden");
         $("tableBoardCards").innerHTML = (st.table || []).map((p) => `<div class="durak-pair">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense).replace('class="playing-card','class="playing-card defense-card') : ""}</div>`).join("");
