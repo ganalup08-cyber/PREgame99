@@ -109,10 +109,13 @@
       }
     }
     function requestBatch(values, target) {
+      var controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, 15000);
       return fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        signal: controller.signal,
         body: JSON.stringify({ target: target, texts: values })
       }).then(function (response) {
         if (!response.ok) throw new Error("API HTTP " + response.status);
@@ -126,7 +129,10 @@
           if (typeof translated === "string" && translated.trim()) putCache(target, value, translated);
         });
         return data;
-      });
+      }).catch(function (error) {
+        if (error && error.name === "AbortError") throw new Error("Сервер перевода не ответил за 15 секунд");
+        throw error;
+      }).finally(function () { clearTimeout(timeout); });
     }
     function translatePage() {
       if (busy || !document.body) return;
