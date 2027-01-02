@@ -538,6 +538,45 @@
     #raceMenuModal[data-race-mode="drift"] h2{color:#7dd3fc}
     #raceMenuModal[data-race-mode="traffic"] h2{color:#fdba74}
 
+/* Dedicated game hubs: same navigation structure as Durak, individual visual identity. */
+#otherGameHubScreen{--ogh-accent:#94a3b8;--ogh-bg:#101827;--ogh-panel:#172235;--ogh-text:#eef4ff;min-height:calc(100dvh - 78px);padding:14px 14px 24px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--ogh-accent) 27%,transparent),transparent 48%),linear-gradient(160deg,var(--ogh-bg),#070b13 90%);color:var(--ogh-text)}
+#otherGameHubScreen[data-game="21"]{--ogh-accent:#f5c451;--ogh-bg:#28200d;--ogh-panel:#34290e;--ogh-text:#fff4d1}
+#otherGameHubScreen[data-game="poker"]{--ogh-accent:#50d6a0;--ogh-bg:#082b22;--ogh-panel:#103b2e;--ogh-text:#e2fff2}
+#otherGameHubScreen[data-game="tictactoe"]{--ogh-accent:#7da8ff;--ogh-bg:#101d3c;--ogh-panel:#172b50;--ogh-text:#eaf1ff}
+#otherGameHubScreen[data-game="battleship"]{--ogh-accent:#58d7ef;--ogh-bg:#082b3b;--ogh-panel:#10394b;--ogh-text:#e1faff}
+#otherGameHubScreen[data-game="reaction"]{--ogh-accent:#d39aff;--ogh-bg:#241039;--ogh-panel:#35164c;--ogh-text:#faedff}
+.other-game-head{display:flex;align-items:center;gap:12px;padding:5px 2px 20px}
+.other-game-back{width:42px;height:42px;border:1px solid color-mix(in srgb,var(--ogh-accent) 55%,transparent);border-radius:50%;background:var(--ogh-panel);color:var(--ogh-text);font-size:32px;line-height:1}
+.other-game-head small,.other-game-current-style small{display:block;color:var(--ogh-accent);font-size:9px;letter-spacing:2px;font-weight:900}
+.other-game-head h1{margin:1px 0 0;font-size:25px;color:var(--ogh-text)}
+.other-game-mark{margin-left:auto;color:var(--ogh-accent);font-size:38px;text-shadow:0 3px 16px color-mix(in srgb,var(--ogh-accent) 55%,transparent)}
+.other-game-hero{position:relative;overflow:hidden;text-align:center;padding:18px 14px 14px;margin-bottom:13px;border:1px solid color-mix(in srgb,var(--ogh-accent) 58%,transparent);border-radius:19px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--ogh-accent) 28%,transparent),transparent 68%),linear-gradient(145deg,var(--ogh-panel),var(--ogh-bg));box-shadow:0 12px 30px #0005}
+.other-game-hero-icon{font-size:39px;line-height:1.2;text-shadow:0 0 20px var(--ogh-accent)}
+.other-game-kicker{margin-top:7px;font-size:9px;letter-spacing:3px;font-weight:900;color:var(--ogh-accent)}
+.other-game-hero h2{font-size:22px;margin:5px 0;color:var(--ogh-text)}
+.other-game-hero p{font-size:11px;line-height:1.45;color:color-mix(in srgb,var(--ogh-text) 78%,transparent);margin:0 auto;max-width:290px}
+.other-game-art{height:74px;margin:12px auto 0;display:flex;align-items:center;justify-content:center;gap:7px}
+.other-game-art .art-card{width:43px;height:58px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ogh-accent) 75%,white);border-radius:8px;background:linear-gradient(145deg,#fff,#dce5ef);color:#172033;font-size:23px;font-weight:900;box-shadow:0 5px 12px #0006;transform:rotate(-7deg)}
+.other-game-art .art-card:nth-child(2){transform:translateY(-7px) rotate(2deg)}
+.other-game-art .art-card:nth-child(3){transform:rotate(8deg)}
+.other-game-art .art-board{width:116px;height:62px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border:1px solid var(--ogh-accent);border-radius:9px;background:#071426}
+.other-game-art .art-board i{display:grid;place-items:center;background:color-mix(in srgb,var(--ogh-accent) 15%,#101827);font-style:normal;font-size:19px;color:var(--ogh-accent)}
+.other-game-art .art-radar{width:72px;height:72px;border:1px solid var(--ogh-accent);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 10px,color-mix(in srgb,var(--ogh-accent) 40%,transparent) 11px 12px),linear-gradient(135deg,transparent 49%,var(--ogh-accent) 50%,transparent 52%);box-shadow:0 0 20px color-mix(in srgb,var(--ogh-accent) 30%,transparent)}
+.other-game-art .art-bolt{font-size:48px;color:var(--ogh-accent);filter:drop-shadow(0 0 13px var(--ogh-accent))}
+.other-game-home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.other-game-play-main{grid-column:1/-1;min-height:96px;display:grid;grid-template-columns:54px 1fr;grid-template-rows:1fr 1fr;align-items:center;text-align:left;padding:13px 18px;border:1px solid color-mix(in srgb,var(--ogh-accent) 80%,white);border-radius:17px;background:linear-gradient(130deg,var(--ogh-accent),color-mix(in srgb,var(--ogh-accent) 28%,var(--ogh-panel)));color:#101522;box-shadow:0 7px 18px #0005}
+.other-game-play-main>span{grid-row:1/3;font-size:32px}.other-game-play-main b{font-size:20px;align-self:end}.other-game-play-main small{font-size:11px;opacity:.8;align-self:start}
+.other-game-action-card{height:74px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid color-mix(in srgb,var(--ogh-accent) 50%,transparent);border-radius:15px;background:var(--ogh-panel);color:var(--ogh-text);font-size:14px;font-weight:800}
+.other-game-action-card span{font-size:23px;color:var(--ogh-accent)}
+.other-game-collection-card{width:100%;display:flex;align-items:center;gap:13px;margin-top:12px;padding:13px;border:1px solid color-mix(in srgb,var(--ogh-accent) 50%,transparent);border-radius:15px;background:var(--ogh-panel);color:var(--ogh-text);text-align:left}
+.other-game-collection-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--ogh-accent) 20%,var(--ogh-bg));font-size:25px}
+.other-game-collection-card b,.other-game-collection-card small{display:block}.other-game-collection-card small{margin-top:3px;color:color-mix(in srgb,var(--ogh-text) 68%,transparent);font-size:11px}.other-game-chevron{margin-left:auto;font-size:26px;color:var(--ogh-accent)}
+.other-game-current-style{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:13px;border-radius:15px;background:color-mix(in srgb,var(--ogh-bg) 76%,transparent);border:1px solid color-mix(in srgb,var(--ogh-accent) 32%,transparent)}
+.other-game-current-style>div:first-child b{display:block;margin-top:5px;font-size:12px;color:var(--ogh-text)}
+.other-game-style-preview{display:flex;align-items:center;gap:4px}.other-game-style-preview span{width:27px;height:37px;display:grid;place-items:center;border:1px solid var(--ogh-accent);border-radius:6px;background:var(--ogh-panel);color:var(--ogh-accent);font-size:17px;font-weight:900}
+#otherGameHubScreen button:active{transform:scale(.97)}
+@media(max-width:360px){.other-game-hero{padding:15px 10px}.other-game-hero h2{font-size:20px}}
+
 /* Standalone start menus for non-Durak card modes. Durak and racing styles stay untouched. */
 #otherGameStartModal .modal-card{background:linear-gradient(155deg,#111827,#080d18);border:1px solid var(--start-accent,#64748b);box-shadow:0 22px 65px #000b,0 0 28px color-mix(in srgb,var(--start-accent,#64748b) 20%,transparent)}
 #otherGameStartModal .og-kicker{font-size:10px;letter-spacing:3px;font-weight:900;color:var(--start-accent,#cbd5e1)}
@@ -616,6 +655,17 @@
           </div>
         </div>
 
+        <div id="otherGameHubScreen" class="hidden other-game-home" data-game="">
+          <header class="other-game-head"><button id="btnBackFromOtherGame" class="other-game-back" aria-label="Назад">‹</button><div><small id="otherGameBrand">PRE×GAME</small><h1 id="otherGameHubTitle">Игра</h1></div><span id="otherGameHubMark" class="other-game-mark">✦</span></header>
+          <section class="other-game-hero"><div class="other-game-hero-icon" id="otherGameHubIcon">🎮</div><div class="other-game-kicker" id="otherGameHubKicker"></div><h2 id="otherGameHubSubtitle"></h2><p id="otherGameHubDescription"></p><div class="other-game-art" id="otherGameHubArt"></div></section>
+          <div class="other-game-home-actions">
+            <button id="btnOtherGameQuick" class="other-game-play-main"><span>▶</span><b>Играть</b><small>Быстрый вход в игру</small></button>
+            <button id="btnOtherGameCreateLobby" class="other-game-action-card"><span>＋</span><b>Создать</b></button>
+            <button id="btnOtherGameFindLobby" class="other-game-action-card"><span>⌕</span><b>Найти</b></button>
+          </div>
+          <button id="btnOtherGameCollection" class="other-game-collection-card"><span class="other-game-collection-icon" id="otherGameCollectionIcon">🎨</span><span><b>Коллекция</b><small id="otherGameCollectionText">Оформление и предметы игры</small></span><span class="other-game-chevron">›</span></button>
+          <section class="other-game-current-style"><div><small>ТВОЙ СТИЛЬ</small><b id="otherGameStyleLabel">Выбери оформление</b></div><div class="other-game-style-preview" id="otherGameStylePreview"></div></section>
+        </div>
         <div id="durakHubScreen" class="hidden durak-home">
           <header class="durak-home-head"><button id="btnBackFromDurak" class="durak-back-icon" aria-label="Назад">‹</button><div><small>PRE×GAME</small><h1>Дурак</h1></div><span class="durak-home-mark">♠</span></header>
           <div class="durak-home-actions">
@@ -876,12 +926,13 @@
         const g = tile.dataset.openGame;
         if (g === "race") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.remove("hidden"); }
         else if (g === "durak") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.add("hidden"); $("durakHubScreen").classList.remove("hidden"); loadDurakHub(); }
-        else if (["21","poker","tictactoe","battleship","reaction"].includes(g)) openOtherGameStartMenu(g);
+        else if (["21","poker","tictactoe","battleship","reaction"].includes(g)) openOtherGameHub(g);
         else openLobbyModal(g);
       };
     });
     $("btnBackToHub").onclick = () => { $("raceHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
     $("btnBackFromDurak").onclick = () => { $("durakHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
+    $("btnBackFromOtherGame").onclick = () => { $("otherGameHubScreen").classList.add("hidden"); $("hubScreen").classList.remove("hidden"); };
     window.openDurakLobby = (mode) => {
       STATE.lobbyGame="durak";STATE.lobbyCur="free";STATE.lobbyBet=25;
       document.querySelectorAll("[data-cur]").forEach(b=>b.classList.toggle("active",b.dataset.cur==="free"));
@@ -964,24 +1015,43 @@
       refreshOpenRooms();
     }
     const OTHER_GAME_MENU = {
-      "21": {icon:"🂡",kicker:"BLACKJACK CLUB",title:"Очко 21",desc:"Рассчитай риск, набери сильную руку и опереди соперника.",accent:"#d6a84b",rules:"Цель — набрать сумму ближе к 21, чем соперник, не превысив 21. Решение о доборе карт принимай с учётом уже набранных очков."},
-      poker: {icon:"♠️",kicker:"POKER ROOM · HOLD’EM",title:"Покер Холдем",desc:"Собери лучшую комбинацию и забери банк.",accent:"#34d399",rules:"Каждому игроку выдаются две закрытые карты. Используй их вместе с общими картами, чтобы собрать лучшую пятикарточную комбинацию."},
-      tictactoe: {icon:"✕",kicker:"TACTICAL ARENA",title:"Крестики-нолики",desc:"Продумай каждый ход и собери три символа в линию.",accent:"#818cf8",rules:"Игроки по очереди ставят свой символ на свободную клетку. Побеждает тот, кто первым соберёт три символа по горизонтали, вертикали или диагонали."},
-      battleship: {icon:"⚓",kicker:"NAVAL COMMAND",title:"Морской бой",desc:"Найди флот соперника и потопи все корабли.",accent:"#38bdf8",rules:"По очереди выбирайте клетки поля соперника. Побеждает игрок, который первым обнаружит и потопит весь флот противника."},
-      reaction: {icon:"⚡",kicker:"REFLEX LAB",title:"Кто быстрее",desc:"Дождись сигнала и нажми раньше соперника.",accent:"#c084fc",rules:"Дождись появления сигнала и нажми только после него. Преждевременное нажатие не даёт преимущества."}
+      "21": {icon:"🂡",mark:"♠",kicker:"BLACKJACK CLUB",title:"Очко 21",subtitle:"BLACKJACK TABLE",desc:"Рассчитай риск, набери сильную руку и опереди соперника.",collectionIcon:"🂡",collectionText:"Колоды, рубашки и оформление стола",styleLabel:"Карточный клуб",art:'<span class="art-card">A</span><span class="art-card">K</span><span class="art-card">21</span>',preview:'<span>A</span><span>♥</span><span>21</span>'},
+      poker: {icon:"♠️",mark:"♣",kicker:"POKER ROOM · HOLD’EM",title:"Покер Холдем",subtitle:"PRIVATE POKER ROOM",desc:"Собери лучшую комбинацию и забери банк.",collectionIcon:"♠️",collectionText:"Карты, фишки и оформление покерного стола",styleLabel:"VIP Poker Room",art:'<span class="art-card">A♠</span><span class="art-card">K♥</span><span class="art-card">♣</span>',preview:'<span>♠</span><span>♦</span><span>♣</span>'},
+      tictactoe: {icon:"✕",mark:"✕",kicker:"TACTICAL ARENA",title:"Крестики-нолики",subtitle:"3 × 3 BATTLE GRID",desc:"Продумай каждый ход и собери три символа в линию.",collectionIcon:"✕",collectionText:"Символы, игровые поля и эффекты победы",styleLabel:"Тактическая сетка",art:'<div class="art-board"><i>✕</i><i>○</i><i></i><i></i><i>✕</i><i></i><i>○</i><i></i><i>✕</i></div>',preview:'<span>✕</span><span>○</span><span>✕</span>'},
+      battleship: {icon:"⚓",mark:"⚓",kicker:"NAVAL COMMAND",title:"Морской бой",subtitle:"FLEET COMMAND",desc:"Найди флот соперника и потопи все корабли.",collectionIcon:"🚢",collectionText:"Флоты, карты моря и боевые эффекты",styleLabel:"Морская операция",art:'<div class="art-radar"></div><span style="font-size:29px">🚢</span><span style="font-size:23px">⚓</span>',preview:'<span>🚢</span><span>⚓</span><span>🌊</span>'},
+      reaction: {icon:"⚡",mark:"ϟ",kicker:"REFLEX LAB",title:"Кто быстрее",subtitle:"REACTION TEST",desc:"Дождись сигнала и нажми раньше соперника.",collectionIcon:"⚡",collectionText:"Эффекты, сигналы и оформление арены",styleLabel:"Неоновая арена",art:'<span class="art-bolt">⚡</span>',preview:'<span>⚡</span><span>ϟ</span><span>✦</span>'}
     };
-    function openOtherGameStartMenu(game) {
+    function openOtherGameHub(game) {
       const cfg=OTHER_GAME_MENU[game]; if(!cfg)return;
-      const modal=$("otherGameStartModal"); modal.dataset.game=game;
-      modal.querySelector(".modal-card").style.setProperty("--start-accent",cfg.accent);
-      $("otherGameStartIcon").textContent=cfg.icon;
-      $("otherGameStartKicker").textContent=cfg.kicker;
-      $("otherGameStartTitle").textContent=cfg.title;
-      $("otherGameStartDescription").textContent=cfg.desc;
-      $("otherGameStartRules").textContent=cfg.rules;
-      $("otherGameStartRules").hidden=true;
-      modal.classList.remove("hidden");
+      $("hubScreen").classList.add("hidden");
+      $("raceHubScreen").classList.add("hidden");
+      $("durakHubScreen").classList.add("hidden");
+      const screen=$("otherGameHubScreen");
+      screen.dataset.game=game;
+      $("otherGameHubTitle").textContent=cfg.title;
+      $("otherGameHubIcon").textContent=cfg.icon;
+      $("otherGameHubKicker").textContent=cfg.kicker;
+      $("otherGameHubSubtitle").textContent=cfg.subtitle;
+      $("otherGameHubDescription").textContent=cfg.desc;
+      $("otherGameHubMark").textContent=cfg.mark;
+      $("otherGameCollectionIcon").textContent=cfg.collectionIcon;
+      $("otherGameCollectionText").textContent=cfg.collectionText;
+      $("otherGameStyleLabel").textContent=cfg.styleLabel;
+      $("otherGameHubArt").innerHTML=cfg.art;
+      $("otherGameStylePreview").innerHTML=cfg.preview;
+      screen.classList.remove("hidden");
     }
+    function enterOtherGameLobby(find) {
+      const game=$("otherGameHubScreen").dataset.game;
+      if(!OTHER_GAME_MENU[game])return;
+      openLobbyModal(game);
+      if(find)setTimeout(()=>$("openRoomsList").scrollIntoView({behavior:"smooth",block:"center"}),160);
+      else setTimeout(()=>$("btnCreateRoom").scrollIntoView({behavior:"smooth",block:"center"}),160);
+    }
+    $("btnOtherGameQuick").onclick=()=>enterOtherGameLobby(false);
+    $("btnOtherGameCreateLobby").onclick=()=>enterOtherGameLobby(false);
+    $("btnOtherGameFindLobby").onclick=()=>enterOtherGameLobby(true);
+    $("btnOtherGameCollection").onclick=()=>{const game=$("otherGameHubScreen").dataset.game;window.openGameCosmeticsShop(game);};
     function enterOtherGameLobby(find) {
       const game=$("otherGameStartModal").dataset.game;
       if(!OTHER_GAME_MENU[game])return;
