@@ -2267,6 +2267,230 @@
     });
   
     (function(){const D={ru:{choose:'🎮 Выбери игру',race:'Ночной Дрифт',raceDesc:'Царь горы, Толкучки, Небоскрёб и онлайн-гонки',durak:'Дурак',durakDesc:'Подкидной 36 карт • Бесплатно или на Stars ⭐',bj:'21 (Очко)',bjDesc:'Набери 21 без перебора • Ставки в 🪙 и ⭐',poker:'Покер Холдем',pokerDesc:'Дуэль 1 на 1 • Флоп, Тёрн, Ривер на Stars ⭐',ttt:'Крестики-нолики',tttDesc:'Дуэль 3×3 с другом • Бесплатно или ⭐',ships:'Морской бой',shipsDesc:'Флот 5×5 • Кто первым потопит соперника',reaction:'Кто быстрее',reactionDesc:'Реакция на 0.01 сек • Спор на ⭐',garage:'🏎 Гараж',invite:'Пригласить',language:'🌐 Язык / Language'},en:{choose:'🎮 Choose a game',race:'Night Drift',raceDesc:'King of the Hill, Sumo, Skyscraper and online races',durak:'Durak',durakDesc:'36-card throw-in • Free or for Stars ⭐',bj:'21 (Blackjack)',bjDesc:'Reach 21 without busting • Bets in 🪙 and ⭐',poker:'Texas Hold’em',pokerDesc:'1v1 duel • Flop, Turn, River for Stars ⭐',ttt:'Tic-Tac-Toe',tttDesc:'3×3 duel with a friend • Free or ⭐',ships:'Battleship',shipsDesc:'5×5 fleet • Sink your opponent first',reaction:'Quick Reaction',reactionDesc:'0.01-second reaction • Play for ⭐',garage:'🏎 Garage',invite:'Invite',language:'🌐 Language'},tg:{choose:'🎮 Бозиро интихоб кун',race:'Дрифти шабона',raceDesc:'Подшоҳи теппа, Сумо, Осмонбӯс ва мусобиқаҳои онлайн',durak:'Дурак',durakDesc:'36 корт • Ройгон ё бо Stars ⭐',bj:'21 (Блэкҷек)',bjDesc:'То 21 рас, бе гузаштан • Қимор бо 🪙 ва ⭐',poker:'Покери Холдем',pokerDesc:'Дуэли 1 ба 1 • Флоп, Тёрн, Ривер бо Stars ⭐',ttt:'Хатчаҳо ва доираҳо',tttDesc:'Дуэли 3×3 бо дӯст • Ройгон ё ⭐',ships:'Ҷанги баҳрӣ',shipsDesc:'Флоти 5×5 • Аввал рақибро ғарқ кун',reaction:'Кӣ тезтар',reactionDesc:'Вокуниш дар 0.01 сония • Барои ⭐',garage:'🏎 Гараж',invite:'Даъват кардан',language:'🌐 Забон'}};function apply(l){const d=D[l]||D.ru;const put=(q,v)=>{const e=document.querySelector(q);if(e)e.textContent=v};put('#hubScreen .section-head h2',d.choose);[[ '.tile-race',d.race,d.raceDesc ],[ '.tile-durak',d.durak,d.durakDesc ],[ '.tile-21',d.bj,d.bjDesc ],[ '.tile-poker',d.poker,d.pokerDesc ],[ '.tile-ttt',d.ttt,d.tttDesc ],[ '.tile-sea',d.ships,d.shipsDesc ],[ '.tile-react',d.reaction,d.reactionDesc ]].forEach(a=>{put(a[0]+' h3',a[1]);put(a[0]+' p',a[2])});put('#tabGarage .section-head h2',d.garage);put('#btnInviteFriend',d.invite);put('#languagePickerWrap label',d.language);document.documentElement.lang=l==='tg'?'tg':l;window.__pregameLanguage=l;}const p=document.getElementById('languagePicker');if(p){const saved=localStorage.getItem('pregame_language')||'ru';p.value=D[saved]?saved:'ru';apply(p.value);p.addEventListener('change',()=>{localStorage.setItem('pregame_language',p.value);apply(p.value)})}})();
+
+/* Global localization: translate every static and dynamically rendered interface node. */
+(function(){
+  const L={
+    en:{
+      'Загрузка...':'Loading...','Загрузка…':'Loading…','Загрузка':'Loading','Доступ к порталу':'Portal access',
+      'Подпишись на каналы, чтобы открыть все игры и забрать':'Subscribe to the channels to unlock all games and claim your reward',
+      'Проверить подписку':'Check subscription','Русский':'Russian','Английский':'English','Тоҷикӣ':'Tajik',
+      'Назад ко всем играм':'Back to all games','Назад':'Back','Закрыть':'Close','Меню':'Menu','Игры':'Games',
+      'Топ и Призы':'Leaderboard & Prizes','Игра':'Game','Играть':'Play','Быстрый вход в игру':'Quick play',
+      'Создать':'Create','Найти':'Find','Коллекция':'Collection','Оформление и предметы игры':'Game themes & items',
+      'ТВОЙ СТИЛЬ':'YOUR STYLE','Выбери оформление':'Choose a theme','Быстрый поиск соперников':'Quick opponent search',
+      'Карты и стикеры':'Cards & stickers','Гараж':'Garage','ПРИЗЫ НЕДЕЛИ':'WEEKLY PRIZES','место —':'Place —',
+      'Сундук в P.R.E Casino':'Chest in P.R.E Casino','Создать комнату':'Create room','Найти комнату':'Find room',
+      'Оформление':'Appearance','Правила':'Rules','Лобби':'Lobby','Количество игроков':'Number of players',
+      'игрока':'players','Гонка':'Race','Бесплатно':'Free','Монеты':'Coins',
+      'Или своя ставка (от 20 ⭐, без верхнего лимита)':'Or set your own bet (from 20 ⭐, no upper limit)',
+      'Например, 500':'For example, 500','Комиссия клуба — 1% от банка игры ⭐':'Club fee — 1% of the game pot ⭐',
+      'Открытые сервера:':'Open servers:','Поиск...':'Search...','Комната #':'Room #',
+      'Позвать друга в Telegram':'Invite a friend on Telegram','НАЧАТЬ МАТЧ':'START MATCH','Покинуть':'Leave',
+      'Пополнить Stars':'Top up Stars','Вывод подарками':'Withdraw as gifts',
+      'На игровой баланс поступает 90% пополнения. Оставшиеся 10% сохраняются в резерве клуба и не расходуются на выплаты.':'90% of your top-up is added to your game balance. The remaining 10% is kept in the club reserve and is not used for payouts.',
+      'Мгновенная отправка без холда. Баланс:':'Instant delivery, no hold. Balance:',
+      'Стол':'Table','Банк: 0':'Pot: 0','Сдаться':'Fold','Соперник':'Opponent','Карт: 6':'Cards: 6',
+      'Бито · 0':'Beaten · 0','Колода: 0':'Deck: 0','Очки: 0':'Score: 0','Твой баланс':'Your balance',
+      'ПРЕДПРОСМОТР':'PREVIEW','Выбери предмет':'Choose an item','Посмотри, как выглядит предмет, перед покупкой.':'Preview the item before buying.',
+      'Купить':'Buy','Загружаем коллекцию…':'Loading collection…','Меню игры':'Game menu','Магазин':'Shop',
+      'Настройки':'Settings','Кастомизация':'Customization','Выбери свой стиль игры':'Choose your game style',
+      'Баланс:':'Balance:','Дизайн карт':'Card design','Стикеры':'Stickers','Выбери дизайн':'Choose a design',
+      'Каждый вариант имеет собственный рисунок и оформление.':'Each option has its own artwork and design.',
+      'Паки открывают отдельные наборы быстрых реакций, доступных прямо за игровым столом.':'Packs unlock sets of quick reactions available right at the game table.',
+      'Набор стикеров':'Sticker pack','Нажми на глаз рядом с набором, чтобы посмотреть все реакции.':'Tap the eye next to a pack to preview all reactions.',
+      'Меню заезда':'Race menu','Продолжить':'Continue','Правила режима':'Mode rules','Выйти из игры':'Exit game',
+      'ОЧКИ:':'SCORE:','КОМБО:':'COMBO:','ТРАФИК':'TRAFFIC','НИТРО':'NITRO','ГАЗ':'GAS','ТОРМОЗ':'BRAKE','РУЧНИК':'HANDBRAKE',
+      'Финиш!':'Finished!','Очки:':'Score:','Дистанция:':'Distance:','Монеты:':'Coins:','Удвоить x2':'Double x2',
+      'Сервер вернул не JSON (HTTP':'Server returned non-JSON (HTTP','Ответ:':'Response:','пусто':'empty',
+      'Ошибка сервера HTTP':'Server error HTTP','Гость (открой в TG)':'Guest (open in Telegram)',
+      'Найти соперников':'Find opponents','Создать лобби':'Create lobby','Загружаем открытые комнаты…':'Loading open rooms…',
+      'Ошибка загрузки:':'Loading error:','предметов':'items','Классика':'Classic','Королевская':'Royal','Неон':'Neon','Рубин':'Ruby',
+      'Карты:':'Cards:','Стикеры:':'Stickers:','Вечеринка':'Party','Эмоции':'Emotes','Коллекция недоступна':'Collection unavailable',
+      'Не удалось загрузить коллекцию. Попробуй обновить страницу.':'Could not load the collection. Try refreshing the page.',
+      'Загрузка подарков...':'Loading gifts...','Ошибка':'Error','Подарок отправлен тебе в Telegram!':'Gift sent to your Telegram!',
+      'Онлайн-арены':'Online arenas','Очко 21':'Blackjack 21','Рассчитай риск, набери сильную руку и опереди соперника.':'Take a calculated risk, build a strong hand and beat your opponent.',
+      'Колоды, рубашки и оформление стола':'Decks, card backs and table themes','Карточный клуб':'Card club',
+      'Собери лучшую комбинацию и забери банк.':'Make the best hand and win the pot.',
+      'Карты, фишки и оформление покерного стола':'Cards, chips and poker table themes',
+      'Продумай каждый ход и собери три символа в линию.':'Plan every move and line up three symbols.',
+      'Символы, игровые поля и эффекты победы':'Symbols, boards and victory effects','Тактическая сетка':'Tactical grid',
+      'Найди флот соперника и потопи все корабли.':'Find your opponent’s fleet and sink every ship.',
+      'Флоты, карты моря и боевые эффекты':'Fleets, sea maps and battle effects','Морская операция':'Naval operation',
+      'Дождись сигнала и нажми раньше соперника.':'Wait for the signal and tap before your opponent.',
+      'Эффекты, сигналы и оформление арены':'Effects, signals and arena themes','Неоновая арена':'Neon arena',
+      'Минимальная ставка — 20 ⭐':'Minimum bet — 20 ⭐','Войти':'Join','Нет открытых комнат':'No open rooms',
+      'Минимальная ставка — 20. Введи целое число.':'Minimum bet is 20. Enter a whole number.',
+      'Создаём комнату...':'Creating room...','Сервер не подтвердил создание комнаты':'The server did not confirm room creation',
+      'Не удалось создать комнату. Проверь соединение и попробуй ещё раз.':'Could not create the room. Check your connection and try again.',
+      'Кратковременный обрыв сети не должен останавливать синхронизацию стола.':'A brief network interruption should not stop table synchronization.',
+      'карт':'cards','Защита':'Defense','Беру':'Take','Бито':'Beat','Блэкджек':'Blackjack','Ещё':'Hit','Хватит':'Stand',
+      'Ждём соперника...':'Waiting for opponent...','ПРЕФЛОП':'PRE-FLOP','ФЛОП':'FLOP','ТЁРН':'TURN','РИВЕР':'RIVER',
+      'ХОЛДЕМ ·':'HOLD’EM ·','РАЗДАЧА':'HAND','Банк:':'Pot:','фишек':'chips','Приз стола:':'Table prize:',
+      'Твои фишки':'Your chips','Ставка к ответу':'Amount to call','Комбинации':'Hands','Ничья':'Tie','Победитель:':'Winner:',
+      'Своя сумма:':'Custom amount:','Подтвердить ставку':'Confirm bet','Сбросить':'Fold','Чек':'Check',
+      'Ставка 5':'Bet 5','Ставка 20':'Bet 20','Сейчас ставка соперника':'Opponent’s turn to bet',
+      'Твой ход появится автоматически после его действия':'Your turn will appear automatically after their action',
+      'Открыть стикеры':'Open stickers','Твой ход':'Your turn','Ход соперника':'Opponent’s turn',
+      'Твой ход — выбери клетку':'Your turn — choose a square','Ждём ход соперника...':'Waiting for opponent’s move...',
+      'Флот 5×5':'5×5 Fleet','Флот готов':'Fleet ready','Расставь корабли':'Place your ships',
+      'Поле соперника — твои выстрелы':'Opponent’s board — your shots','Твой флот — попадания соперника':'Your fleet — opponent’s hits',
+      'Твой выстрел':'Your shot','Ход соперника...':'Opponent’s turn...',
+      'Расставить флот автоматически':'Arrange fleet automatically','Реакция':'Reaction','Жми на зелёный!':'Tap the green button!',
+      'ЖМИ!':'TAP!','ЖДИ...':'WAIT...','Я ГОТОВ':'I’M READY','Пит-стоп · Дрифт':'Pit stop · Drift',
+      'Городской заезд':'City race','Вернуться на трассу':'Return to track','Продолжить заезд':'Continue race',
+      'Техника дрифта':'Drifting technique','Правила заезда':'Race rules','Правила:':'Rules:',
+      'Управляй машиной кнопками руля, газом и ручником. Набирай очки за контролируемый занос и избегай столкновений.':'Steer with the direction buttons, throttle and handbrake. Earn points for controlled drifts and avoid collisions.',
+      'Управляй машиной, уворачивайся от трафика, используй нитро и набирай очки за дистанцию. В сетевой комнате побеждает игрок с лучшим результатом.':'Drive, avoid traffic, use nitro and earn points by covering distance. In online rooms, the player with the highest score wins.',
+      'Классический карточный стол: подкидывай карты, отбивайся и первым избавься от руки.':'Classic card table: throw in cards, defend yourself and get rid of your hand first.',
+      'Набери сумму ближе к 21, чем соперник, не перебрав.':'Get closer to 21 than your opponent without going over.',
+      'Собери сильнейшую комбинацию и забери банк.':'Make the strongest hand and take the pot.',
+      'Собери три своих символа в ряд раньше соперника.':'Line up three of your symbols before your opponent.',
+      'Найди и потопи весь флот соперника.':'Find and sink your opponent’s entire fleet.',
+      'Дождись сигнала и нажми быстрее остальных.':'Wait for the signal and tap faster than everyone else.',
+      'Карточная дуэль':'Card duel','Подкидывай · Отбивайся · Побеждай':'Throw in · Defend · Win',
+      'карт в начале':'cards at start','козырная масть':'trump suit','цель — не остаться с картами':'goal — get rid of all your cards',
+      'Стол 21':'Blackjack table','Рискни, но не переходи границу':'Take a risk, but don’t go over',
+      'Цель — набрать больше соперника, не превысив 21':'Goal: beat your opponent without exceeding 21',
+      'добор карт':'draw cards','предел':'limit','победа ближе всех':'closest to victory',
+      'Читай соперника. Собери комбинацию. Забери банк.':'Read your opponent. Make a hand. Win the pot.',
+      'карты на руках':'hole cards','общих карт':'community cards','лучшая комбинация':'best hand',
+      'Три символа в линию — и победа твоя.':'Three symbols in a row — victory is yours.',
+      'Морское сражение':'Naval battle','Разведка, точный выстрел и полный разгром флота.':'Scout, aim carefully and destroy the fleet.',
+      'Проверка реакции':'Reaction test','Не жми раньше сигнала. Будь быстрее всех.':'Don’t tap before the signal. Be the fastest.',
+      'Правила игры':'Game rules','Оформление и коллекция':'Themes & collection','Вернуться к игре':'Return to game',
+      'Покерные комбинации':'Poker hands','Комбинации от самой сильной к самой слабой. Используется лучшая пятёрка из твоих двух карт и пяти общих.':'Hands from strongest to weakest. Your best five-card hand is selected from your two hole cards and five community cards.',
+      'Роял-флеш':'Royal flush','одной масти.':'of the same suit.','Стрит-флеш':'Straight flush',
+      'Пять карт подряд одной масти.':'Five consecutive cards of the same suit.','Каре':'Four of a kind',
+      'Четыре карты одного достоинства.':'Four cards of the same rank.','Фулл-хаус':'Full house',
+      'Тройка одного достоинства и пара.':'Three of a kind plus a pair.','Флеш':'Flush',
+      'Пять карт одной масти, не подряд.':'Five cards of the same suit, not in sequence.','Стрит':'Straight',
+      'Пять карт подряд разных мастей.':'Five consecutive cards of different suits.','Тройка':'Three of a kind',
+      'Три карты одного достоинства.':'Three cards of the same rank.','Две пары':'Two pair','Две разные пары.':'Two different pairs.',
+      'Пара':'One pair','Две карты одного достоинства.':'Two cards of the same rank.','Старшая карта':'High card',
+      'Если комбинаций нет — решает старшая карта.':'If no hand is made, the highest card wins.',
+      'Подсказка: масти между собой не старше и не младше. При одинаковой комбинации сравниваются старшие карты (кикеры).':'Tip: suits have no ranking. If hands are equal, the highest kickers are compared.',
+      'Понятно':'Got it','Настройки стола':'Table settings','Анимации карт:':'Card animations:',
+      'Вкл / Выкл':'On / Off','Быстрые стикеры и оформление карт сохраняются в твоём профиле.':'Quick stickers and card themes are saved to your profile.',
+      'Моя коллекция':'My collection','Активные: карты —':'Equipped: cards —','стикеры —':'stickers —',
+      'Пока нет предметов. Открой магазин, чтобы собрать коллекцию.':'No items yet. Open the shop to build your collection.',
+      'Выбрано':'Selected','Применить':'Apply','Столы':'Tables','Карты':'Cards','Фишки':'Chips','Поля':'Boards',
+      'Символы':'Symbols','Эффекты':'Effects','Флоты':'Fleets','Море':'Sea','Арены':'Arenas','Сигналы':'Signals',
+      'Все':'All','ПРЕДМЕТ':'ITEM','Установлено':'Equipped','Косметический предмет для этого режима.':'Cosmetic item for this mode.',
+      'Уже установлено':'Already equipped','Смотреть':'Preview','Надето':'Equipped',
+      'Не удалось выполнить действие:':'Action failed:','Коллекция временно недоступна:':'Collection temporarily unavailable:',
+      'Авторский дизайн игральных карт.':'Custom playing-card design.','Предпросмотр':'Preview','Посмотреть стикеры':'View stickers',
+      'Нет стикеров':'No stickers','предпросмотр':'preview',
+      'Так будут выглядеть реакции в игре. Набор можно выбрать после покупки.':'This is how reactions will look in-game. You can select the pack after purchase.',
+      'Активен':'Active','Выбрать':'Select','Загрузка каталога…':'Loading catalog…',
+      'Сервер вернул пустой каталог':'The server returned an empty catalog','Каталог временно недоступен:':'Catalog temporarily unavailable:',
+      'Повторить':'Retry','Не удалось выполнить ход:':'Move failed:','Сдаться?':'Give up?',
+      'Выбрана':'Selected','За подписку':'Subscription required','друга':'friend',
+      'Рекордов пока нет':'No records yet','Заезд окончен!':'Race finished!','Матч завершён!':'Match finished!',
+      'Отличный заезд!':'Great race!','Забрать награду':'Claim reward','В главное меню':'Main menu',
+      'Успех! x2':'Success! x2','Не повезло (0 🪙)':'Unlucky (0 🪙)'
+    },
+    tg:{
+      'Загрузка...':'Бор шуда истодааст...','Загрузка…':'Бор шуда истодааст…','Загрузка':'Боркунӣ','Доступ к порталу':'Дастрасӣ ба портал',
+      'Подпишись на каналы, чтобы открыть все игры и забрать':'Ба каналҳо обуна шав, то ҳамаи бозиҳоро кушоӣ ва мукофот гирӣ',
+      'Проверить подписку':'Обунагиро санҷидан','Русский':'Русӣ','Английский':'Англисӣ','Тоҷикӣ':'Тоҷикӣ',
+      'Назад ко всем играм':'Ба ҳамаи бозиҳо баргаштан','Назад':'Бозгашт','Закрыть':'Пӯшидан','Меню':'Меню','Игры':'Бозиҳо',
+      'Топ и Призы':'Рейтинг ва мукофотҳо','Игра':'Бозӣ','Играть':'Бозӣ кардан','Быстрый вход в игру':'Вуруди зуд ба бозӣ',
+      'Создать':'Эҷод кардан','Найти':'Ҷустуҷӯ','Коллекция':'Маҷмӯа','Оформление и предметы игры':'Намуди зоҳирӣ ва ашёҳои бозӣ',
+      'ТВОЙ СТИЛЬ':'УСЛУБИ ТУ','Выбери оформление':'Намудро интихоб кун','Быстрый поиск соперников':'Ҷустуҷӯи зуди рақибон',
+      'Карты и стикеры':'Кортҳо ва стикерҳо','Гараж':'Гараж','ПРИЗЫ НЕДЕЛИ':'МУКОФОТҲОИ ҲАФТА','место —':'Ҷой —',
+      'Сундук в P.R.E Casino':'Сандуқ дар P.R.E Casino','Создать комнату':'Ҳуҷра сохтан','Найти комнату':'Ҳуҷра ёфтан',
+      'Оформление':'Ороиш','Правила':'Қоидаҳо','Лобби':'Лобби','Количество игроков':'Шумораи бозигарон',
+      'игрока':'бозигар','Гонка':'Мусобиқа','Бесплатно':'Ройгон','Монеты':'Тангаҳо',
+      'Или своя ставка (от 20 ⭐, без верхнего лимита)':'Ё маблағи худро гузор (аз 20 ⭐, бе маҳдудияти болоӣ)',
+      'Например, 500':'Масалан, 500','Комиссия клуба — 1% от банка игры ⭐':'Комиссияи клуб — 1% аз хазинаи бозӣ ⭐',
+      'Открытые сервера:':'Ҳуҷраҳои кушода:','Поиск...':'Ҷустуҷӯ...','Комната #':'Ҳуҷра №',
+      'Позвать друга в Telegram':'Дӯстро ба Telegram даъват кун','НАЧАТЬ МАТЧ':'ОҒОЗИ МУСОБИҚА','Покинуть':'Баромадан',
+      'Пополнить Stars':'Пур кардани Stars','Вывод подарками':'Гирифтан бо туҳфаҳо',
+      'Мгновенная отправка без холда. Баланс:':'Фиристодани фаврӣ бе нигоҳдорӣ. Тавозун:',
+      'Стол':'Миз','Банк: 0':'Хазина: 0','Сдаться':'Таслим шудан','Соперник':'Рақиб','Карт: 6':'Кортҳо: 6',
+      'Бито · 0':'Зада шуд · 0','Колода: 0':'Колода: 0','Очки: 0':'Холҳо: 0','Твой баланс':'Тавозуни ту',
+      'ПРЕДПРОСМОТР':'ПЕШНАМОИШ','Выбери предмет':'Ашёро интихоб кун','Посмотри, как выглядит предмет, перед покупкой.':'Пеш аз харид намуди ашёро бин.',
+      'Купить':'Харидан','Загружаем коллекцию…':'Маҷмӯа бор мешавад…','Меню игры':'Менюи бозӣ','Магазин':'Мағоза',
+      'Настройки':'Танзимот','Кастомизация':'Фардӣсозӣ','Выбери свой стиль игры':'Услуби бозии худро интихоб кун',
+      'Баланс:':'Тавозун:','Дизайн карт':'Тарҳи кортҳо','Стикеры':'Стикерҳо','Выбери дизайн':'Тарҳро интихоб кун',
+      'Каждый вариант имеет собственный рисунок и оформление.':'Ҳар вариант расм ва ороиши худро дорад.',
+      'Набор стикеров':'Маҷмӯаи стикерҳо','Меню заезда':'Менюи мусобиқа','Продолжить':'Идома додан',
+      'Правила режима':'Қоидаҳои режим','Выйти из игры':'Аз бозӣ баромадан','ОЧКИ:':'ХОЛҲО:','КОМБО:':'КОМБО:',
+      'ТРАФИК':'ҲАРАКАТ','НИТРО':'НИТРО','ГАЗ':'ГАЗ','ТОРМОЗ':'ТАРМОЗ','РУЧНИК':'ТОРМОЗИ ДАСТӢ',
+      'Финиш!':'Марра!','Очки:':'Холҳо:','Дистанция:':'Масофа:','Монеты:':'Тангаҳо:','Удвоить x2':'Дучанд x2',
+      'Ошибка':'Хато','Подарок отправлен тебе в Telegram!':'Туҳфа ба Telegram-и ту фиристода шуд!',
+      'Онлайн-арены':'Майдонҳои онлайн','Очко 21':'Блэкҷек 21','Карточный клуб':'Клуби кортбозӣ',
+      'Колоды, рубашки и оформление стола':'Колодаҳо, пушти кортҳо ва ороиши миз','Тактическая сетка':'Шабакаи тактикӣ',
+      'Морская операция':'Амалиёти баҳрӣ','Неоновая арена':'Майдони неонӣ','Минимальная ставка — 20 ⭐':'Ҳадди ақали шарт — 20 ⭐',
+      'Войти':'Даромадан','Нет открытых комнат':'Ҳуҷраи кушода нест','Создаём комнату...':'Ҳуҷра сохта мешавад...',
+      'Закрыть':'Пӯшидан','Беру':'Мегирам','Бито':'Зада шуд','Блэкджек':'Блэкҷек','Ещё':'Боз як корт','Хватит':'Кифоя',
+      'Ждём соперника...':'Рақибро интизорем...','ПРЕФЛОП':'ПРЕФЛОП','ФЛОП':'ФЛОП','ТЁРН':'ТЁРН','РИВЕР':'РИВЕР',
+      'РАЗДАЧА':'ДАСТ','Банк:':'Хазина:','фишек':'фишка','Приз стола:':'Ҷоизаи миз:','Твои фишки':'Фишкаҳои ту',
+      'Ставка к ответу':'Маблағи ҷавоб','Комбинации':'Комбинатсияҳо','Ничья':'Баробарӣ','Победитель:':'Ғолиб:',
+      'Своя сумма:':'Маблағи худӣ:','Подтвердить ставку':'Тасдиқи шарт','Сбросить':'Партофтан','Чек':'Чек',
+      'Ставка 5':'Шарт 5','Ставка 20':'Шарт 20','Сейчас ставка соперника':'Ҳоло навбати шартгузории рақиб',
+      'Твой ход появится автоматически после его действия':'Пас аз амали ӯ навбати ту худкор пайдо мешавад',
+      'Открыть стикеры':'Кушодани стикерҳо','Твой ход':'Навбати ту','Ход соперника':'Навбати рақиб',
+      'Твой ход — выбери клетку':'Навбати ту — ҳуҷайраро интихоб кун','Ждём ход соперника...':'Навбати рақибро интизорем...',
+      'Флот 5×5':'Флоти 5×5','Флот готов':'Флот омода аст','Расставь корабли':'Киштиҳоро ҷойгир кун',
+      'Твой выстрел':'Тири ту','Ход соперника...':'Навбати рақиб...','Расставить флот автоматически':'Флотро худкор ҷойгир кун',
+      'Реакция':'Вокуниш','Жми на зелёный!':'Ба тугмаи сабз пахш кун!','ЖМИ!':'ПАХШ КУН!','ЖДИ...':'ИНТИЗОР ШАВ...',
+      'Я ГОТОВ':'МАН ОМОДААМ','Пит-стоп · Дрифт':'Пит-стоп · Дрифт','Городской заезд':'Мусобиқаи шаҳрӣ',
+      'Вернуться на трассу':'Ба роҳ баргаштан','Продолжить заезд':'Мусобиқаро идома додан','Техника дрифта':'Техникаи дрифт',
+      'Правила заезда':'Қоидаҳои мусобиқа','Правила:':'Қоидаҳо:',
+      'Карточная дуэль':'Дуэли кортӣ','Подкидывай · Отбивайся · Побеждай':'Парто · Ҳимоя кун · Ғолиб шав',
+      'Стол 21':'Мизи 21','Покерные комбинации':'Комбинатсияҳои покер','Роял-флеш':'Роял-флеш',
+      'Стрит-флеш':'Стрит-флеш','Каре':'Каре','Фулл-хаус':'Фулл-хаус','Флеш':'Флеш','Стрит':'Стрит',
+      'Тройка':'Сегона','Две пары':'Ду ҷуфт','Пара':'Ҷуфт','Старшая карта':'Корти калонтарин',
+      'Понятно':'Фаҳмо','Настройки стола':'Танзимоти миз','Анимации карт:':'Аниматсияи кортҳо:',
+      'Вкл / Выкл':'Фаъол / Хомӯш','Моя коллекция':'Маҷмӯаи ман','Выбрано':'Интихоб шуд','Применить':'Истифода бурдан',
+      'Столы':'Мизҳо','Карты':'Кортҳо','Фишки':'Фишкаҳо','Поля':'Майдонҳо','Символы':'Рамзҳо',
+      'Эффекты':'Эффектҳо','Флоты':'Флотҳо','Море':'Баҳр','Арены':'Майдонҳо','Сигналы':'Сигналҳо','Все':'Ҳама',
+      'ПРЕДМЕТ':'АШЁ','Установлено':'Насб шудааст','Уже установлено':'Аллакай насб шудааст',
+      'Смотреть':'Тамошо','Надето':'Пӯшида шудааст','Предпросмотр':'Пешнамоиш','Посмотреть стикеры':'Дидани стикерҳо',
+      'Нет стикеров':'Стикер нест','Активен':'Фаъол','Выбрать':'Интихоб кардан','Загрузка каталога…':'Каталог бор мешавад…',
+      'Повторить':'Такрор кардан','Сдаться?':'Таслим мешавӣ?','Выбрана':'Интихоб шуд','За подписку':'Бо обуна',
+      'Рекордов пока нет':'Ҳоло рекорд нест','Заезд окончен!':'Мусобиқа анҷом ёфт!','Матч завершён!':'Бозӣ анҷом ёфт!',
+      'Отличный заезд!':'Мусобиқаи олӣ!','Забрать награду':'Гирифтани мукофот','В главное меню':'Ба менюи асосӣ',
+      'Успех! x2':'Муваффақият! x2','Не повезло (0 🪙)':'Бахт наомад (0 🪙)'
+    }
+  };
+  const ruLang=document.getElementById('languagePicker');
+  let lang=localStorage.getItem('pregame_language')||'ru';
+  const clean=s=>s.replace(/\s+/g,' ').trim();
+  function translateNode(n){
+    if(lang==='ru')return;
+    if(n.nodeType===3){
+      const raw=n.nodeValue, key=clean(raw);
+      const val=L[lang]?.[key];
+      if(val && raw.trim()) n.nodeValue=raw.replace(raw.trim(),val);
+    } else if(n.nodeType===1){
+      ['placeholder','title','aria-label'].forEach(a=>{
+        const v=n.getAttribute(a); if(v && L[lang]?.[clean(v)]) n.setAttribute(a,L[lang][clean(v)]);
+      });
+      if(n.tagName==='OPTION' && L[lang]?.[clean(n.textContent)]) n.textContent=L[lang][clean(n.textContent)];
+      n.childNodes.forEach(translateNode);
+    }
+  }
+  function applyAll(){
+    lang=ruLang?.value || localStorage.getItem('pregame_language') || 'ru';
+    document.documentElement.lang=lang==='tg'?'tg':lang;
+    if(lang==='ru') return;
+    translateNode(document.body);
+  }
+  applyAll();
+  const mo=new MutationObserver(ms=>{
+    if(lang==='ru')return;
+    for(const m of ms){
+      m.addedNodes?.forEach(translateNode);
+      if(m.type==='attributes')translateNode(m.target);
+    }
+  });
+  mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+  if(ruLang)ruLang.addEventListener('change',()=>{localStorage.setItem('pregame_language',ruLang.value);lang=ruLang.value;applyAll();});
+  window.__pregameTranslate=applyAll;
+})();
 </script>
 </body>
 </html>
