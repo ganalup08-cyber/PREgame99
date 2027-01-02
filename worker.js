@@ -1219,7 +1219,7 @@ export default {
           await env.DB.prepare("UPDATE card_rooms SET state_json = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(st), now, room.id).run();
           return jsonResponse({ ok: true, room: { id: room.id, game_type: room.game_type, currency: room.currency, bet: room.bet, status: room.status, winner_name: room.winner_name }, state: sanitizeCardState(st, tgUser.id, false), myId: tgUser.id });
         }
-        if (Number(st.turnId) !== Number(me.id)) {
+        if (room.game_type !== "durak" && Number(st.turnId) !== Number(me.id)) {
           return jsonResponse({ error: "Сейчас ход соперника" }, 400);
         }
 
@@ -1384,12 +1384,12 @@ export default {
               if (st.table.length === 0 && Number(me.id) !== Number(st.attackerId)) return jsonResponse({ error: "Первую карту раунда кладёт атакующий" }, 400);
               if (st.table.length && !st.table.some(p => p.attack.r === card.r || p.defense?.r === card.r)) return jsonResponse({ error: "Можно подкидывать только карту совпадающего достоинства" }, 400);
               const maxThrow = Math.min(6, Number(st.defenderStartHandCount) || defender.hand.length);
-              if (st.table.length >= maxThrow) return jsonResponse({ error: "Защищающемуся нельзя подкинуть больше карт, чем у него на руках" }, 400);
+              if (st.table.length >= maxThrow) return jsonResponse({ error: "Нельзя подкинуть больше карт, чем было у защищающегося на руках в начале раунда" }, 400);
               me.hand.splice(idx, 1);
               st.table.push({ attack: card, defense: null });
               st.lastAttackerId = me.id;
               st.turnId = defenderId;
-              st.log = `${me.name} подкинул ${card.r}${card.s}. Ход защиты`;
+              st.log = `${me.name} подкинул ${card.r}${card.s}. Можно продолжать атаку или отбиваться`;
             }
           } else if (move === "take" && isDefender && hasOpenAttack()) {
             for (const pair of st.table) {
