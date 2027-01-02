@@ -2459,27 +2459,30 @@
   const ruLang=document.getElementById('languagePicker');
   let lang=localStorage.getItem('pregame_language')||'ru';
   const clean=s=>s.replace(/\s+/g,' ').trim();
+  const originalText=new WeakMap(), originalAttrs=new WeakMap();
   function translateNode(n){
-    if(lang==='ru')return;
     if(n.nodeType===3){
-      const raw=n.nodeValue, key=clean(raw);
+      const raw=n.nodeValue;
+      if(!originalText.has(n)) originalText.set(n,raw);
+      const source=originalText.get(n), key=clean(source);
+      if(lang==='ru'){if(n.nodeValue!==source)n.nodeValue=source;return;}
       const val=L[lang]?.[key];
-      if(val && raw.trim()) n.nodeValue=raw.replace(raw.trim(),val);
+      if(val && source.trim()) n.nodeValue=source.replace(source.trim(),val);
     } else if(n.nodeType===1){
+      let saved=originalAttrs.get(n); if(!saved){saved={};originalAttrs.set(n,saved);}
       ['placeholder','title','aria-label'].forEach(a=>{
-        const v=n.getAttribute(a); if(v && L[lang]?.[clean(v)]) n.setAttribute(a,L[lang][clean(v)]);
+        const v=n.getAttribute(a); if(v!==null && saved[a]===undefined)saved[a]=v;
+        if(lang==='ru'){if(saved[a]!==undefined && n.getAttribute(a)!==saved[a])n.setAttribute(a,saved[a]);}
+        else if(saved[a]!==undefined && L[lang]?.[clean(saved[a])])n.setAttribute(a,L[lang][clean(saved[a])]);
       });
-      if(n.tagName==='OPTION' && L[lang]?.[clean(n.textContent)]) n.textContent=L[lang][clean(n.textContent)];
       n.childNodes.forEach(translateNode);
     }
   }
   function applyAll(){
     lang=ruLang?.value || localStorage.getItem('pregame_language') || 'ru';
     document.documentElement.lang=lang==='tg'?'tg':lang;
-    if(lang==='ru') return;
     translateNode(document.body);
   }
-  applyAll();
   const mo=new MutationObserver(ms=>{
     if(lang==='ru')return;
     for(const m of ms){
