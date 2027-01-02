@@ -85,7 +85,17 @@
         else document.addEventListener("DOMContentLoaded", display, { once: true });
       }
       window.addEventListener("error", function (event) {
-        reveal("JavaScript: " + (event.message || "ошибка") + "\\nФайл: " + (event.filename || "?") + "\\nСтрока: " + (event.lineno || "?") + ":" + (event.colno || "?"));
+        // Telegram WebView иногда присылает непрозрачную ошибку от своего
+        // или cross-origin скрипта: "Script error." без файла и строки.
+        // Это не доказывает падение PRE×GAME — не перекрываем таким событием игру.
+        const message = event.message || "";
+        const hasSource = !!(event.filename || event.lineno || event.colno);
+        if (message === "Script error." && !hasSource && !event.error) {
+          window.__pregameOpaqueScriptErrors = (window.__pregameOpaqueScriptErrors || 0) + 1;
+          console.warn("[PREGAME] Opaque WebView script error ignored", window.__pregameOpaqueScriptErrors);
+          return;
+        }
+        reveal("JavaScript: " + (message || "ошибка") + "\\nФайл: " + (event.filename || "?") + "\\nСтрока: " + (event.lineno || "?") + ":" + (event.colno || "?"));
       }, true);
       window.addEventListener("unhandledrejection", function (event) {
         const reason = event.reason;
