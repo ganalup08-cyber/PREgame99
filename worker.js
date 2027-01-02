@@ -1343,20 +1343,6 @@ export default {
               st.turnId = defenderId;
               st.log = `${me.name} подкинул ${card.r}${card.s}. Ход защиты`;
             }
-          } else if (move === "pass" && !isDefender) {
-            if (st.table.length === 0) return jsonResponse({ error: "Пока нечего пропускать" }, 400);
-            if (!st.passedIds.includes(Number(me.id))) st.passedIds.push(Number(me.id));
-            const next = nextAttacker(me.id);
-            if (next) {
-              st.turnId = next.id;
-              st.log = `${me.name} пропускает. Ход ${next.name}`;
-            } else if (allPassed() && allCovered()) {
-              st.turnId = st.attackerId;
-              st.log = "Все атакующие пропустили, карты побиты. Можно нажать «Бито»";
-            } else {
-              st.turnId = defenderId;
-              st.log = `${me.name} пропускает. Ход защиты`;
-            }
           } else if (move === "take" && isDefender && hasOpenAttack()) {
             for (const pair of st.table) {
               defender.hand.push(pair.attack);
@@ -1375,7 +1361,7 @@ export default {
             }
             st.lastAttackerId = st.attackerId;
             st.log = `${defender.name} забрал карты. Начинается новый круг`;
-          } else if (move === "bito" && !isDefender && Number(me.id) === Number(st.attackerId) && allPassed() && allCovered()) {
+          } else if (move === "bito" && !isDefender && Number(me.id) === Number(st.attackerId) && allCovered() && (allPassed() || players.length === 2)) {
             st.discardPile.push(...st.table.flatMap(p => [p.attack, p.defense].filter(Boolean)));
             st.table = [];
             st.passedIds = [];
