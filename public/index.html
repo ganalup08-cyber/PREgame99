@@ -1014,10 +1014,10 @@
         $("cardActionBtns").innerHTML = myTurn
           ? (isDefender
               ? (hasUncoveredAttack
-                  ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Забрать карты</button>`
+                  ? `<button class="btn-danger full-w" onclick="sendCardMove('take')">📥 Беру</button>`
                   : "<span>Все карты побиты — ждём подкидывания</span>")
               : (canBito
-                  ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✅ Бито — следующий круг</button>`
+                  ? `<button class="btn-primary full-w" onclick="sendCardMove('bito')">✓ Бито</button>`
                   : (alreadyPassed
                       ? "<span>Вы пропустили подкидывание. Ожидаем завершения круга…</span>"
                       : `<button class="btn-secondary full-w" onclick="sendCardMove('pass')">⏭ Пропустить подкидывание</button>`)))
