@@ -473,6 +473,18 @@
 #cardTableScreen[data-game="battleship"] .table-topbar{background:linear-gradient(110deg,#07334a,#071d35)}
 #cardTableScreen[data-game="reaction"] .table-topbar{background:linear-gradient(110deg,#3b1459,#120b27)}
 
+
+/* Shared card collection preview: same face/back language as Durak. */
+#gameCollectionPreview{display:flex;align-items:center;justify-content:center;gap:9px;min-height:142px}
+.gc-card-demo{position:relative;width:66px;height:96px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:2px solid #d8c9a6;background:linear-gradient(145deg,#fffef9,#e7dfcf);color:#172033;box-shadow:0 7px 15px #0008;font:900 22px Georgia;overflow:hidden}
+.gc-card-demo b{position:absolute;top:8px;left:8px;font-size:16px}.gc-card-demo span{position:absolute;top:27px;left:8px;font-size:17px}
+.gc-card-demo:after{content:"❦";position:absolute;right:5px;bottom:2px;font-size:20px;opacity:.22}
+.gc-card-demo.style-royal{border:3px double #d7a83f;background:linear-gradient(145deg,#fff7d7,#e7bd62);box-shadow:inset 0 0 0 2px #fff8,0 5px 12px #0007}
+.gc-card-demo.style-neon{border:2px solid #35e6d4;background:linear-gradient(145deg,#f4ffff,#b5fff6);box-shadow:0 0 14px #35e6d488}
+.gc-card-demo.back{font-size:28px;color:#f5df9a;background:repeating-linear-gradient(45deg,#164777 0 5px,#28649a 5px 10px);border:2px solid #93c5fd;box-shadow:inset 0 0 0 3px #ffffff2a}
+.gc-card-demo.back.style-royal{background:repeating-linear-gradient(45deg,#8c6827 0 5px,#e5c46a 5px 8px);border-color:#f4d47c}
+.gc-card-demo.back.style-neon{background:repeating-linear-gradient(45deg,#075d70 0 5px,#23c9cb 5px 8px);border-color:#52e5dc}
+
 /* Card faces, chip markers and table treatments from the collectible shop. */
 #cardTableScreen[data-game="21"][data-chip-skin="gold_chips21"] #cardPotBadge{border:1px solid #e6bd58;background:linear-gradient(135deg,#77521b,#251a0a);color:#fff0c5;box-shadow:0 0 12px #e6bd5855}
 #cardTableScreen[data-game="poker"][data-chip-skin="ruby_chips"] #cardPotBadge{border:1px solid #e45b76;background:linear-gradient(135deg,#6b1833,#270b1a);color:#ffe0e8;box-shadow:0 0 12px #e45b7655}
@@ -1261,7 +1273,9 @@
       const isRed = c.s === "♥" || c.s === "♦";
       const rank = RANK_MAP[c.r] || c.r;
       const game=$("cardTableScreen").dataset.game||"durak";
-      const styleClass=game==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+($("cardTableScreen").dataset.cardSkin||"");
+      const cosmeticId=$("cardTableScreen").dataset.cardSkin||"";
+      const cosmeticStyle=({ace_deck:"royal",neon_deck21:"neon",royal_cards:"royal",neon_cards:"neon"})[cosmeticId]||"classic";
+      const styleClass=game==="durak"?"style-"+(STATE.durakStyle||"classic"):"style-"+cosmeticStyle;
       return `<div data-card-key="${c.r}${c.s}" class="playing-card ${styleClass} ${isRed ? "red" : "black"} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
         <span class="pc-corner pc-tl">${rank}<i>${c.s}</i></span>
         <span class="pc-suit">${c.s}</span>
@@ -1314,8 +1328,8 @@
       const isDurakRender=room.game_type==="durak";
       $("cardTableScreen").dataset.game=room.game_type||"durak";
       if(room.game_type&&room.game_type!=="durak"){
-        api("/api/game/shop",{action:"list",gameType:room.game_type}).then(x=>{if(!x.error&&$("cardTableScreen").dataset.game===room.game_type){$("cardTableScreen").dataset.skin=x.active||"";STATE.gameCosmeticActive=x.activeByType?.stickers||""; $("cardTableScreen").dataset.skin=x.activeByType?.table||x.activeByType?.board||x.activeByType?.ocean||x.activeByType?.arena||x.activeByType?.signals||x.activeByType?.fleet||x.activeByType?.effects||x.activeByType?.symbols||""; $("cardTableScreen").dataset.cardSkin=x.activeByType?.cards||""; $("cardTableScreen").dataset.chipSkin=x.activeByType?.chips||""; $("cardTableScreen").dataset.fleetSkin=x.activeByType?.fleet||""; $("cardTableScreen").dataset.effectsSkin=x.activeByType?.effects||""; $("cardTableScreen").dataset.symbolSkin=x.activeByType?.symbols||""; $("cardTableScreen").dataset.signalSkin=x.activeByType?.signals||"";}}).catch(()=>{});
-      }else {$("cardTableScreen").dataset.skin="";$("cardTableScreen").dataset.cardSkin="";$("cardTableScreen").dataset.chipSkin="";STATE.gameCosmeticActive="";}
+        api("/api/game/shop",{action:"list",gameType:room.game_type}).then(x=>{if(!x.error&&$("cardTableScreen").dataset.game===room.game_type){$("cardTableScreen").dataset.skin=x.active||"";STATE.gameCosmeticActive=x.activeByType?.stickers||""; $("cardTableScreen").dataset.skin=x.activeByType?.table||x.activeByType?.board||x.activeByType?.ocean||x.activeByType?.arena||x.activeByType?.signals||x.activeByType?.fleet||x.activeByType?.effects||x.activeByType?.symbols||""; $("cardTableScreen").dataset.cardSkin=x.activeByType?.cards||""; $("cardTableScreen").dataset.cardStyle=({ace_deck:"royal",neon_deck21:"neon",royal_cards:"royal",neon_cards:"neon"})[x.activeByType?.cards||""]||"classic"; $("cardTableScreen").dataset.chipSkin=x.activeByType?.chips||""; $("cardTableScreen").dataset.fleetSkin=x.activeByType?.fleet||""; $("cardTableScreen").dataset.effectsSkin=x.activeByType?.effects||""; $("cardTableScreen").dataset.symbolSkin=x.activeByType?.symbols||""; $("cardTableScreen").dataset.signalSkin=x.activeByType?.signals||"";}}).catch(()=>{});
+      }else {$("cardTableScreen").dataset.skin="";$("cardTableScreen").dataset.cardSkin="";$("cardTableScreen").dataset.cardStyle="classic";$("cardTableScreen").dataset.chipSkin="";STATE.gameCosmeticActive="";}
 
       const oldHandRects=new Map(),oldTableRects=new Map();
       if(isDurakRender){
@@ -1354,7 +1368,9 @@
       if(room.game_type==="durak"){ $("classicOpponent").classList.add("hidden"); $("durakSeats").classList.remove("hidden"); $("durakSeats").innerHTML=(st.players||[]).filter(p=>Number(p.id)!==Number(myId)).map(p=>"<div class='durak-seat "+(Number(st.turnId)===Number(p.id)?"active":"")+"'><b>"+p.name+"</b><span>🂠 "+p.handCount+" карт</span>"+(Number(p.id)===Number(st.defenderId)?"<small>🛡 Защита</small>":"")+"</div>").join(""); } else { $("classicOpponent").classList.remove("hidden"); $("durakSeats").classList.add("hidden"); }
       $("oppName").textContent = opp.name || "Соперник";
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
-      const backStyle=room.game_type==="durak"?"style-"+(STATE.durakStyle||"classic"):"skin-"+($("cardTableScreen").dataset.cardSkin||""); $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back ${backStyle}">★</div>`).join("");
+      const cosmeticId=$("cardTableScreen").dataset.cardSkin||"";
+      const cosmeticStyle=({ace_deck:"royal",neon_deck21:"neon",royal_cards:"royal",neon_cards:"neon"})[cosmeticId]||"classic";
+      const backStyle=room.game_type==="durak"?"style-"+(STATE.durakStyle||"classic"):"style-"+cosmeticStyle; $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back ${backStyle}">★</div>`).join("");
       const myTurn = Number(st.turnId) === Number(myId);
       const isDurak = room.game_type === "durak"; $("cardTableScreen").classList.toggle("durak-live",isDurak);
       const isDefenderNow = isDurak && Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
@@ -1530,7 +1546,9 @@
         const board=document.createElement("div");board.className="gc-board";
         (icons.length?icons:["✕","○","","","✕","","○","","✕"]).slice(0,9).forEach(v=>{const cell=document.createElement("i");cell.textContent=v;board.append(cell);});box.append(board);
       }else if(item.previewKind==="cards"){
-        icons.slice(0,4).forEach(v=>{const el=document.createElement("span");el.className="gc-symbol";el.textContent=v;box.append(el);});
+        const style=({ace_deck:"royal",neon_deck21:"neon",royal_cards:"royal",neon_cards:"neon"})[item.id]||"classic";
+        const samples=["A♠","K♥","Q♦","J♣"];
+        samples.slice(0,3).forEach((v,i)=>{const el=document.createElement("div");el.className="gc-card-demo style-"+style+(i===2?" back":"");el.innerHTML=i===2?"✦":'<b>'+v.slice(0,-1)+'</b><span>'+v.slice(-1)+'</span>';box.append(el);});
       }else if(item.previewKind==="chips"){
         icons.slice(0,4).forEach(v=>{const el=document.createElement("span");el.className="gc-token";el.textContent=v;box.append(el);});
       }else{
