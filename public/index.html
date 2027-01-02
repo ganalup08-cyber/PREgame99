@@ -304,6 +304,38 @@
     .durak-demo-card.back.ruby{background:radial-gradient(circle,#9b2448 0 20%,transparent 21%),repeating-linear-gradient(45deg,#3b0c20 0 5px,#8d2344 5px 8px);color:#ffe0e5}
     .durak-demo-card.back.baroque{background:repeating-radial-gradient(circle at center,#7c542a 0 3px,#e4c995 4px 5px,#6c4525 6px 9px);color:#fff0cb}
 
+  
+/* Durak table polish: wider felt, deck on the right, face-down beaten pile on the left */
+#cardTableScreen .table-center{min-height:clamp(270px,43vh,390px);margin:4px 5px 3px;padding:14px 9px 12px}
+#cardTableScreen .deck-display{position:relative;height:106px;min-height:106px;justify-content:flex-end;padding-right:clamp(24px,9vw,52px)}
+#cardTableScreen .deck-stack{transform:translateX(0);margin-right:2px}
+#cardTableScreen .trump-card-slot{left:auto;right:clamp(74px,18vw,105px);top:12px;width:66px;z-index:2}
+#cardTableScreen .trump-card-slot .playing-card{left:23px;top:4px;transform:rotate(90deg);transform-origin:50% 50%}
+#cardTableScreen .durak-bito-pile{position:absolute;left:clamp(14px,5vw,28px);top:13px;width:70px;height:86px;z-index:2}
+#cardTableScreen .durak-bito-pile .playing-card{position:absolute;left:0;top:0;width:48px;min-width:48px;height:68px;cursor:default}
+#cardTableScreen .durak-bito-pile span{position:absolute;top:72px;left:-8px;width:68px;text-align:center;color:#fff0c4;font-size:10px;font-weight:900;text-shadow:0 2px 4px #000}
+#cardTableScreen #tableBoardCards{min-height:clamp(138px,23vh,190px);max-height:36vh;padding:14px 8px 18px}
+#cardTableScreen .durak-pair{animation:none;filter:drop-shadow(0 8px 7px #001b12aa)}
+#cardTableScreen .durak-pair-new{animation:durakCardLand .52s cubic-bezier(.18,.78,.25,1.15) both}
+#cardTableScreen .durak-pair-new .playing-card{animation:durakCardSettle .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes durakCardSettle{0%{filter:brightness(1.18);box-shadow:0 18px 26px #0009}65%{filter:brightness(1.06)}100%{filter:brightness(1);box-shadow:0 5px 12px #001b12aa}}
+#cardTableScreen #myHandCards{height:clamp(150px,27vh,198px);min-height:150px;padding:14px 8px 9px}
+#cardTableScreen #myHandCards .playing-card{flex:0 0 clamp(48px,14vw,64px);width:clamp(48px,14vw,64px);min-width:clamp(48px,14vw,64px);height:clamp(76px,22vw,96px);margin-left:clamp(-20px,-4.4vw,-14px);font-size:1.06em}
+#cardTableScreen #myHandCards .playing-card .pc-corner{font-size:13px}
+#cardTableScreen #myHandCards .playing-card .pc-suit{font-size:31px}
+#cardTableScreen .playing-card.black{color:#111827}
+#cardTableScreen .playing-card.red{color:#dc2626}
+#cardTableScreen .durak-pair .defense-card{left:24px;top:16px;transform:rotate(9deg);z-index:2}
+#cardTableScreen .playing-card.playable{transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .2s,box-shadow .2s}
+#cardTableScreen .playing-card.playable:active{transform:translateY(-25px) rotate(0) scale(1.1);filter:brightness(1.08)}
+@media(max-width:390px){
+ #cardTableScreen .table-center{min-height:260px;margin-left:4px;margin-right:4px;padding-left:4px;padding-right:4px}
+ #cardTableScreen .durak-bito-pile{left:9px;transform:scale(.9);transform-origin:top left}
+ #cardTableScreen .deck-display{padding-right:20px}
+ #cardTableScreen .trump-card-slot{right:75px}
+ #cardTableScreen #myHandCards .playing-card{margin-left:-16px}
+}
+
   </style>
 </head>
 <body>
@@ -464,7 +496,7 @@
     <div id="cardTableScreen" class="fullscreen-game hidden">
       <div class="table-topbar"><b id="cardRoomTitle">🃏 Стол</b><span id="cardPotBadge" class="pot-pill">Банк: 0</span><button id="btnDurakMenu" class="btn-mini">☰ Меню</button><button id="btnCardSurrender" class="btn-mini">🏳️ Сдаться</button></div>
       <div class="opp-zone"><div id="durakSeats" class="hidden"></div><div id="classicOpponent"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="oppName">Соперник</b><span id="oppInfo">Карт: 6</span></div><div id="oppHandCards" class="cards-row"></div></div></div>
-      <div class="table-center"><div id="durakStickerToast" class="hidden"></div><div class="deck-display"><div class="deck-stack"><div class="playing-card back deck-under"></div><div class="playing-card back deck-top">★</div><span id="deckCountBadge">Колода: 0</span></div><div id="trumpCardVisual" class="trump-card-slot"></div></div><div style="font-size:12px;color:#a7f3d0;margin:4px 0 6px;"><span id="trumpBadge"></span></div><div id="tableBoardCards" class="cards-row" style="justify-content:center;"></div><div id="cardStatusLog" style="font-size:13px;font-weight:700;margin-top:8px;"></div></div>
+      <div class="table-center"><div id="durakStickerToast" class="hidden"></div><div class="deck-display"><div id="durakBitoPile" class="durak-bito-pile"><span>Бито · 0</span></div><div class="deck-stack"><div class="playing-card back deck-under"></div><div class="playing-card back deck-top">★</div><span id="deckCountBadge">Колода: 0</span></div><div id="trumpCardVisual" class="trump-card-slot"></div></div><div style="font-size:12px;color:#a7f3d0;margin:4px 0 6px;"><span id="trumpBadge"></span></div><div id="tableBoardCards" class="cards-row" style="justify-content:center;"></div><div id="cardStatusLog" style="font-size:13px;font-weight:700;margin-top:8px;"></div></div>
       <div class="my-zone"><div style="display:flex;justify-content:space-between;font-size:13px;"><b id="myName">Вы</b><span id="myScore21" class="pot-pill hidden">Очки: 0</span></div><div id="myHandCards" class="cards-row"></div><div id="cardActionBtns" class="card-controls"></div><div id="durakStickerBar" class="hidden"><button onclick="sendDurakSticker('😂')">😂</button><button onclick="sendDurakSticker('🔥')">🔥</button><button onclick="sendDurakSticker('😎')">😎</button><button onclick="sendDurakSticker('👏')">👏</button><button onclick="sendDurakSticker('😭')">😭</button><button onclick="sendDurakSticker('🤡')">🤡</button></div></div>
     </div>
 
@@ -855,7 +887,7 @@
     function renderCardHtml(c, idx = null, clickable = false) {
       const isRed = c.s === "♥" || c.s === "♦";
       const rank = RANK_MAP[c.r] || c.r;
-      return `<div class="playing-card style-${STATE.durakStyle || "classic"} ${isRed ? "red" : ""} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
+      return `<div data-card-key="${c.r}${c.s}" class="playing-card style-${STATE.durakStyle || "classic"} ${isRed ? "red" : "black"} ${clickable ? "playable" : ""}" ${clickable ? `onclick="sendCardMove('play', ${idx})"` : ""}>
         <span class="pc-corner pc-tl">${rank}<i>${c.s}</i></span>
         <span class="pc-suit">${c.s}</span>
         <span class="pc-corner pc-br">${rank}<i>${c.s}</i></span>
@@ -885,7 +917,12 @@
       $("oppInfo").textContent = `Карт: ${opp.handCount}`;
       $("oppHandCards").innerHTML = Array(opp.handCount).fill(`<div class="playing-card back style-${STATE.durakStyle || "classic"}">★</div>`).join("");
       const myTurn = Number(st.turnId) === Number(myId);
-      $("myHandCards").innerHTML = (me.hand || []).map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,myTurn && room.game_type==="durak").replace('class="playing-card ','style="--fan-r:'+d*4.2+'deg;--fan-y:'+Math.abs(d)*2+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join("");
+      const isDurak = room.game_type === "durak";
+      const isDefenderNow = isDurak && Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
+      const alreadyPassed = isDurak && (st.passedIds || []).includes(Number(myId));
+      const hasUncoveredAttack = isDurak && (st.table || []).some(p => !p.defense);
+      const canPlayDurakCard = isDurak && myTurn && !alreadyPassed && (!isDefenderNow || hasUncoveredAttack);
+      $("myHandCards").innerHTML = (me.hand || []).map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,canPlayDurakCard).replace('class="playing-card ','style="--fan-r:'+d*3.1+'deg;--fan-y:'+Math.abs(d)*1.5+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join("");
       $("myScore21").classList.toggle("hidden", room.game_type !== "21");
       if (room.game_type === "21") $("myScore21").textContent = `Очки: ${me.score21 || 0}`;
       if (room.game_type === "durak") {
@@ -894,11 +931,34 @@
         document.querySelectorAll("#cardTableScreen .deck-stack .playing-card").forEach(c=>{c.classList.remove("style-classic","style-royal","style-neon","style-ruby","style-baroque","style-mogayushaya");c.classList.add("style-"+(STATE.durakStyle||"classic"));});
         $("trumpCardVisual").innerHTML = st.trump ? renderCardHtml(st.trump) : "";
         $("trumpCardVisual").classList.toggle("hidden", !st.trump); $("durakStickerBar").classList.remove("hidden");
-        $("tableBoardCards").innerHTML = (st.table || []).map((p) => `<div class="durak-pair">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense).replace('class="playing-card','class="playing-card defense-card') : ""}</div>`).join("");
-        const isDefender = Number(st.defenderId || st.players?.[1]?.id) === Number(myId);
-        const allPassed = (st.players||[]).filter(p=>Number(p.id)!==Number(st.defenderId)).every(p=>(st.passedIds||[]).includes(Number(p.id)));
-        const allCovered = (st.table||[]).length>0 && (st.table||[]).every(p=>p.defense);
-        $("cardActionBtns").innerHTML = myTurn ? (isDefender ? (st.table.some(p=>!p.defense) ? "<button class='btn-danger full-w' onclick=\"sendCardMove('take')\">📥 Забрать карты</button>" : "<span>Защищайся или жди подкидывания</span>") : (allPassed && allCovered ? "<button class='btn-primary full-w' onclick=\"sendCardMove('bito')\">✅ Бито — следующий круг</button>" : "<button class='btn-secondary full-w' onclick=\"sendCardMove('pass')\">⏭ Пропустить подкидывание</button>")) : "<span>Ход другого игрока...</span>";
+        const previousKeys = window.__durakTableKeys || new Set();
+        const nextKeys = new Set();
+        $("tableBoardCards").innerHTML = (st.table || []).map((p) => {
+          const attackKey = p.attack.r + p.attack.s;
+          const defenseKey = p.defense ? p.defense.r + p.defense.s : "";
+          const isNew = !previousKeys.has(attackKey) || (defenseKey && !previousKeys.has(defenseKey));
+          nextKeys.add(attackKey); if (defenseKey) nextKeys.add(defenseKey);
+          return `<div class="durak-pair ${isNew ? "durak-pair-new" : ""}">${renderCardHtml(p.attack)}${p.defense ? renderCardHtml(p.defense).replace('class="playing-card','class="playing-card defense-card') : ""}</div>`;
+        }).join("");
+        window.__durakTableKeys = nextKeys;
+        const isDefender = isDefenderNow;
+        const activeAttackers = (st.players || []).filter(p => Number(p.id) !== Number(st.defenderId) && Number(p.handCount || 0) > 0);
+        const allPassed = activeAttackers.every(p => (st.passedIds || []).includes(Number(p.id)));
+        const allCovered = (st.table || []).length > 0 && (st.table || []).every(p => p.defense);
+        const canBito = allPassed && allCovered && Number(myId) === Number(st.attackerId);
+        const bitoCards = Math.min(3, Math.ceil((st.discardCount || 0) / 2));
+        $("durakBitoPile").innerHTML = Array.from({length: bitoCards}, (_,i) => `<div class="playing-card back" style="transform:rotate(${(i-1)*7}deg);left:${i*3}px;top:${i*2}px"></div>`).join("") + `<span>Бито · ${st.discardCount || 0}</span>`;
+        $("cardActionBtns").innerHTML = myTurn
+          ? (isDefender
+              ? (hasUncoveredAttack
+                  ? "<button class='btn-danger full-w' onclick=\\"sendCardMove('take')\\">📥 Забрать карты</button>"
+                  : "<span>Все карты побиты — ждём подкидывания</span>")
+              : (canBito
+                  ? "<button class='btn-primary full-w' onclick=\\"sendCardMove('bito')\\">✅ Бито — следующий круг</button>"
+                  : (alreadyPassed
+                      ? "<span>Вы пропустили подкидывание. Ожидаем завершения круга…</span>"
+                      : "<button class='btn-secondary full-w' onclick=\\"sendCardMove('pass')\\">⏭ Пропустить подкидывание</button>")))
+          : "<span>Ход другого игрока...</span>";
       } else if (room.game_type === "21") {
         $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
         $("cardActionBtns").innerHTML = myTurn && !me.stand ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>` : `<span style="font-size:12px;color:#94a3b8;">Ждём соперника...</span>`;
@@ -1021,9 +1081,25 @@
     window.durakShopAction=async(id,action)=>{try{let x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)throw new Error(x.error);if(action==="buy"){x=await api("/api/durak/shop",{action:"equip",cosmeticId:id});if(x.error)throw new Error(x.error);action="equip";}if(action==="equip"){if(["classic","royal","neon","ruby","baroque"].includes(id))STATE.durakStyle=id;else STATE.durakStickerPack=id;}if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});if(DURAK_SHOP_DATA.error)throw new Error(DURAK_SHOP_DATA.error);STATE.durakStyle=DURAK_SHOP_DATA.settings?.card_style||"classic";STATE.durakStickerPack=DURAK_SHOP_DATA.settings?.sticker_pack||"emoji";durakRenderShop();}catch(e){alert("Не удалось выполнить действие: "+e.message);}};
     window.sendDurakSticker = async (sticker) => { const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"sticker",sticker}); if(res.error)return alert(res.error); renderCardState(res.room,res.state,res.myId); };
     window.sendCardMove = async (move, cardIndex = null) => {
+      let origin = null, cardKey = null;
+      if (move === "play" && cardIndex !== null) {
+        const source = document.querySelectorAll("#myHandCards .playing-card")[Number(cardIndex)];
+        if (source) { origin = source.getBoundingClientRect(); cardKey = source.dataset.cardKey; }
+      }
       const res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex });
       if (res.error) return alert(res.error);
       renderCardState(res.room, res.state, res.myId);
+      if (origin && cardKey && res.room.game_type === "durak") {
+        const target = document.querySelector(`#tableBoardCards [data-card-key="${CSS.escape(cardKey)}"]`);
+        if (target) {
+          const to = target.getBoundingClientRect();
+          const dx = origin.left - to.left, dy = origin.top - to.top;
+          target.animate([
+            { transform: `translate(${dx}px,${dy}px) scale(${origin.width/to.width},${origin.height/to.height})`, opacity: .75 },
+            { transform: getComputedStyle(target).transform === "none" ? "translate(0,0) scale(1)" : getComputedStyle(target).transform, opacity: 1 }
+          ], { duration: 430, easing: "cubic-bezier(.18,.78,.25,1.15)" });
+        }
+      }
     };
     window.tttMove = async (cell) => {
       if (!STATE.activeRoomId) return;
