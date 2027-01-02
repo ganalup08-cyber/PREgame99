@@ -64,7 +64,7 @@
       });
       window.setTimeout(function () {
         if (!window.__pregameBootStarted && !document.getElementById("pregameEarlyDiagnostic")) {
-          reveal("Главный скрипт не запустил приложение за 12 секунд. Возможно, ошибка произошла до функции запуска или Telegram SDK не загрузился. SDK: " + (window.Telegram?.WebApp ? "загружен" : "не загружен") + "; readyState: " + document.readyState);
+          reveal("Главный скрипт не запустил приложение за 12 секунд. Этап: " + (window.__pregameBootStage || "главный скрипт не начал выполняться") + ". Последняя ошибка: " + (window.__pregameLastBootError || "не зафиксирована") + ". SDK: " + (window.Telegram?.WebApp ? "загружен" : "не загружен") + "; readyState: " + document.readyState);
         }
       }, 12000);
     })();
@@ -1074,6 +1074,7 @@
     </nav>
   </div>
   <script>
+    window.__pregameBootStage = "main-script-entered";
     const $ = (id) => document.getElementById(id);
     const DOMAIN_TG = ["https:/", "t.me"].join("/");
 
@@ -2347,6 +2348,7 @@
       };
     }
 
+    window.__pregameBootStage = "main-script-initialization-complete";
     let pregameAppStarted = false;
     function startPreGameApp() {
       if (pregameAppStarted) return;
