@@ -1037,7 +1037,7 @@ export default {
 
         const cur = currency === "stars" ? "stars" : "coins";
         const safeBet = Math.floor(Number(bet) || 0);
-        if (!Number.isSafeInteger(safeBet) || safeBet < 0 || (safeBet > 0 && safeBet < 20)) {
+        if (!Number.isSafeInteger(safeBet) || safeBet < 0 || (currency === "stars" && safeBet > 0 && safeBet < 20)) {
           return jsonResponse({ error: "Минимальная ставка — 20. Укажи целое число." }, 400);
         }
         let user = await env.DB.prepare("SELECT * FROM users WHERE user_id = ?").bind(tgUser.id).first();
