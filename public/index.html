@@ -373,7 +373,7 @@
 #cardTableScreen.durak-live .deck-stack .playing-card{width:53px;min-width:53px;height:76px}
 #cardTableScreen.durak-live .trump-card-slot{left:0;top:8px;width:66px;height:76px}
 #cardTableScreen.durak-live .trump-card-slot .playing-card{left:15px;top:0;width:51px;min-width:51px;height:74px;transform:rotate(90deg)}
-#cardTableScreen.durak-live #durakBitoPile{position:absolute;top:10px;left:10px;width:56px;height:76px}
+#cardTableScreen.durak-live #durakBitoPile{position:absolute;top:auto;bottom:calc(148px + env(safe-area-inset-bottom));left:10px;right:auto;width:56px;height:76px;z-index:8;filter:drop-shadow(0 5px 7px #001b12aa)}
 #cardTableScreen.durak-live #durakBitoPile .playing-card{width:48px;min-width:48px;height:68px}
 #cardTableScreen.durak-live #durakBitoPile span{position:absolute;top:74px;left:0;font-size:9px;color:#d5e2d2;white-space:nowrap}
 #cardTableScreen.durak-live #trumpBadge{font-size:10px;color:#e8d59e}
@@ -387,6 +387,8 @@
 #cardTableScreen.durak-live #myHandCards .playing-card{width:clamp(62px,16vw,82px);min-width:clamp(62px,16vw,82px);height:clamp(94px,24vw,122px);flex:0 0 clamp(62px,16vw,82px);margin-left:clamp(-23px,-4vw,-12px);border-radius:8px;box-shadow:0 5px 12px #001b12aa}
 #cardTableScreen.durak-live #myHandCards .playing-card:first-child{margin-left:0}
 #cardTableScreen.durak-live #myHandCards .playing-card.playable:active{transform:translateY(-22px) scale(1.06)}
+#cardTableScreen.durak-live #myHandCards .playing-card.durak-card-selected{transform:translateY(-25px) rotate(0deg) scale(1.08);outline:2px solid #f6d77b;outline-offset:2px;z-index:80;filter:drop-shadow(0 0 9px #f6d77b99)}
+#cardTableScreen.durak-live #durakBitoPile .playing-card{position:absolute;left:0;top:0}
 #cardTableScreen.durak-live .pc-corner{font-size:15px}.pc-corner i{font-size:14px}
 #cardTableScreen.durak-live .pc-suit{font-size:30px}
 #cardTableScreen.durak-live #cardActionBtns{display:flex;gap:8px;min-height:42px;padding:2px 4px}
@@ -970,7 +972,35 @@
         if (res.ok&&!window.__durakActionPending&&!window.__durakDragActive) renderCardState(res.room, res.state, res.myId);
       }, 1500);
     }
+    window.playDurakCardSound=(kind="move")=>{
+      try{
+        const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+        const ctx=window.__durakAudioCtx||(window.__durakAudioCtx=new Ctx());
+        if(ctx.state==="suspended")ctx.resume();
+        const now=ctx.currentTime,duration=kind==="shuffle"?.22:.12;
+        const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);
+        for(let i=0;i<data.length;i++){const fade=Math.pow(1-i/data.length,kind==="shuffle"?1.4:2.8);data[i]=(Math.random()*2-1)*fade;}
+        const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+        src.buffer=buffer;filter.type="bandpass";filter.frequency.value=kind==="shuffle"?1700:2400;filter.Q.value=.65;
+        gain.gain.setValueAtTime(kind==="select"?.045:.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+        src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(now);src.stop(now+duration);
+      }catch(_){}
+    };
+    window.flyDurakCard=(card,fromRect,toRect,kind="move",delay=0)=>{
+      if(!card||!fromRect||!toRect)return;
+      const ghost=card.cloneNode(true);Object.assign(ghost.style,{position:"fixed",left:fromRect.left+"px",top:fromRect.top+"px",width:fromRect.width+"px",height:fromRect.height+"px",margin:"0",zIndex:"100000",pointerEvents:"none",transform:"none",transition:"none"});
+      document.body.appendChild(ghost);
+      const dx=toRect.left-fromRect.left,dy=toRect.top-fromRect.top;
+      setTimeout(()=>{ghost.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${toRect.width/fromRect.width},${toRect.height/fromRect.height}) rotate(${kind==="discard"?18:0}deg)`,opacity:.92}],{duration:kind==="draw"?520:390,easing:"cubic-bezier(.2,.75,.25,1)"}).onfinish=()=>ghost.remove();},delay);
+      window.playDurakCardSound?.(kind==="draw"?"shuffle":"move");
+    };
     function renderCardState(room, st, myId) {
+      const isDurakRender=room.game_type==="durak";
+      const oldHandRects=new Map(),oldTableRects=new Map();
+      if(isDurakRender){
+        document.querySelectorAll("#myHandCards .playing-card[data-card-key]").forEach(c=>oldHandRects.set(c.dataset.cardKey,{rect:c.getBoundingClientRect(),node:c.cloneNode(true)}));
+        document.querySelectorAll("#tableBoardCards .playing-card[data-card-key]").forEach(c=>oldTableRects.set(c.dataset.cardKey,{rect:c.getBoundingClientRect(),node:c.cloneNode(true)}));
+      }
       const sym = room.currency === "stars" ? "⭐" : "🪙";
       $("cardRoomTitle").textContent = `${GAME_TITLES[room.game_type]} #${room.id}`; $("durakMenuTitle").textContent="Меню: "+(GAME_TITLES[room.game_type]||"Игра");
       $("cardPotBadge").textContent = `Банк: ${(room.bet || 0) * 2} ${sym}`;
@@ -1024,6 +1054,29 @@
                   ? `<button class="btn-primary full-w" onclick="sendCardMove(&quot;bito&quot;)">✓ Бито</button>`
                   : "")))
           : "";
+        const newHandNodes=[...$("myHandCards").querySelectorAll(".playing-card[data-card-key]")];
+        const newHandKeys=new Set(newHandNodes.map(c=>c.dataset.cardKey));
+        const deckSource=$("cardTableScreen").querySelector(".deck-stack .deck-top")||$("cardTableScreen").querySelector(".deck-stack .playing-card");
+        const deckRect=deckSource?.getBoundingClientRect();
+        for(const card of newHandNodes){
+          const key=card.dataset.cardKey,old=oldHandRects.get(key);
+          if(!old&&deckRect)window.flyDurakCard(oldTableRects.get(key)?.node||card,deckRect,card.getBoundingClientRect(),"draw",Math.random()*100);
+        }
+        for(const [key,old] of oldHandRects){
+          if(!newHandKeys.has(key)){
+            const target=$("tableBoardCards").querySelector(`.playing-card[data-card-key="${CSS.escape(key)}"]`);
+            if(target)window.flyDurakCard(old.node,old.rect,target.getBoundingClientRect(),"move");
+          }
+        }
+        const newTableKeys=new Set([...$("tableBoardCards").querySelectorAll(".playing-card[data-card-key]")].map(c=>c.dataset.cardKey));
+        for(const [key,old] of oldTableRects){
+          if(!newTableKeys.has(key)){
+            const pile=$("durakBitoPile"),target=pile?.getBoundingClientRect();
+            if(target)window.flyDurakCard(old.node,old.rect,{left:target.left,top:target.top,width:48,height:68},"discard");
+          }
+        }
+        if((window.__durakLastDiscardCount||0)<Number(st.discardCount||0))window.playDurakCardSound?.("shuffle");
+        window.__durakLastDiscardCount=Number(st.discardCount||0);
       } else if (room.game_type === "21") {
         $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
         $("cardActionBtns").innerHTML = myTurn && !me.stand ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>` : `<span style="font-size:12px;color:#94a3b8;">Ждём соперника...</span>`;
@@ -1185,6 +1238,17 @@
         const dropped=!!(z&&x>=z.left-32&&x<=z.right+32&&y>=z.top-32&&y<=z.bottom+32);
         cleanup();
         if(d.moved){suppressClickUntil=Date.now()+500;if(dropped){const currentIndex=[...hand.querySelectorAll(".playing-card")].findIndex(c=>c.dataset.cardKey===d.cardKey);if(currentIndex>=0)await window.sendCardMove("play",currentIndex);}}
+        else if(d.cardKey){
+          suppressClickUntil=Date.now()+500;
+          const selected=window.__durakSelectedKeys||(window.__durakSelectedKeys=new Set());
+          if(selected.has(d.cardKey))selected.delete(d.cardKey);else selected.add(d.cardKey);
+          const current=hand.querySelector(`.playing-card[data-card-key="${CSS.escape(d.cardKey)}"]`);
+          if(current)current.classList.toggle("durak-card-selected",selected.has(d.cardKey));
+          const oldButton=$("durakAttackSelected");
+          if(oldButton)oldButton.remove();
+          if(selected.size){const b=document.createElement("button");b.id="durakAttackSelected";b.className="btn-primary full-w";b.textContent="⚔️ Подкинуть "+selected.size+" карт";b.onclick=()=>window.sendDurakSelected();$("cardActionBtns").prepend(b);}
+          window.playDurakCardSound?.("select");
+        }
       },{passive:true});
       const cancel=(e)=>{if(drag&&e.pointerId===drag.pointerId)cleanup();};
       window.addEventListener("pointercancel",cancel,{passive:true});
@@ -1193,24 +1257,6 @@
       hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
     })();
     window.__durakSelectedKeys = window.__durakSelectedKeys || new Set();
-    if(!window.__durakSelectBound){
-      $("myHandCards").addEventListener("click",(e)=>{
-        if(!$("cardTableScreen").classList.contains("durak-live") || window.__durakActionPending)return;
-        const card=e.target.closest(".playing-card[data-card-key]");
-        if(!card || !card.classList.contains("playable"))return;
-        const key=card.dataset.cardKey, selected=window.__durakSelectedKeys;
-        if(selected.has(key))selected.delete(key);else selected.add(key);
-        card.classList.toggle("durak-card-selected",selected.has(key));
-        const old=$("durakAttackSelected");
-        if(old)old.textContent="⚔️ Подкинуть "+selected.size+" карт";
-        if(!selected.size && old)old.remove();
-        if(selected.size && !old){
-          const b=document.createElement("button");b.id="durakAttackSelected";b.className="btn-primary full-w";b.textContent="⚔️ Подкинуть "+selected.size+" карт";b.onclick=()=>window.sendDurakSelected();
-          $("cardActionBtns").prepend(b);
-        }
-      });
-      window.__durakSelectBound=true;
-    }
     window.sendDurakSelected=async()=>{
       const keys=[...(window.__durakSelectedKeys||[])];
       if(!keys.length || window.__durakActionPending)return;
