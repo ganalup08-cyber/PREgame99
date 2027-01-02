@@ -90,7 +90,7 @@
         // Это не доказывает падение PRE×GAME — не перекрываем таким событием игру.
         const message = event.message || "";
         const hasSource = !!(event.filename || event.lineno || event.colno);
-        if (message === "Script error." && !hasSource && !event.error) {
+        if (message.trim().toLowerCase() === "script error." && !hasSource) {
           window.__pregameOpaqueScriptErrors = (window.__pregameOpaqueScriptErrors || 0) + 1;
           console.warn("[PREGAME] Opaque WebView script error ignored", window.__pregameOpaqueScriptErrors);
           return;
