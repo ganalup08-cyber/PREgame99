@@ -1785,9 +1785,17 @@ export default {
     }
 
     if (env.ASSETS) {
-      const assetResponse = await env.ASSETS.fetch(request);
+      let assetResponse = await env.ASSETS.fetch(request);
+
+      // Некоторые варианты публикации Workers Assets не подставляют index.html
+      // автоматически для корневого URL. В таком случае явно запрашиваем файл.
+      if (request.method === "GET" && url.pathname === "/" && !assetResponse.ok) {
+        const indexUrl = new URL(request.url);
+        indexUrl.pathname = "/index.html";
+        assetResponse = await env.ASSETS.fetch(new Request(indexUrl.toString(), request));
+      }
+
       // Главный HTML не должен оставаться в кеше Telegram WebView/браузера.
-      // Остальные статические ресурсы оставляем на штатной политике Cloudflare.
       if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
         const headers = new Headers(assetResponse.headers);
         headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
@@ -1795,6 +1803,7 @@ export default {
         headers.set("Cloudflare-CDN-Cache-Control", "no-store");
         headers.set("Pragma", "no-cache");
         headers.set("Expires", "0");
+        headers.set("X-PreGame-Build", "startup-root-fallback-2027-01-02");
         return new Response(assetResponse.body, {
           status: assetResponse.status,
           statusText: assetResponse.statusText,
