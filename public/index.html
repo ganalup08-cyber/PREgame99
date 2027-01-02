@@ -2347,15 +2347,8 @@
       function applyLanguage(nextLanguage) {
         language = translations[nextLanguage] ? nextLanguage : 'ru';
         document.documentElement.lang = language === 'tg' ? 'tg' : language;
-        document.body.querySelectorAll('*').forEach(restoreElement);
-        document.body.childNodes.forEach(n => {
-          if (n.nodeType === Node.TEXT_NODE && originalText.has(n)) {
-            n.nodeValue = originalText.get(n);
-            translatedText.delete(n);
-          }
-        });
-        document.querySelectorAll('body *').forEach(translateElement);
-        document.body.childNodes.forEach(n => { if (n.nodeType === Node.TEXT_NODE) translateText(n); });
+        restoreElement(document.body);
+        translateElement(document.body);
         window.__pregameLanguage = language;
         try { localStorage.setItem('pregame_language', language); } catch (_) {}
       }
