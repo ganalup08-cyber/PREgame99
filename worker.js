@@ -316,6 +316,49 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Диагностика запуска: эти маршруты намеренно выполняются ДО D1.
+    // Они позволяют проверить Worker и раздачу HTML, даже если база недоступна.
+    if (url.pathname === "/__health") {
+      return new Response("PREGAME_WORKER_OK_2027-01-02", {
+        status: 200,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+      });
+    }
+
+    if (url.pathname === "/__diag") {
+      const result = {
+        worker: "PREGAME_DIAG_2027-01-02",
+        method: request.method,
+        assetsBinding: !!env.ASSETS,
+        databaseBinding: !!env.DB,
+        pages: {}
+      };
+      if (env.ASSETS && request.method === "GET") {
+        for (const path of ["/", "/index.html"]) {
+          try {
+            const assetUrl = new URL(request.url);
+            assetUrl.pathname = path;
+            const response = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET" }));
+            const html = await response.text();
+            result.pages[path] = {
+              status: response.status,
+              contentType: response.headers.get("content-type"),
+              bytes: new TextEncoder().encode(html).length,
+              hasHtml: /<!doctype html/i.test(html),
+              hasAppTitle: html.includes("PRE×GAME"),
+              hasTelegramSdk: html.includes("telegram-web-app.js"),
+              hasStartupError: html.includes("startupErrorPanel"),
+              hasInitApp: html.includes("initApp"),
+              hasLanguagePicker: html.includes("languagePicker")
+            };
+          } catch (error) {
+            result.pages[path] = { error: String(error?.message || error) };
+          }
+        }
+      }
+      return jsonResponse(result);
+    }
+
     if (request.method === "OPTIONS") {
       return jsonResponse({ ok: true });
     }
