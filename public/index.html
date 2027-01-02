@@ -253,6 +253,28 @@
 #cardTableScreen #cardStatusLog{max-width:95%;min-height:19px;color:#fff1c2;text-align:center;text-shadow:0 2px 4px #002416;line-height:1.35}
 #cardTableScreen #cardActionBtns{padding:5px 12px 3px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
 #cardTableScreen #cardActionBtns button{min-height:43px;border-radius:14px;box-shadow:0 5px 13px #0004}
+/* Texas Hold'em controls and hand-ranking drawer */
+#cardTableScreen #cardActionBtns:has(.poker-actions-wrap){display:block;min-height:0;padding:7px 10px 10px}
+.poker-actions-wrap{width:100%;max-width:520px;margin:0 auto}
+.poker-table-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.poker-table-stats span{padding:7px 5px;border:1px solid #d7b66a44;border-radius:10px;background:linear-gradient(145deg,#102d24,#091b18);color:#bcd6c8;font-size:9px;text-align:center}
+.poker-table-stats b{display:block;margin-top:3px;color:#fff0bd;font-size:12px}
+.poker-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.poker-action{min-height:44px;border:1px solid #ffffff25;border-radius:12px;padding:8px 5px;color:#fff;font-size:12px;font-weight:900;box-shadow:0 4px 12px #0005}
+.poker-check{background:linear-gradient(145deg,#267b58,#145239);border-color:#80d5a3}
+.poker-bet{background:linear-gradient(145deg,#1e6c83,#124153);border-color:#62d5df}
+.poker-call{background:linear-gradient(145deg,#2868a7,#173c70);border-color:#85bfff}
+.poker-raise{background:linear-gradient(145deg,#b58a35,#75501c);border-color:#f2d17a;color:#fff8df}
+.poker-fold{background:linear-gradient(145deg,#873d42,#4b2029);border-color:#d98282}
+.poker-combos-btn{width:100%;margin-top:7px;min-height:36px;border:1px solid #d7b66a66;border-radius:11px;background:#10271f;color:#f4e5b8;font-size:11px;font-weight:900}
+.poker-wait{display:block;padding:12px;text-align:center;color:#c6d7ce;font-size:12px}
+#durakInfoModal .poker-rank-list{display:grid;gap:7px;margin-top:12px}
+#durakInfoModal .poker-rank-row{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;padding:9px;border:1px solid #d7b66a44;border-radius:12px;background:linear-gradient(145deg,#132d25,#0b1918)}
+#durakInfoModal .poker-rank-icon{font-size:21px;text-align:center;color:#f0d38b}
+#durakInfoModal .poker-rank-row b{display:block;color:#fff0c4;font-size:12px}
+#durakInfoModal .poker-rank-row small{display:block;margin-top:2px;color:#b7cbbf;font-size:10px;line-height:1.35}
+#durakInfoModal .poker-rank-note{color:#b9c9c0;font-size:11px;line-height:1.5;margin-top:10px}
+
 #durakStickerBar{padding:3px 8px 6px}
 #durakStickerBar button{background:linear-gradient(145deg,#174b38,#09281f);border-color:#d7b66a66;box-shadow:0 4px 9px #0004;transition:transform .12s}
 #durakStickerBar button:active{transform:scale(.88)}
@@ -1441,9 +1463,24 @@
         $("trumpBadge").textContent = "Блэкджек"; $("deckCountBadge").textContent = `Колода: ${st.deckCount}`; $("tableBoardCards").innerHTML = "";
         $("cardActionBtns").innerHTML = myTurn && !me.stand ? `<button class="btn-primary" style="flex:1" onclick="sendCardMove('hit')">🃏 Ещё</button><button class="btn-secondary" style="flex:1" onclick="sendCardMove('stand')">✋ Хватит</button>` : `<span style="font-size:12px;color:#94a3b8;">Ждём соперника...</span>`;
       } else if (room.game_type === "poker") {
-        $("trumpBadge").textContent = "Холдем"; $("deckCountBadge").textContent = `Стол: ${(st.community || []).length}/5`;
+        const poker=st.poker||{}, ps=poker.players||[];
+        const mine=ps.find(p=>Number(p.id)===Number(myId))||{stack:1000,roundBet:0};
+        const theirs=ps.find(p=>Number(p.id)!==Number(myId))||{stack:1000,roundBet:0};
+        const toCall=Math.max(0,(Number(poker.currentBet)||0)-(Number(mine.roundBet)||0));
+        const stageNames={preflop:"ПРЕФЛОП",flop:"ФЛОП",turn:"ТЁРН",river:"РИВЕР"};
+        $("trumpBadge").textContent = "ХОЛДЕМ · "+(stageNames[poker.stage]||"РАЗДАЧА");
+        $("deckCountBadge").textContent = "Банк: "+(Number(poker.pot)||0)+" фишек";
+        $("cardPotBadge").textContent = "Приз стола: "+((Number(room.bet)||0)*2)+(room.currency==="stars"?" ⭐":" 🪙");
         $("tableBoardCards").innerHTML = (st.community || []).map((c) => renderCardHtml(c)).join("");
-        $("cardActionBtns").innerHTML = myTurn ? `<button class="btn-primary full-w" onclick="sendCardMove('check')">✅ Чек / Далее</button>` : `<span style="font-size:12px;color:#94a3b8;">Слово соперника...</span>`;
+        const actionInfo=`<div class="poker-table-stats"><span>Твои фишки <b>${mine.stack}</b></span><span>Ставка к ответу <b>${toCall}</b></span><span>Соперник <b>${theirs.stack}</b></span></div>`;
+        const combos='<button class="poker-combos-btn" onclick="showPokerCombinations()">♣ Комбинации</button>';
+        let actions='<span class="poker-wait">Ход соперника…</span>';
+        if(myTurn){
+          actions=toCall>0
+            ? `<button class="poker-action poker-call" onclick="sendCardMove('call')">↔ Уравнять ${toCall}</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,20)">↗ Повысить +20</button><button class="poker-action poker-raise" onclick="sendCardMove('raise',null,null,50)">⬆ Повысить +50</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`
+            : `<button class="poker-action poker-check" onclick="sendCardMove('check')">✓ Чек</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,20)">＋ Ставка 20</button><button class="poker-action poker-bet" onclick="sendCardMove('bet',null,null,50)">⬆ Ставка 50</button><button class="poker-action poker-fold" onclick="sendCardMove('fold')">✕ Сбросить</button>`;
+        }
+        $("cardActionBtns").innerHTML=`<div class="poker-actions-wrap">${actionInfo}<div class="poker-action-grid">${actions}</div>${combos}</div>`;
       } else if (room.game_type === "tictactoe") {
         $("trumpBadge").textContent = "3×3"; $("deckCountBadge").textContent = myTurn ? "Твой ход" : "Ход соперника";
         $("oppHandCards").innerHTML = ""; $("myHandCards").innerHTML = "";
@@ -1507,6 +1544,23 @@
       $("gameMenuSettings").onclick=()=>window.showDurakSettings();
       $("gameMenuClose").onclick=()=>$("durakMenuModal").classList.add("hidden");
       $("durakMenuModal").classList.remove("hidden");
+    };
+
+    window.showPokerCombinations=()=>{
+      $("durakInfoTitle").textContent="♠️ Покерные комбинации";
+      $("durakInfoBody").innerHTML='<p style="color:#c9d8cf;font-size:11px;line-height:1.45">Комбинации от самой сильной к самой слабой. Используется лучшая пятёрка из твоих двух карт и пяти общих.</p><div class="poker-rank-list">'+[
+        ["👑","Роял-флеш","10, J, Q, K, A одной масти."],
+        ["🌟","Стрит-флеш","Пять карт подряд одной масти."],
+        ["🃏","Каре","Четыре карты одного достоинства."],
+        ["🏠","Фулл-хаус","Тройка одного достоинства и пара."],
+        ["♠️","Флеш","Пять карт одной масти, не подряд."],
+        ["📈","Стрит","Пять карт подряд разных мастей."],
+        ["🎯","Тройка","Три карты одного достоинства."],
+        ["✌️","Две пары","Две разные пары."],
+        ["🂡","Пара","Две карты одного достоинства."],
+        ["⭐","Старшая карта","Если комбинаций нет — решает старшая карта."]
+      ].map(x=>'<div class="poker-rank-row"><span class="poker-rank-icon">'+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>').join("")+'</div><p class="poker-rank-note">Подсказка: масти между собой не старше и не младше. При одинаковой комбинации сравниваются старшие карты (кикеры).</p><button class="btn-primary full-w" style="margin-top:12px" onclick="$(\'durakInfoModal\').classList.add(\'hidden\')">Понятно</button>';
+      $("durakInfoModal").classList.remove("hidden");
     };
     window.showDurakRules=()=>{$("durakMenuModal").classList.add("hidden");$("durakInfoTitle").textContent="📖 Правила";$("durakInfoBody").textContent="Правила зависят от выбранного режима. В «Дураке» нужно избавиться от карт, отбиваясь старшими картами той же масти или козырями; остальные могут подкидывать совпадающие номиналы. В «21» нужно набрать как можно ближе к 21, не перебрав. В покере собирают лучшую комбинацию из пяти карт. В крестиках-ноликах нужно собрать линию из трёх символов. В морском бою нужно потопить флот соперника. В реакции нужно нажать после сигнала быстрее остальных.";$("durakInfoModal").classList.remove("hidden");};
     window.showDurakSettings=()=>{$("durakMenuModal").classList.add("hidden");$("durakInfoTitle").textContent="⚙️ Настройки стола";$("durakInfoBody").innerHTML="<p>Анимации карт: <button id=durakAnimToggle>Вкл / Выкл</button></p><p>Быстрые стикеры и оформление карт сохраняются в твоём профиле.</p>";$("durakInfoModal").classList.remove("hidden");$("durakAnimToggle").onclick=()=>{document.getElementById("cardTableScreen").classList.toggle("durak-no-anim");};};
@@ -1708,7 +1762,7 @@
       hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
     })();
     window.__durakSelectedKeys = new Set();
-    window.sendCardMove = async (move, cardIndex = null, targetPairIndex = null) => {
+    window.sendCardMove = async (move, cardIndex = null, targetPairIndex = null, amount = null) => {
       if(window.__durakActionPending)return;
       window.__durakActionPending=true;
       let origin = null, cardKey = null;
@@ -1717,7 +1771,7 @@
         if (source) { origin = source.getBoundingClientRect(); cardKey = source.dataset.cardKey; }
       }
       let res;
-      try { res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex, targetPairIndex }); }
+      try { res = await api("/api/cards/action", { roomId: STATE.activeRoomId, move, cardIndex, targetPairIndex, amount }); }
       catch(e) { window.__durakActionPending=false; return alert("Не удалось выполнить ход: "+e.message); }
       window.__durakActionPending=false;
       if (res.error) return alert(res.error);
