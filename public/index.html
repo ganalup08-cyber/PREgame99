@@ -153,9 +153,11 @@
     .react-pad.go { background: #22c55e; border-color: #16a34a; color: #fff; animation: pulseWait 1.2s infinite; }
     @keyframes pulseWait { 0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); } 50% { box-shadow: 0 0 22px rgba(34, 197, 94, 0.3); } }
 #cardTableScreen .table-center{position:relative;overflow:visible;border:5px solid #805b32;border-radius:28px;background:radial-gradient(ellipse,#16805b,#07513d 65%,#043729);box-shadow:inset 0 0 0 2px #b18a4366,0 8px 22px #0008}
-#cardTableScreen #myHandCards{height:clamp(118px,24vh,166px);align-items:flex-end;justify-content:center;overflow:visible;gap:0}
-#cardTableScreen #myHandCards .playing-card{flex:0 0 54px;margin-left:-15px;transform:translateY(var(--fan-y,0)) rotate(var(--fan-r,0));transform-origin:50% 112%;transition:transform .2s;z-index:var(--fan-z,1);box-shadow:0 7px 16px #0006}
+#cardTableScreen #myHandCards{height:clamp(112px,22vh,158px);width:100%;max-width:100%;align-items:flex-end;justify-content:center;overflow:hidden;gap:0;padding:4px 2px 7px;position:relative;touch-action:pan-y}
+#cardTableScreen #myHandCards .playing-card{flex:0 0 54px;width:54px;min-width:54px;margin-left:var(--fan-overlap,-15px);transform:translateY(var(--fan-y,0)) rotate(var(--fan-r,0));transform-origin:50% 112%;transition:transform .2s;z-index:var(--fan-z,1);box-shadow:0 7px 16px #0006}
 #cardTableScreen #myHandCards .playing-card:first-child{margin-left:0}
+#cardTableScreen #myHandCards .playing-card.durak-card-selected{transform:translateY(-24px) rotate(var(--fan-r,0)) scale(1.04);z-index:100!important;outline:2px solid #facc15;outline-offset:1px}
+@media(max-width:430px){#cardTableScreen #myHandCards{height:clamp(104px,20vh,142px)}#cardTableScreen #myHandCards .playing-card{flex-basis:50px;width:50px;min-width:50px}}
 #cardTableScreen #myHandCards .playing-card.playable:active{transform:translateY(-25px) scale(1.08);z-index:30}
 #cardTableScreen .playing-card{width:56px;min-width:56px;height:82px;border:1px solid #f8e8c7;border-radius:9px;background:linear-gradient(145deg,#fffef9,#e7dfcf);box-shadow:0 4px 12px #0005;color:#172033}
 #cardTableScreen .deck-display{position:relative;gap:0}
@@ -1018,7 +1020,7 @@
       const alreadyPassed = isDurak && (st.passedIds || []).includes(Number(myId));
       const hasUncoveredAttack = isDurak && (st.table || []).some(p => !p.defense);
       const canPlayDurakCard = isDurak && myTurn && !alreadyPassed && (!isDefenderNow || hasUncoveredAttack);
-      $("myHandCards").innerHTML = (me.hand || []).map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,canPlayDurakCard).replace('class="playing-card ','style="--fan-r:'+d*3.1+'deg;--fan-y:'+Math.abs(d)*1.5+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join(""); if(isDurak) $("myHandCards").querySelectorAll(".playing-card").forEach(c=>c.removeAttribute("onclick"));
+      const handCards=me.hand||[]; const handWidth=$("myHandCards").clientWidth||window.innerWidth; const cardWidth=window.innerWidth<=430?50:54; const overlap=handCards.length>1?Math.max(8,Math.min(cardWidth-5,(handWidth-cardWidth)/(handCards.length-1))):cardWidth; const fanMargin=-(cardWidth-overlap); $("myHandCards").innerHTML = handCards.map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,canPlayDurakCard).replace('class="playing-card ','style="--fan-overlap:'+fanMargin+'px;--fan-r:'+d*1.15+'deg;--fan-y:'+Math.min(9,Math.abs(d)*.35)+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join(""); if(isDurak) $("myHandCards").querySelectorAll(".playing-card").forEach(c=>c.removeAttribute("onclick"));
       if(isDurak){const selected=window.__durakSelectedKeys||new Set();$("myHandCards").querySelectorAll(".playing-card").forEach(c=>c.classList.toggle("durak-card-selected",selected.has(c.dataset.cardKey)));}
       $("myScore21").classList.toggle("hidden", room.game_type !== "21");
       if (room.game_type === "21") $("myScore21").textContent = `Очки: ${me.score21 || 0}`;
@@ -1232,23 +1234,26 @@
         drag.ghost.style.filter=over?"drop-shadow(0 0 14px #ffe08a)":"drop-shadow(0 8px 14px #0009)";
         drag.ghost.style.scale=over?"1.08":"1";
       },{passive:false});
+      const selectHandCard = (cardKey) => {
+        const selected=window.__durakSelectedKeys||(window.__durakSelectedKeys=new Set());
+        if(selected.has(cardKey)) selected.delete(cardKey); else selected.add(cardKey);
+        const current=hand.querySelector(`.playing-card[data-card-key="${CSS.escape(cardKey)}"]`);
+        if(current) current.classList.toggle("durak-card-selected",selected.has(cardKey));
+        let button=$("durakAttackSelected");
+        if(!selected.size){button?.remove();return;}
+        if(!button){button=document.createElement("button");button.id="durakAttackSelected";button.className="btn-primary full-w";button.onclick=()=>window.sendDurakSelected();$("cardActionBtns").prepend(button);}
+        button.textContent="⚔️ Выложить "+selected.size+" карт";
+        window.playDurakCardSound?.("select");
+      };
       window.addEventListener("pointerup",async(e)=>{
         if(!drag||e.pointerId!==drag.pointerId)return;
         const d=drag,z=dropRect(),x=e.clientX,y=e.clientY;
         const dropped=!!(z&&x>=z.left-32&&x<=z.right+32&&y>=z.top-32&&y<=z.bottom+32);
         cleanup();
-        if(d.moved){suppressClickUntil=Date.now()+500;if(dropped){const currentIndex=[...hand.querySelectorAll(".playing-card")].findIndex(c=>c.dataset.cardKey===d.cardKey);if(currentIndex>=0)await window.sendCardMove("play",currentIndex);}}
-        else if(d.cardKey){
-          suppressClickUntil=Date.now()+500;
-          const selected=window.__durakSelectedKeys||(window.__durakSelectedKeys=new Set());
-          if(selected.has(d.cardKey))selected.delete(d.cardKey);else selected.add(d.cardKey);
-          const current=hand.querySelector(`.playing-card[data-card-key="${CSS.escape(d.cardKey)}"]`);
-          if(current)current.classList.toggle("durak-card-selected",selected.has(d.cardKey));
-          const oldButton=$("durakAttackSelected");
-          if(oldButton)oldButton.remove();
-          if(selected.size){const b=document.createElement("button");b.id="durakAttackSelected";b.className="btn-primary full-w";b.textContent="⚔️ Подкинуть "+selected.size+" карт";b.onclick=()=>window.sendDurakSelected();$("cardActionBtns").prepend(b);}
-          window.playDurakCardSound?.("select");
-        }
+        // Перетаскивание на стол только выбирает карту. Ход выполняется
+        // отдельной кнопкой после выбора всех нужных карт.
+        if(d.moved){suppressClickUntil=Date.now()+500;if(dropped)selectHandCard(d.cardKey);}
+        else if(d.cardKey){suppressClickUntil=Date.now()+500;selectHandCard(d.cardKey);}
       },{passive:true});
       const cancel=(e)=>{if(drag&&e.pointerId===drag.pointerId)cleanup();};
       window.addEventListener("pointercancel",cancel,{passive:true});
