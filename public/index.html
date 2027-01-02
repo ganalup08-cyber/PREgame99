@@ -2410,13 +2410,8 @@
     } else {
       startPreGameApp();
     }
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) {
-        pregameAppStarted = false;
-        startPreGameApp();
-      }
-    });
-
+    // При восстановлении страницы из BFCache JS-контекст и состояние уже живы.
+    // Повторный initApp() создавал повторную инициализацию поверх существующей игры.
     window.addEventListener("error", (event) => {
       console.error("[PREGAME SCRIPT ERROR]", event.error || event.message);
     });
