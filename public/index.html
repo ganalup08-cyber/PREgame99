@@ -481,6 +481,24 @@
 #cardTableScreen[data-game="battleship"][data-skin="navy"] .table-center{background:radial-gradient(ellipse,#1b344e,#07111f 78%);border-color:#a7b8c9}
 #cardTableScreen[data-game="reaction"][data-skin="laser"] .table-center{background:radial-gradient(ellipse,#5b176b,#130922 78%);border-color:#ff62ef;box-shadow:0 0 32px #ff62ef55}
 #cardTableScreen[data-game="reaction"][data-skin="toxic"] .table-center{background:radial-gradient(ellipse,#24562b,#081b12 78%);border-color:#b5ff4b;box-shadow:0 0 32px #b5ff4b44}
+
+    /* Individual identity for every game menu */
+    #durakMenuModal .modal-card{position:relative;overflow:hidden;border:1px solid var(--menu-accent,rgba(148,163,184,.35));background:radial-gradient(ellipse at 50% -25%,var(--menu-glow,rgba(148,163,184,.2)),transparent 65%),linear-gradient(155deg,#111827,#080d18 78%);box-shadow:0 22px 70px rgba(0,0,0,.55),0 0 28px var(--menu-glow,transparent)}
+    #durakMenuModal .modal-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--menu-accent,#94a3b8),transparent)}
+    .game-menu-emblem{width:58px;height:58px;display:grid;place-items:center;margin:2px auto 10px;border-radius:18px;font-size:30px;background:var(--menu-glow,rgba(148,163,184,.15));border:1px solid var(--menu-accent,rgba(148,163,184,.4));box-shadow:0 0 24px var(--menu-glow,transparent)}
+    .game-menu-kicker{text-align:center;font-size:9px;letter-spacing:3px;font-weight:900;color:var(--menu-accent,#cbd5e1);margin-bottom:5px}
+    #durakMenuTitle{text-align:center;margin:0 0 8px}
+    .game-menu-description{text-align:center;color:#b8c5d6;font-size:13px;line-height:1.55;margin:0 0 17px}
+    .game-menu-actions{display:grid;gap:9px}
+    .game-menu-actions button{width:100%;min-height:45px;border-radius:12px;border:1px solid var(--menu-accent,rgba(148,163,184,.3));background:linear-gradient(110deg,var(--menu-glow,rgba(148,163,184,.1)),rgba(15,23,42,.9));color:#f8fafc;font-weight:800;text-align:left;padding:11px 14px;transition:transform .16s,filter .16s}
+    .game-menu-actions button:active{transform:scale(.975);filter:brightness(1.25)}
+    #durakMenuModal[data-game="durak"]{--menu-accent:#fbbf24;--menu-glow:rgba(217,119,6,.2)}
+    #durakMenuModal[data-game="21"]{--menu-accent:#facc15;--menu-glow:rgba(234,179,8,.2)}
+    #durakMenuModal[data-game="poker"]{--menu-accent:#34d399;--menu-glow:rgba(16,185,129,.2)}
+    #durakMenuModal[data-game="tictactoe"]{--menu-accent:#60a5fa;--menu-glow:rgba(37,99,235,.23)}
+    #durakMenuModal[data-game="battleship"]{--menu-accent:#38bdf8;--menu-glow:rgba(8,145,178,.23)}
+    #durakMenuModal[data-game="reaction"]{--menu-accent:#c084fc;--menu-glow:rgba(147,51,234,.23)}
+    #raceMenuModal .modal-card{border:1px solid rgba(251,146,60,.55);background:radial-gradient(ellipse at 50% 0,rgba(234,88,12,.24),transparent 65%),linear-gradient(155deg,#1c1917,#09090b);box-shadow:0 20px 65px rgba(0,0,0,.6),0 0 28px rgba(234,88,60,.12)}
 </style>
 </head>
 <body>
@@ -1207,7 +1225,8 @@
       const descriptions={"durak":"Классический карточный стол: подкидывай карты, отбивайся и первым избавься от руки.","21":"Набери сумму ближе к 21, чем соперник, не перебрав.","poker":"Собери сильнейшую комбинацию и забери банк.","tictactoe":"Собери три своих символа в ряд раньше соперника.","battleship":"Найди и потопи весь флот соперника.","reaction":"Дождись сигнала и нажми быстрее остальных."};
       $("durakMenuTitle").textContent=titles[game]||"Меню игры";
       const card=$("durakMenuModal").querySelector(".modal-card");
-      card.innerHTML='<h2 id="durakMenuTitle">'+(titles[game]||"Меню игры")+'</h2><p style="font-size:13px;color:#cbd5e1;line-height:1.5">'+(descriptions[game]||"Настройки игрового стола.")+'</p><button id="gameMenuRules">📖 Правила</button><button id="gameMenuShop">🎨 Оформление игры</button><button id="gameMenuSettings">⚙️ Настройки</button><button id="gameMenuClose" class="btn-secondary">Вернуться к игре</button>';
+      $("durakMenuModal").dataset.game=game;
+      card.innerHTML='<div class="game-menu-emblem">'+(titles[game]||"🎮").split(" ")[0]+'</div><div class="game-menu-kicker">PRE×GAME · '+(game==="21"?"BLACKJACK":game==="poker"?"POKER":game==="tictactoe"?"ARENA":game==="battleship"?"FLEET":game==="reaction"?"REACTION":"CARD TABLE")+'</div><h2 id="durakMenuTitle">'+(titles[game]||"Меню игры")+'</h2><p class="game-menu-description">'+(descriptions[game]||"Настройки игрового стола.")+'</p><div class="game-menu-actions"><button id="gameMenuRules">📖 Правила игры</button><button id="gameMenuShop">🎨 Уникальное оформление</button><button id="gameMenuSettings">⚙️ Настройки</button><button id="gameMenuClose" class="btn-secondary">↩ Вернуться к игре</button></div>';
       $("gameMenuRules").onclick=()=>window.showDurakRules();
       $("gameMenuShop").onclick=()=>{if(game==="durak")window.openDurakShop();else window.openGameCosmeticsShop(game);};
       $("gameMenuSettings").onclick=()=>window.showDurakSettings();
