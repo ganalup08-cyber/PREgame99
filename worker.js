@@ -967,9 +967,17 @@ export default {
       await env.DB.prepare("INSERT OR IGNORE INTO users (user_id, username, first_name, referrer_id, stars_balance, coins) VALUES (?, ?, ?, 0, 0, 0)").bind(tgUser.id,tgUser.username||"",tgUser.first_name||"Игрок").run();
       if (action === "list") {
         const owned = await env.DB.prepare("SELECT cosmetic_id FROM game_cosmetics WHERE user_id=? AND game_type=?").bind(tgUser.id,gameType).all();
-        const active = await env.DB.prepare("SELECT cosmetic_id FROM game_cosmetics WHERE user_id=? AND game_type=? AND cosmetic_id IN (" + catalog.map(()=>"?").join(",") + ") ORDER BY purchased_at DESC LIMIT 1").bind(tgUser.id,gameType,...catalog.map(x=>x.id)).first();
+        const ownedIds=(owned.results||[]).map(x=>x.cosmetic_id);
+        const ownedRows=await env.DB.prepare("SELECT cosmetic_id,purchased_at FROM game_cosmetics WHERE user_id=? AND game_type=?").bind(tgUser.id,gameType).all();
+        const activeByType={};
+        for(const type of [...new Set(catalog.map(x=>x.type))]){
+          const candidates=(ownedRows.results||[]).filter(row=>catalog.some(item=>item.id===row.cosmetic_id&&item.type===type)).sort((a,b)=>(Number(b.purchased_at)||0)-(Number(a.purchased_at)||0));
+          const fallback=catalog.find(item=>item.type===type&&item.price===0);
+          activeByType[type]=candidates[0]?.cosmetic_id||fallback?.id||"";
+        }
+        const latest=(ownedRows.results||[]).slice().sort((a,b)=>(Number(b.purchased_at)||0)-(Number(a.purchased_at)||0))[0];
         const user = await env.DB.prepare("SELECT stars_balance FROM users WHERE user_id=?").bind(tgUser.id).first();
-        return jsonResponse({items:catalog,owned:(owned.results||[]).map(x=>x.cosmetic_id),active:active?.cosmetic_id||catalog[0].id,balance:user?.stars_balance||0,title:titles[gameType]});
+        return jsonResponse({items:catalog,owned:ownedIds,active:latest?.cosmetic_id||catalog[0].id,activeByType,balance:user?.stars_balance||0,title:titles[gameType]});
       }
       const item = catalog.find(x=>x.id===cosmeticId);
       if (!item) return jsonResponse({error:"Предмет не найден"},404);
