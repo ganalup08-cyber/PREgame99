@@ -73,7 +73,9 @@ let schemaPromise = null;
 async function ensureSchema(db) {
   if (schemaPromise) return schemaPromise;
   schemaPromise = (async () => {
-  await db.batch([
+  // D1: создаём таблицы отдельными запросами. Это надёжнее, чем DDL внутри batch,
+  // и позволяет точно увидеть SQL-ошибку конкретной таблицы.
+  const schemaStatements = [
     db.prepare(`CREATE TABLE IF NOT EXISTS bot_treasury (
       id INTEGER PRIMARY KEY,
       stars_earned INTEGER DEFAULT 0,
@@ -159,7 +161,10 @@ async function ensureSchema(db) {
       created_at INTEGER,
       updated_at INTEGER
     )`)
-  ]);
+  ];
+  for (const statement of schemaStatements) {
+    await statement.run();
+  }
   // Миграции для баз, созданных до текущей схемы.
   // Сначала добавляем колонку в существующей базе, и только потом используем её в INSERT.
   await addColumn(db, "bot_treasury", "coins_earned", "INTEGER DEFAULT 0");
