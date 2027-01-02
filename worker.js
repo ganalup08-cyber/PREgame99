@@ -506,7 +506,7 @@ setTimeout(function(){document.getElementById("status").textContent="JAVASCRIPT_
             }
           }
 
-          let webAppUrl = `${url.origin}/?v=20270102-4`;
+          let webAppUrl = `${url.origin}/?v=20270102-5`;
           let btnText = "🎮 Открыть PRE×GAME";
           let inviteMsg = `🏎🃏 <b>Добро пожаловать в портал PRE×GAME!</b>\n\nГоняй в ночном трафике и дрифте, играй в Дурака, 21 и Покер с друзьями бесплатно или на <b>Telegram Stars ⭐</b>!\n\n👇 Жми кнопку ниже, чтобы выбрать игру:`;
 
