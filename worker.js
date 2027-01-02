@@ -976,7 +976,7 @@ export default {
           receivedHits: (st.hits && opponent && st.hits[opponent.id]) || [],
           goAt: st.gameType === "reaction" ? (st.goAt || 0) : null,
           reaction: st.reaction || null,
-          ready: st.ready || null, lastSticker: st.lastSticker || null, maxPlayers: st.maxPlayers || 2, defenderId: st.defenderId || null, passedIds: st.passedIds || []
+          ready: st.ready || null, lastSticker: st.lastSticker || null, maxPlayers: st.maxPlayers || 2, defenderId: st.defenderId || null, passedIds: st.passedIds || [], discardCount: (st.discardPile || []).length
         };
       }
 
@@ -1276,82 +1276,128 @@ export default {
           const defenderId = Number(st.defenderId || players[1]?.id);
           const defender = players.find(p => Number(p.id) === defenderId);
           const attackers = players.filter(p => Number(p.id) !== defenderId);
-          if (!defender || attackers.length < 1) return jsonResponse({error:"Некорректный состав стола"},400);
-          if (!Array.isArray(st.passedIds)) st.passedIds=[];
-          if (!Array.isArray(st.table)) st.table=[];
+          if (!defender || attackers.length < 1) return jsonResponse({ error: "Некорректный состав стола" }, 400);
+          if (!Array.isArray(st.passedIds)) st.passedIds = [];
+          st.passedIds = [...new Set(st.passedIds.map(Number))];
+          if (!Array.isArray(st.table)) st.table = [];
+          if (!Array.isArray(st.discardPile)) st.discardPile = [];
           const isDefender = Number(me.id) === defenderId;
+          const activeAttackers = () => attackers.filter(p => (p.hand || []).length > 0);
+          const allPassed = () => activeAttackers().every(p => st.passedIds.includes(Number(p.id)));
           const nextAttacker = (fromId) => {
-            const idx=players.findIndex(p=>Number(p.id)===Number(fromId));
-            for(let step=1;step<=players.length;step++){
-              const p=players[(idx+step)%players.length];
-              if(Number(p.id)!==defenderId && !st.passedIds.includes(Number(p.id))) return p;
+            const idx = players.findIndex(p => Number(p.id) === Number(fromId));
+            if (idx < 0) return null;
+            for (let step = 1; step <= players.length; step++) {
+              const p = players[(idx + step) % players.length];
+              if (Number(p.id) !== defenderId && p.hand.length > 0 && !st.passedIds.includes(Number(p.id))) return p;
             }
             return null;
           };
           const refillHands = () => {
-            const order=[];
-            const aidx=players.findIndex(p=>Number(p.id)===Number(st.attackerId));
-            for(let i=0;i<players.length;i++)order.push(players[(aidx+i)%players.length]);
-            for(const p of order)while(p.hand.length<6 && st.deck.length)p.hand.push(st.deck.shift());
+            const startIdx = players.findIndex(p => Number(p.id) === Number(st.attackerId));
+            const order = [];
+            for (let i = 0; i < players.length; i++) order.push(players[(Math.max(0, startIdx) + i) % players.length]);
+            for (const p of order) while (p.hand.length < 6 && st.deck.length) p.hand.push(st.deck.shift());
           };
-          const allPassed = attackers.every(p=>st.passedIds.includes(Number(p.id)));
-          if (move === "sticker") {
-            const allowed=["😂","🔥","😎","👏","😭","🤡","❤️","💀"];
-            if(!allowed.includes(sticker))return jsonResponse({error:"Стикер недоступен"},400);
-            st.lastSticker={emoji:sticker,userId:me.id,at:Date.now()};
-          } else if (move === "play") {
-            const idx=Number(cardIndex),card=me.hand[idx];
-            if(!card)return jsonResponse({error:"Неверная карта"},400);
-            if(isDefender){
-              const pair=st.table.find(p=>!p.defense);
-              if(!pair)return jsonResponse({error:"Сейчас нечего бить"},400);
-              const beats=card.s===pair.attack.s&&card.r>pair.attack.r;
-              const trump=card.s===st.trump.s&&pair.attack.s!==st.trump.s;
-              if(!beats&&!trump)return jsonResponse({error:"Эта карта не бьёт атакующую"},400);
-              me.hand.splice(idx,1);pair.defense=card;
-              const next=nextAttacker(defenderId);
-              st.turnId=next?next.id:st.attackerId;
-              st.log=`${me.name} отбился. Можно подкинуть карту или пропустить`;
-            } else {
-              if(st.passedIds.includes(Number(me.id)))return jsonResponse({error:"Ты уже пропустил этот раунд"},400);
-              if(st.table.length && !st.table.some(p=>p.attack.r===card.r||p.defense?.r===card.r))return jsonResponse({error:"Можно подкидывать только совпадающий номинал"},400);
-              const totalCards=st.table.length;
-              const maxThrow=Math.min(6,Math.max(...players.map(p=>p.hand.length),0));
-              if(totalCards>=maxThrow)return jsonResponse({error:"Больше нельзя подкинуть"},400);
-              me.hand.splice(idx,1);st.table.push({attack:card,defense:null});st.lastAttackerId=me.id;
-              st.passedIds=[];
-              st.turnId=defenderId;st.log=`${me.name} подкинул ${card.r}${card.s}`;
+          const nextPlayerWithCards = (afterId, excludedId = null) => {
+            const idx = players.findIndex(p => Number(p.id) === Number(afterId));
+            for (let step = 1; step <= players.length; step++) {
+              const p = players[(Math.max(0, idx) + step) % players.length];
+              if (Number(p.id) !== Number(excludedId) && p.hand.length > 0) return p;
             }
-          } else if(move==="pass" && !isDefender){
-            if(!st.passedIds.includes(Number(me.id)))st.passedIds.push(Number(me.id));
-            const next=nextAttacker(me.id);
-            st.turnId=next?next.id:(attackers.every(p=>st.passedIds.includes(Number(p.id))) && st.table.every(p=>p.defense) ? st.attackerId : defenderId);
-            st.log=`${me.name} пропускает`;
-          } else if(move==="take" && isDefender && st.table.length){
-            for(const pair of st.table){defender.hand.push(pair.attack);if(pair.defense)defender.hand.push(pair.defense);}
-            st.table=[];st.passedIds=[];refillHands();
-            st.attackerId=players[(players.findIndex(p=>Number(p.id)===defenderId)+1)%players.length].id;
-            st.defenderId=players[(players.findIndex(p=>Number(p.id)===Number(st.attackerId))+1)%players.length].id;
-            st.turnId=st.attackerId;st.lastAttackerId=st.attackerId;
-            st.log=`${defender.name} забрал карты. Новый круг`;
-          } else if(move==="bito" && !isDefender && allPassed && st.table.length && st.table.every(p=>p.defense)){
-            st.table=[];st.passedIds=[];refillHands();
-            st.attackerId=defenderId;
-            st.defenderId=players[(players.findIndex(p=>Number(p.id)===defenderId)+1)%players.length].id;
-            st.turnId=st.attackerId;st.lastAttackerId=st.attackerId;
-            st.log=`Бито! Теперь атакует ${players.find(p=>Number(p.id)===Number(st.attackerId)).name}`;
+            return null;
+          };
+          const allCovered = () => st.table.length > 0 && st.table.every(p => !!p.defense);
+          const hasOpenAttack = () => st.table.some(p => !p.defense);
+
+          if (move === "sticker") {
+            const allowed = ["😂", "🔥", "😎", "👏", "😭", "🤡", "❤️", "💀"];
+            if (!allowed.includes(sticker)) return jsonResponse({ error: "Стикер недоступен" }, 400);
+            st.lastSticker = { emoji: sticker, userId: me.id, at: Date.now() };
+          } else if (move === "play") {
+            const idx = Number(cardIndex), card = me.hand[idx];
+            if (!card) return jsonResponse({ error: "Неверная карта" }, 400);
+            if (isDefender) {
+              const pair = st.table.find(p => !p.defense);
+              if (!pair) return jsonResponse({ error: "Сейчас нечего бить — дождись подкидывания" }, 400);
+              const beats = card.s === pair.attack.s && card.r > pair.attack.r;
+              const trumpBeats = card.s === st.trump?.s && pair.attack.s !== st.trump?.s;
+              if (!beats && !trumpBeats) return jsonResponse({ error: "Эта карта не бьёт атакующую" }, 400);
+              me.hand.splice(idx, 1);
+              pair.defense = card;
+              const next = nextAttacker(defenderId);
+              st.turnId = next ? next.id : (allPassed() && allCovered() ? st.attackerId : defenderId);
+              st.log = next
+                ? `${me.name} отбился. Ход подкидывающего ${next.name}`
+                : (allPassed() && allCovered() ? "Все карты побиты. Можно завершить раунд кнопкой «Бито»" : `${me.name} отбился`);
+            } else {
+              if (st.passedIds.includes(Number(me.id))) return jsonResponse({ error: "Вы уже пропустили подкидывание в этом раунде" }, 400);
+              if (st.table.length === 0 && Number(me.id) !== Number(st.attackerId)) return jsonResponse({ error: "Первую карту раунда кладёт атакующий" }, 400);
+              if (st.table.length && !st.table.some(p => p.attack.r === card.r || p.defense?.r === card.r)) return jsonResponse({ error: "Можно подкидывать только карту совпадающего достоинства" }, 400);
+              const maxThrow = Math.min(6, defender.hand.length);
+              if (st.table.length >= maxThrow) return jsonResponse({ error: "Защищающемуся нельзя подкинуть больше карт, чем у него на руках" }, 400);
+              me.hand.splice(idx, 1);
+              st.table.push({ attack: card, defense: null });
+              st.lastAttackerId = me.id;
+              st.turnId = defenderId;
+              st.log = `${me.name} подкинул ${card.r}${card.s}. Ход защиты`;
+            }
+          } else if (move === "pass" && !isDefender) {
+            if (st.table.length === 0) return jsonResponse({ error: "Пока нечего пропускать" }, 400);
+            if (!st.passedIds.includes(Number(me.id))) st.passedIds.push(Number(me.id));
+            const next = nextAttacker(me.id);
+            if (next) {
+              st.turnId = next.id;
+              st.log = `${me.name} пропускает. Ход ${next.name}`;
+            } else if (allPassed() && allCovered()) {
+              st.turnId = st.attackerId;
+              st.log = "Все атакующие пропустили, карты побиты. Можно нажать «Бито»";
+            } else {
+              st.turnId = defenderId;
+              st.log = `${me.name} пропускает. Ход защиты`;
+            }
+          } else if (move === "take" && isDefender && hasOpenAttack()) {
+            for (const pair of st.table) {
+              defender.hand.push(pair.attack);
+              if (pair.defense) defender.hand.push(pair.defense);
+            }
+            st.table = [];
+            st.passedIds = [];
+            refillHands();
+            const newAttacker = nextPlayerWithCards(defenderId);
+            if (newAttacker) {
+              const newDefender = nextPlayerWithCards(newAttacker.id, newAttacker.id);
+              st.attackerId = newAttacker.id;
+              st.defenderId = newDefender?.id ?? newAttacker.id;
+              st.turnId = st.attackerId;
+            }
+            st.lastAttackerId = st.attackerId;
+            st.log = `${defender.name} забрал карты. Начинается новый круг`;
+          } else if (move === "bito" && !isDefender && Number(me.id) === Number(st.attackerId) && allPassed() && allCovered()) {
+            st.discardPile.push(...st.table.flatMap(p => [p.attack, p.defense].filter(Boolean)));
+            st.table = [];
+            st.passedIds = [];
+            refillHands();
+            const newAttacker = defender;
+            const newDefender = nextPlayerWithCards(newAttacker.id, newAttacker.id);
+            st.attackerId = newAttacker.id;
+            st.defenderId = newDefender?.id ?? newAttacker.id;
+            st.turnId = st.attackerId;
+            st.lastAttackerId = st.attackerId;
+            st.log = `Бито! Теперь атакует ${newAttacker.name}`;
           } else {
-            return jsonResponse({error:"Сейчас это действие недоступно"},400);
+            return jsonResponse({ error: "Сейчас это действие недоступно" }, 400);
           }
-          if(st.deck.length===0){
-            const alive=players.filter(p=>p.hand.length>0);
-            const out=players.find(p=>p.hand.length===0);
-            if(alive.length<=1){
-              const winner=out||players.find(p=>p.id!==alive[0]?.id)||me;
-              st.log=alive.length===1?`${alive[0].name} остался с картами — дурак!`:`${winner.name} победил!`;
-              await env.DB.prepare("UPDATE card_rooms SET state_json=? WHERE id=?").bind(JSON.stringify(st),room.id).run();
-              await payoutCardWinner(room,winner.id,winner.name,alive[0]?.id||me.id,players.length);
-              return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:winner.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});
+
+          if (st.deck.length === 0) {
+            const alive = players.filter(p => p.hand.length > 0);
+            if (alive.length <= 1) {
+              const loser = alive[0] || null;
+              const winner = players.find(p => !loser || Number(p.id) !== Number(loser.id)) || me;
+              st.log = loser ? `${loser.name} остался с картами — дурак! Победил ${winner.name}` : `${winner.name} победил!`;
+              await env.DB.prepare("UPDATE card_rooms SET state_json = ? WHERE id = ?").bind(JSON.stringify(st), room.id).run();
+              await payoutCardWinner(room, winner.id, winner.name, loser?.id || me.id, players.length);
+              return jsonResponse({ ok: true, room: { ...room, status: "finished", winner_name: winner.name }, state: sanitizeCardState(st, tgUser.id, true), myId: tgUser.id });
             }
           }
         }
