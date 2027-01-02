@@ -1422,9 +1422,9 @@ export default {
             const due=current-mine;if(due<0)return jsonResponse({error:"Ставка уже перекрыта"},400);
             if(due>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
             me.stack-=due;me.roundBet+=due;st.pot+=due;
+            st.log=due? `${me.name} уравнял ${due}` : `${me.name} уравнял ставку`;
             if(Number(me.roundBet)===Number(other.roundBet)){if(await closeStreet())return jsonResponse({ok:true,room:{...room,status:"finished",winner_name:other.name},state:sanitizeCardState(st,tgUser.id,true),myId:tgUser.id});}
             else st.turnId=other.id;
-            st.log=due? `${me.name} уравнял ${due}` : `${me.name} уравнял ставку`;
           }else if(move==="bet"||move==="raise"){
             const raiseBy=Math.max(20,Math.floor(Number(amount)||20));
             if(raiseBy>Number(me.stack))return jsonResponse({error:"Недостаточно фишек"},400);
