@@ -537,6 +537,20 @@
     #raceMenuModal[data-race-mode="traffic"] .modal-card{border-color:rgba(251,146,60,.65);background:radial-gradient(ellipse at 50% 0,rgba(234,88,12,.25),transparent 65%),linear-gradient(155deg,#27170e,#09090b)}
     #raceMenuModal[data-race-mode="drift"] h2{color:#7dd3fc}
     #raceMenuModal[data-race-mode="traffic"] h2{color:#fdba74}
+
+/* Standalone start menus for non-Durak card modes. Durak and racing styles stay untouched. */
+#otherGameStartModal .modal-card{background:linear-gradient(155deg,#111827,#080d18);border:1px solid var(--start-accent,#64748b);box-shadow:0 22px 65px #000b,0 0 28px color-mix(in srgb,var(--start-accent,#64748b) 20%,transparent)}
+#otherGameStartModal .og-kicker{font-size:10px;letter-spacing:3px;font-weight:900;color:var(--start-accent,#cbd5e1)}
+#otherGameStartModal .og-hero{text-align:center;padding:18px 12px 16px;border-radius:16px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--start-accent,#64748b) 24%,transparent),transparent 72%),#0b1220;margin:12px 0}
+#otherGameStartModal .og-icon{font-size:48px;line-height:1.3}
+#otherGameStartModal .og-hero h2{font-size:23px;margin:6px 0}
+#otherGameStartModal .og-hero p{font-size:12px;color:#cbd5e1;line-height:1.5;margin:0 auto;max-width:290px}
+#otherGameStartModal .og-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#otherGameStartModal .og-actions button{min-height:48px;border-radius:12px;font-weight:850}
+#otherGameStartModal .og-actions .og-primary{grid-column:1/-1;background:linear-gradient(135deg,var(--start-accent,#64748b),#1e293b);color:#fff;border:1px solid color-mix(in srgb,var(--start-accent,#64748b) 70%,white)}
+#otherGameStartModal .og-rules{margin-top:12px;padding:12px;border-radius:12px;background:#0b1220;border:1px solid #ffffff18;color:#cbd5e1;font-size:12px;line-height:1.55}
+#otherGameStartModal .og-rules[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -625,6 +639,20 @@
         <div id="leaderboardList">Загрузка...</div>
       </div>
     </main>
+
+
+    <div id="otherGameStartModal" class="modal-overlay hidden"><div class="modal-card">
+      <div class="modal-head"><span class="og-kicker">PRE×GAME · GAME LOBBY</span><button id="btnCloseOtherGameStart" class="close-x" aria-label="Закрыть">✕</button></div>
+      <div class="og-hero"><div id="otherGameStartIcon" class="og-icon"></div><div id="otherGameStartKicker" class="og-kicker"></div><h2 id="otherGameStartTitle"></h2><p id="otherGameStartDescription"></p></div>
+      <div class="og-actions">
+        <button id="btnOtherGameCreate" class="og-primary">＋ Создать комнату</button>
+        <button id="btnOtherGameFind" class="btn-secondary">⌕ Найти комнату</button>
+        <button id="btnOtherGameShop" class="btn-secondary">🎨 Оформление</button>
+        <button id="btnOtherGameRules" class="btn-secondary">📖 Правила</button>
+      </div>
+      <div id="otherGameStartRules" class="og-rules" hidden></div>
+      <button id="btnOtherGameBack" class="btn-secondary full-w" style="margin-top:10px">↩ Назад к играм</button>
+    </div></div>
 
     <div id="lobbyModal" class="modal-overlay hidden"><div class="modal-card">
       <div class="modal-head"><h2 id="lobbyTitle">🌐 Лобби</h2><button id="btnCloseLobby" class="close-x">✕</button></div>
@@ -848,6 +876,7 @@
         const g = tile.dataset.openGame;
         if (g === "race") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.remove("hidden"); }
         else if (g === "durak") { $("hubScreen").classList.add("hidden"); $("raceHubScreen").classList.add("hidden"); $("durakHubScreen").classList.remove("hidden"); loadDurakHub(); }
+        else if (["21","poker","tictactoe","battleship","reaction"].includes(g)) openOtherGameStartMenu(g);
         else openLobbyModal(g);
       };
     });
@@ -934,6 +963,39 @@
       $("lobbyModal").classList.remove("hidden");
       refreshOpenRooms();
     }
+    const OTHER_GAME_MENU = {
+      "21": {icon:"🂡",kicker:"BLACKJACK CLUB",title:"Очко 21",desc:"Рассчитай риск, набери сильную руку и опереди соперника.",accent:"#d6a84b",rules:"Цель — набрать сумму ближе к 21, чем соперник, не превысив 21. Решение о доборе карт принимай с учётом уже набранных очков."},
+      poker: {icon:"♠️",kicker:"POKER ROOM · HOLD’EM",title:"Покер Холдем",desc:"Собери лучшую комбинацию и забери банк.",accent:"#34d399",rules:"Каждому игроку выдаются две закрытые карты. Используй их вместе с общими картами, чтобы собрать лучшую пятикарточную комбинацию."},
+      tictactoe: {icon:"✕",kicker:"TACTICAL ARENA",title:"Крестики-нолики",desc:"Продумай каждый ход и собери три символа в линию.",accent:"#818cf8",rules:"Игроки по очереди ставят свой символ на свободную клетку. Побеждает тот, кто первым соберёт три символа по горизонтали, вертикали или диагонали."},
+      battleship: {icon:"⚓",kicker:"NAVAL COMMAND",title:"Морской бой",desc:"Найди флот соперника и потопи все корабли.",accent:"#38bdf8",rules:"По очереди выбирайте клетки поля соперника. Побеждает игрок, который первым обнаружит и потопит весь флот противника."},
+      reaction: {icon:"⚡",kicker:"REFLEX LAB",title:"Кто быстрее",desc:"Дождись сигнала и нажми раньше соперника.",accent:"#c084fc",rules:"Дождись появления сигнала и нажми только после него. Преждевременное нажатие не даёт преимущества."}
+    };
+    function openOtherGameStartMenu(game) {
+      const cfg=OTHER_GAME_MENU[game]; if(!cfg)return;
+      const modal=$("otherGameStartModal"); modal.dataset.game=game;
+      modal.querySelector(".modal-card").style.setProperty("--start-accent",cfg.accent);
+      $("otherGameStartIcon").textContent=cfg.icon;
+      $("otherGameStartKicker").textContent=cfg.kicker;
+      $("otherGameStartTitle").textContent=cfg.title;
+      $("otherGameStartDescription").textContent=cfg.desc;
+      $("otherGameStartRules").textContent=cfg.rules;
+      $("otherGameStartRules").hidden=true;
+      modal.classList.remove("hidden");
+    }
+    function enterOtherGameLobby(find) {
+      const game=$("otherGameStartModal").dataset.game;
+      if(!OTHER_GAME_MENU[game])return;
+      $("otherGameStartModal").classList.add("hidden");
+      openLobbyModal(game);
+      if(find)setTimeout(()=>$("openRoomsList").scrollIntoView({behavior:"smooth",block:"center"}),160);
+      else setTimeout(()=>$("btnCreateRoom").scrollIntoView({behavior:"smooth",block:"center"}),160);
+    }
+    $("btnCloseOtherGameStart").onclick=$("btnOtherGameBack").onclick=()=>$("otherGameStartModal").classList.add("hidden");
+    $("btnOtherGameCreate").onclick=()=>enterOtherGameLobby(false);
+    $("btnOtherGameFind").onclick=()=>enterOtherGameLobby(true);
+    $("btnOtherGameShop").onclick=()=>{const game=$("otherGameStartModal").dataset.game;$("otherGameStartModal").classList.add("hidden");window.openGameCosmeticsShop(game);};
+    $("btnOtherGameRules").onclick=()=>{const rules=$("otherGameStartRules");rules.hidden=!rules.hidden;};
+
     $("btnOpenRaceLobby").onclick = () => openLobbyModal("race");
     $("btnCloseLobby").onclick = () => $("lobbyModal").classList.add("hidden");
     document.querySelectorAll(".mini-mode-card").forEach((c) => {
