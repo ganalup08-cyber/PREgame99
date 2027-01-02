@@ -1052,20 +1052,6 @@
     $("btnOtherGameCreateLobby").onclick=()=>enterOtherGameLobby(false);
     $("btnOtherGameFindLobby").onclick=()=>enterOtherGameLobby(true);
     $("btnOtherGameCollection").onclick=()=>{const game=$("otherGameHubScreen").dataset.game;window.openGameCosmeticsShop(game);};
-    function enterOtherGameLobby(find) {
-      const game=$("otherGameStartModal").dataset.game;
-      if(!OTHER_GAME_MENU[game])return;
-      $("otherGameStartModal").classList.add("hidden");
-      openLobbyModal(game);
-      if(find)setTimeout(()=>$("openRoomsList").scrollIntoView({behavior:"smooth",block:"center"}),160);
-      else setTimeout(()=>$("btnCreateRoom").scrollIntoView({behavior:"smooth",block:"center"}),160);
-    }
-    $("btnCloseOtherGameStart").onclick=$("btnOtherGameBack").onclick=()=>$("otherGameStartModal").classList.add("hidden");
-    $("btnOtherGameCreate").onclick=()=>enterOtherGameLobby(false);
-    $("btnOtherGameFind").onclick=()=>enterOtherGameLobby(true);
-    $("btnOtherGameShop").onclick=()=>{const game=$("otherGameStartModal").dataset.game;$("otherGameStartModal").classList.add("hidden");window.openGameCosmeticsShop(game);};
-    $("btnOtherGameRules").onclick=()=>{const rules=$("otherGameStartRules");rules.hidden=!rules.hidden;};
-
     $("btnOpenRaceLobby").onclick = () => openLobbyModal("race");
     $("btnCloseLobby").onclick = () => $("lobbyModal").classList.add("hidden");
     document.querySelectorAll(".mini-mode-card").forEach((c) => {
