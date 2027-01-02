@@ -405,6 +405,10 @@
  #cardTableScreen.durak-live .durak-pair{height:96px}
  #cardTableScreen.durak-live .durak-pair .playing-card{height:88px}
 }
+/* Natural card drag interaction */
+#cardTableScreen.durak-live #myHandCards .playing-card{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#cardTableScreen.durak-live #myHandCards .playing-card.durak-drag-source{opacity:.22;transform:translateY(5px) scale(.96)!important}
+.durak-drag-card{border-radius:8px;box-shadow:0 14px 28px #0009;will-change:left,top,transform;touch-action:none}
 </style>
 </head>
 <body>
@@ -974,7 +978,7 @@
       const alreadyPassed = isDurak && (st.passedIds || []).includes(Number(myId));
       const hasUncoveredAttack = isDurak && (st.table || []).some(p => !p.defense);
       const canPlayDurakCard = isDurak && myTurn && !alreadyPassed && (!isDefenderNow || hasUncoveredAttack);
-      $("myHandCards").innerHTML = (me.hand || []).map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,canPlayDurakCard).replace('class="playing-card ','style="--fan-r:'+d*3.1+'deg;--fan-y:'+Math.abs(d)*1.5+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join("");
+      $("myHandCards").innerHTML = (me.hand || []).map((c,i,arr) => { const d=i-(arr.length-1)/2; return renderCardHtml(c,i,canPlayDurakCard).replace('class="playing-card ','style="--fan-r:'+d*3.1+'deg;--fan-y:'+Math.abs(d)*1.5+'px;--fan-z:'+(i+1)+'" class="playing-card '); }).join(""); if(isDurak) $("myHandCards").querySelectorAll(".playing-card").forEach(c=>c.removeAttribute("onclick"));
       $("myScore21").classList.toggle("hidden", room.game_type !== "21");
       if (room.game_type === "21") $("myScore21").textContent = `Очки: ${me.score21 || 0}`;
       if (room.game_type === "durak") {
@@ -1132,6 +1136,43 @@
     $("durakTabCards").onclick=()=>durakSelectShopTab("cards");$("durakTabStickers").onclick=()=>durakSelectShopTab("stickers");$("btnCloseDurakShop").onclick=()=>$("durakShopModal").classList.add("hidden");
     window.durakShopAction=async(id,action)=>{try{let x=await api("/api/durak/shop",{action,cosmeticId:id});if(x.error)throw new Error(x.error);if(action==="buy"){x=await api("/api/durak/shop",{action:"equip",cosmeticId:id});if(x.error)throw new Error(x.error);action="equip";}if(action==="equip"){if(["classic","royal","neon","ruby","baroque"].includes(id))STATE.durakStyle=id;else STATE.durakStickerPack=id;}if(x.balance!==undefined){STATE.user.stars_balance=x.balance;updateBalancesUI();}DURAK_SHOP_DATA=await api("/api/durak/shop",{action:"list"});if(DURAK_SHOP_DATA.error)throw new Error(DURAK_SHOP_DATA.error);STATE.durakStyle=DURAK_SHOP_DATA.settings?.card_style||"classic";STATE.durakStickerPack=DURAK_SHOP_DATA.settings?.sticker_pack||"emoji";durakRenderShop();}catch(e){alert("Не удалось выполнить действие: "+e.message);}};
     window.sendDurakSticker = async (sticker) => { const res=await api("/api/cards/action",{roomId:STATE.activeRoomId,move:"sticker",sticker}); if(res.error)return alert(res.error); renderCardState(res.room,res.state,res.myId); };
+    // Durak drag-and-drop: release a card over the table to play it.
+    (() => {
+      const hand = $("myHandCards");
+      if (!hand || hand.dataset.dragBound === "1") return;
+      hand.dataset.dragBound = "1";
+      let drag = null, suppressClickUntil = 0;
+      const dropRect = () => $("tableBoardCards")?.getBoundingClientRect();
+      hand.addEventListener("pointerdown", (e) => {
+        if (!$("cardTableScreen").classList.contains("durak-live")) return;
+        const card = e.target.closest(".playing-card.playable");
+        if (!card || !hand.contains(card) || e.button > 0) return;
+        e.preventDefault();
+        const rect = card.getBoundingClientRect();
+        const ghost = card.cloneNode(true);
+        Object.assign(ghost.style,{position:"fixed",left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px",margin:"0",zIndex:"9999",pointerEvents:"none",transform:"rotate(0deg) scale(1.06)",transition:"none",opacity:"0.98"});
+        ghost.classList.add("durak-drag-card"); document.body.appendChild(ghost); card.classList.add("durak-drag-source");
+        drag={pointerId:e.pointerId,card,ghost,index:[...hand.querySelectorAll(".playing-card")].indexOf(card),startX:e.clientX,startY:e.clientY,moved:false};
+        try{card.setPointerCapture(e.pointerId);}catch(_){}
+      },{passive:false});
+      hand.addEventListener("pointermove",(e)=>{
+        if(!drag||e.pointerId!==drag.pointerId)return;
+        if(Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>7)drag.moved=true;
+        drag.ghost.style.left=(e.clientX-drag.ghost.offsetWidth/2)+"px"; drag.ghost.style.top=(e.clientY-drag.ghost.offsetHeight/2)+"px";
+        const z=dropRect(), over=z&&e.clientX>=z.left-24&&e.clientX<=z.right+24&&e.clientY>=z.top-45&&e.clientY<=z.bottom+45;
+        drag.ghost.style.filter=over?"drop-shadow(0 0 14px #ffe08a)":"drop-shadow(0 8px 14px #0009)"; drag.ghost.style.scale=over?"1.08":"1";
+      },{passive:false});
+      const finish=async(e)=>{
+        if(!drag||e.pointerId!==drag.pointerId)return;
+        const d=drag;drag=null;const z=dropRect(),x=e.clientX,y=e.clientY;
+        const dropped=!!(z&&x>=z.left-24&&x<=z.right+24&&y>=z.top-45&&y<=z.bottom+45);
+        d.card.classList.remove("durak-drag-source");d.ghost.remove();
+        if(d.moved){suppressClickUntil=Date.now()+450;if(dropped)await window.sendCardMove("play",d.index);}
+      };
+      hand.addEventListener("pointerup",finish,{passive:true});
+      hand.addEventListener("pointercancel",(e)=>{if(!drag||e.pointerId!==drag.pointerId)return;drag.card.classList.remove("durak-drag-source");drag.ghost.remove();drag=null;},{passive:true});
+      hand.addEventListener("click",(e)=>{if(Date.now()<suppressClickUntil&&$("cardTableScreen").classList.contains("durak-live")){e.preventDefault();e.stopImmediatePropagation();}},true);
+    })();
     window.sendCardMove = async (move, cardIndex = null) => {
       let origin = null, cardKey = null;
       if (move === "play" && cardIndex !== null) {
