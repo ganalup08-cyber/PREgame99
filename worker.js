@@ -880,7 +880,7 @@ export default {
     }
 
     // === КАРТОЧНЫЙ КЛУБ (ДУРАК, 21, ПОКЕР) С СЕРВЕРНОЙ КОЛОДОЙ И 1% КОМИССИЕЙ БОТА ===
-    if (url.pathname.startsWith("/api/cards")) {
+    if (url.pathname.startsWith("/api/cards") || url.pathname === "/api/durak/shop") {
       const now = Math.floor(Date.now() / 1000);
       await env.DB.prepare("DELETE FROM card_rooms WHERE created_at < ?").bind(now - 1800).run();
 
